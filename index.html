@@ -1,20 +1,41 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Garmin DB" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Garmin Dashboard · Diego</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #0b0f17;
       --card: #131a26;
+      --card-hover: #182233;
       --border: #233044;
       --text: #e6edf7;
       --muted: #8fa3bf;
       --accent: #38bdf8;
       --ok: #22c55e;
       --warn: #f59e0b;
+      --danger: #ef4444;
+      --input-bg: #0e141f;
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-hover: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --input-bg: #f8fafc;
     }
     * { box-sizing: border-box; }
     body {
@@ -22,7 +43,8 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 20px;
+      padding: 16px;
+      transition: background 0.2s, color 0.2s;
     }
     header {
       display: flex;
@@ -32,25 +54,51 @@
       justify-content: space-between;
       margin-bottom: 14px;
     }
-    h1 { margin: 0; font-size: 1.35rem; }
-    h3 { margin: 0 0 10px 0; font-size: 1rem; }
-    .meta { color: var(--muted); font-size: 0.85rem; }
+    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.3rem; }
+    h3 { margin: 0 0 10px 0; font-size: 0.98rem; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+    }
+    .badge.update-available {
+      background: var(--warn);
+      color: #0f172a;
+      border-color: var(--warn);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .meta { color: var(--muted); font-size: 0.82rem; }
     .controls, .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input, button, select {
-      background: var(--card);
+      background: var(--input-bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
+      padding: 7px 11px;
+      font-size: 0.83rem;
     }
-    button { cursor: pointer; }
-    button.primary { background: var(--accent); color: #061018; font-weight: 600; border: none; }
+    button { cursor: pointer; background: var(--card); }
+    button:hover { background: var(--card-hover); }
+    button.primary { background: var(--accent); color: #ffffff; font-weight: 600; border: none; }
+    [data-theme="dark"] button.primary { color: #061018; }
     button.preset.active {
       background: var(--accent);
       color: #061018;
       border-color: var(--accent);
       font-weight: 600;
+    }
+    [data-theme="light"] button.preset.active { color: #ffffff; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
     }
     .filter-bar {
       display: flex;
@@ -58,17 +106,12 @@
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
     }
     .grid-kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
     }
     .card {
       background: var(--card);
@@ -76,51 +119,85 @@
       border-radius: 12px;
       padding: 14px;
     }
-    .kpi-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: .04em; }
-    .kpi-val { font-size: 1.5rem; font-weight: 700; margin-top: 6px; }
+    .kpi-card { cursor: pointer; transition: transform 0.12s, border-color 0.12s; }
+    .kpi-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .kpi-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
     .grid-charts {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
+    .chart-box { position: relative; min-height: 250px; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { color: var(--muted); font-weight: 600; }
+    th { color: var(--muted); font-weight: 600; cursor: pointer; user-select: none; }
+    th:hover { color: var(--accent); }
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
     pre {
-      background: #080c12;
+      background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px;
       overflow: auto;
-      max-height: 320px;
-      font-size: 0.78rem;
-      color: #cbd5e1;
+      max-height: 300px;
+      font-size: 0.76rem;
+      color: var(--text);
     }
     .status-ok { color: var(--ok); }
     .status-warn { color: var(--warn); }
+    .status-err { color: var(--danger); }
+
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0; }
+      header .controls, .filter-bar, details, .pagination, .table-controls, .no-print { display: none !important; }
+      .card, .panel { border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+      .grid-charts { grid-template-columns: 1fr 1fr !important; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>Garmin Connect Dashboard</h1>
-      <div class="meta" id="statusText">Configura tu URL y Publishable Key de Supabase para cargar.</div>
+      <div class="title-row">
+        <h1>Garmin Connect Dashboard</h1>
+        <span id="versionBadge" class="badge">v2.0.0</span>
+        <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión disponible · Actualizar</button>
+      </div>
+      <div class="meta" id="statusText">Configura Supabase para cargar tus datos.</div>
     </div>
     <div class="controls">
-      <input id="sbUrl" placeholder="https://xxx.supabase.co" style="width:220px" />
-      <input id="sbKey" type="password" placeholder="sb_publishable_... o anon key" style="width:220px" />
-      <select id="autoRefresh">
-        <option value="0">Auto-refresh: Off</option>
-        <option value="60000">Cada 1 min</option>
-        <option value="300000" selected>Cada 5 min</option>
-      </select>
+      <button id="btnTheme" title="Cambiar modo claro/oscuro">Modo Claro</button>
+      <button id="btnPdf" class="no-print">Guardar PDF</button>
+      <button id="btnSyncGh" title="Disparar workflow en GitHub Actions">Sync Garmin</button>
       <button id="btnLoad" class="primary">Actualizar</button>
     </div>
   </header>
 
-  <section class="filter-bar">
+  <details class="panel no-print" style="cursor:pointer;">
+    <summary style="font-weight:600; font-size:0.88rem;">Configuración de conexión (Supabase &amp; GitHub Actions)</summary>
+    <div class="controls" style="margin-top:10px;">
+      <input id="sbUrl" placeholder="https://xxx.supabase.co" style="width:220px" />
+      <input id="sbKey" type="password" placeholder="Supabase publishable / anon key" style="width:220px" />
+      <input id="ghRepo" placeholder="usuario/garmin_dashboard" style="width:190px" />
+      <input id="ghWorkflow" placeholder="sync-garmin.yml" value="sync-garmin.yml" style="width:150px" />
+      <input id="ghPat" type="password" placeholder="GitHub PAT (Actions write, opcional)" style="width:230px" />
+    </div>
+  </details>
+
+  <section class="panel filter-bar">
     <div class="presets" id="presetButtons">
       <button class="preset" data-preset="7d">7D</button>
       <button class="preset" data-preset="30d">30D</button>
@@ -131,82 +208,169 @@
       <button class="preset" data-preset="all">Todo</button>
     </div>
     <div class="controls">
-      <select id="filterYear" title="Filtrar por año">
-        <option value="">Año: Todos</option>
-      </select>
-      <select id="filterMonth" title="Filtrar por mes">
-        <option value="">Mes: Todos</option>
-      </select>
+      <select id="filterYear"><option value="">Año: Todos</option></select>
+      <select id="filterMonth"><option value="">Mes: Todos</option></select>
+      <input id="customStart" type="date" title="Fecha inicio personalizada" />
+      <span class="meta">→</span>
+      <input id="customEnd" type="date" title="Fecha fin personalizada" />
       <span class="meta" id="rangeLabel">-</span>
     </div>
   </section>
 
   <section class="grid-kpis">
-    <div class="card"><div class="kpi-label">Registros Salud (filtro)</div><div class="kpi-val" id="kpiHealth">-</div></div>
-    <div class="card"><div class="kpi-label">Actividades (filtro)</div><div class="kpi-val" id="kpiActs">-</div></div>
-    <div class="card"><div class="kpi-label">Última Actividad</div><div class="kpi-val" id="kpiLastAct">-</div></div>
-    <div class="card"><div class="kpi-label">Ritmo Prom. (reciente)</div><div class="kpi-val" id="kpiPace">-</div></div>
+    <div class="card kpi-card" id="kpiCardHealth"><div class="kpi-label">Días de Salud</div><div class="kpi-val" id="kpiHealth">-</div><div class="kpi-sub">HRV / Sueño / Estrés</div></div>
+    <div class="card kpi-card" id="kpiCardActs"><div class="kpi-label">Actividades</div><div class="kpi-val" id="kpiActs">-</div><div class="kpi-sub" id="kpiDistTotal">- km totales</div></div>
+    <div class="card kpi-card" id="kpiCardLast"><div class="kpi-label">Última Actividad</div><div class="kpi-val" id="kpiLastAct">-</div><div class="kpi-sub" id="kpiPace">Ritmo: -</div></div>
+    <div class="card kpi-card"><div class="kpi-label">Pasos Prom./día</div><div class="kpi-val" id="kpiSteps">-</div><div class="kpi-sub" id="kpiCals">Calorías: -</div></div>
+    <div class="card kpi-card"><div class="kpi-label">FC Reposo Prom.</div><div class="kpi-val" id="kpiRhr">-</div><div class="kpi-sub" id="kpiBb">Body Battery máx: -</div></div>
+    <div class="card kpi-card"><div class="kpi-label">VO2 Max</div><div class="kpi-val" id="kpiVo2">-</div><div class="kpi-sub" id="kpiHrvAvg">HRV prom: -</div></div>
   </section>
 
   <section class="grid-charts">
-    <div class="card"><h3>HRV / Sueño / Estrés (por fecha)</h3><canvas id="chartHealth"></canvas></div>
-    <div class="card"><h3>Distancia y Pulsaciones (actividades)</h3><canvas id="chartActs"></canvas></div>
+    <div class="card"><h3>HRV / Sueño / Estrés (por fecha)</h3><div class="chart-box"><canvas id="chartHealth"></canvas></div></div>
+    <div class="card"><h3>Distancia y Pulsaciones (actividades)</h3><div class="chart-box"><canvas id="chartActs"></canvas></div></div>
+    <div class="card"><h3>Tipos de Actividad</h3><div class="chart-box"><canvas id="chartPie"></canvas></div></div>
+    <div class="card"><h3>Body Battery Máx y FC Reposo</h3><div class="chart-box"><canvas id="chartRecovery"></canvas></div></div>
   </section>
 
-  <section class="card" style="margin-bottom:16px">
-    <h3>Actividades en el rango</h3>
+  <section class="card" id="activitiesSection" style="margin-bottom:14px">
+    <div class="filter-bar table-controls" style="margin-bottom:10px;">
+      <h3 style="margin:0;">Actividades en el rango</h3>
+      <div class="controls">
+        <input id="searchAct" placeholder="Buscar nombre..." style="width:160px" />
+        <select id="filterActType"><option value="">Tipo: Todos</option></select>
+        <select id="pageSize">
+          <option value="10">10 / pág</option>
+          <option value="20" selected>20 / pág</option>
+          <option value="50">50 / pág</option>
+        </select>
+      </div>
+    </div>
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Fecha</th><th>Tipo</th><th>Nombre</th><th>Distancia (km)</th><th>FC prom</th><th>Ritmo (min/km)</th></tr>
+          <tr>
+            <th data-sort="start_time">Fecha ↕</th>
+            <th data-sort="activity_type">Tipo ↕</th>
+            <th data-sort="name">Nombre ↕</th>
+            <th data-sort="distance">Distancia (km) ↕</th>
+            <th data-sort="hr">FC prom ↕</th>
+            <th data-sort="pace">Ritmo (min/km) ↕</th>
+          </tr>
         </thead>
         <tbody id="actsBody"></tbody>
       </table>
     </div>
+    <div class="pagination">
+      <span id="pageInfo">-</span>
+      <div class="controls">
+        <button id="prevPage">← Anterior</button>
+        <button id="nextPage">Siguiente →</button>
+      </div>
+    </div>
   </section>
 
-  <details class="card" style="cursor:pointer;">
-    <summary style="font-weight:600; font-size:0.95rem;">
-      Inspector de JSON crudo (clic para desplegar)
-    </summary>
-    <div class="controls" style="margin:12px 0 10px 0;">
+  <details class="card no-print" style="cursor:pointer;">
+    <summary style="font-weight:600; font-size:0.9rem;">Inspector de JSON crudo (clic para desplegar)</summary>
+    <div class="controls" style="margin:10px 0;">
       <select id="rawSelector"></select>
     </div>
     <pre id="rawPreview">Sin datos cargados.</pre>
   </details>
 
   <script>
+    const APP_VERSION = "2.0.0";
+
     window.addEventListener("error", (ev) => {
       const st = document.getElementById("statusText");
-      if (st) st.innerHTML = `<span class="status-warn">Error JS: ${ev.message}</span>`;
+      if (st) st.innerHTML = `<span class="status-err">Error JS: ${ev.message}</span>`;
     });
 
     const els = {
       sbUrl: document.getElementById("sbUrl"),
       sbKey: document.getElementById("sbKey"),
-      autoRefresh: document.getElementById("autoRefresh"),
+      ghRepo: document.getElementById("ghRepo"),
+      ghWorkflow: document.getElementById("ghWorkflow"),
+      ghPat: document.getElementById("ghPat"),
       btnLoad: document.getElementById("btnLoad"),
+      btnSyncGh: document.getElementById("btnSyncGh"),
+      btnPdf: document.getElementById("btnPdf"),
+      btnTheme: document.getElementById("btnTheme"),
+      versionBadge: document.getElementById("versionBadge"),
+      updateBadge: document.getElementById("updateBadge"),
       statusText: document.getElementById("statusText"),
       presetButtons: [...document.querySelectorAll(".preset")],
       filterYear: document.getElementById("filterYear"),
       filterMonth: document.getElementById("filterMonth"),
+      customStart: document.getElementById("customStart"),
+      customEnd: document.getElementById("customEnd"),
       rangeLabel: document.getElementById("rangeLabel"),
       kpiHealth: document.getElementById("kpiHealth"),
       kpiActs: document.getElementById("kpiActs"),
+      kpiDistTotal: document.getElementById("kpiDistTotal"),
       kpiLastAct: document.getElementById("kpiLastAct"),
       kpiPace: document.getElementById("kpiPace"),
+      kpiSteps: document.getElementById("kpiSteps"),
+      kpiCals: document.getElementById("kpiCals"),
+      kpiRhr: document.getElementById("kpiRhr"),
+      kpiBb: document.getElementById("kpiBb"),
+      kpiVo2: document.getElementById("kpiVo2"),
+      kpiHrvAvg: document.getElementById("kpiHrvAvg"),
+      searchAct: document.getElementById("searchAct"),
+      filterActType: document.getElementById("filterActType"),
+      pageSize: document.getElementById("pageSize"),
       actsBody: document.getElementById("actsBody"),
+      pageInfo: document.getElementById("pageInfo"),
+      prevPage: document.getElementById("prevPage"),
+      nextPage: document.getElementById("nextPage"),
       rawSelector: document.getElementById("rawSelector"),
       rawPreview: document.getElementById("rawPreview"),
+      activitiesSection: document.getElementById("activitiesSection"),
     };
 
+    // Restaurar config local
     els.sbUrl.value = localStorage.getItem("garmin_sb_url") || "";
     els.sbKey.value = localStorage.getItem("garmin_sb_key") || "";
+    els.ghRepo.value = localStorage.getItem("garmin_gh_repo") || "";
+    els.ghWorkflow.value = localStorage.getItem("garmin_gh_wf") || "sync-garmin.yml";
+    els.ghPat.value = localStorage.getItem("garmin_gh_pat") || "";
+    els.versionBadge.textContent = `v${APP_VERSION}`;
 
-    let chartHealth, chartActs;
+    // Tema claro / oscuro
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("garmin_theme", theme);
+      els.btnTheme.textContent = theme === "dark" ? "Modo Claro" : "Modo Oscuro";
+      if (allHealth.length || allActs.length) renderFilteredView();
+    }
+    applyTheme(localStorage.getItem("garmin_theme") || "dark");
+    els.btnTheme.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      applyTheme(cur === "dark" ? "light" : "dark");
+    });
+
+    // Chequeo de nueva versión del HTML en el servidor
+    async function checkForUpdate() {
+      try {
+        const res = await fetch(`./index.html?ts=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const txt = await res.text();
+        const m = txt.match(/const APP_VERSION = "([^"]+)"/);
+        if (m && m[1] !== APP_VERSION) {
+          els.updateBadge.textContent = `v${m[1]} disponible · Actualizar`;
+          els.updateBadge.style.display = "inline-block";
+          els.updateBadge.onclick = () => location.reload();
+        }
+      } catch {}
+    }
+    checkForUpdate();
+
+    let chartHealth, chartActs, chartPie, chartRecovery;
     let allHealth = [], allActs = [];
     let currentPreset = "ytd";
-    let timer = null;
+    let sortKey = "start_time";
+    let sortDir = "desc";
+    let currentPage = 1;
 
     const toIsoDate = (d) => {
       const y = d.getFullYear();
@@ -231,20 +395,104 @@
       return `${mins}:${secs}`;
     };
 
-    function getDateBounds() {
-      const selectedMonth = els.filterMonth.value;
-      const selectedYear = els.filterYear.value;
+    const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
 
-      if (selectedMonth) {
-        const [y, m] = selectedMonth.split("-").map(Number);
-        const start = `${selectedMonth}-01`;
-        const lastDay = new Date(y, m, 0).getDate();
-        const end = `${selectedMonth}-${String(lastDay).padStart(2, "0")}`;
-        return { start, end, label: `Mes: ${selectedMonth}` };
+    function getChartColors() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      return {
+        grid: isDark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.1)",
+        tick: isDark ? "#8fa3bf" : "#475569",
+      };
+    }
+
+    // Desempaqueta TODOS los días de los registros de salud sin filtrar por metric_date
+    function buildDailyHealthMap(healthRows) {
+      const byDate = new Map();
+      const ensureDate = (d) => {
+        if (!d || typeof d !== "string") return null;
+        const key = d.slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
+        if (!byDate.has(key)) {
+          byDate.set(key, {
+            hrv: null, sleep: null, stress: null,
+            steps: null, calories: null, rhr: null,
+            bbMax: null, vo2: null
+          });
+        }
+        return byDate.get(key);
+      };
+
+      for (const row of healthRows) {
+        const raw = row.raw_data;
+        if (!raw) continue;
+        const ep = String(row.endpoint_type || "");
+
+        const items = Array.isArray(raw)
+          ? raw
+          : Array.isArray(raw.data)
+            ? raw.data
+            : Array.isArray(raw.hrvSummaries)
+              ? raw.hrvSummaries
+              : Array.isArray(raw.dailySleepDTOs)
+                ? raw.dailySleepDTOs
+                : [raw];
+
+        for (const obj of items) {
+          if (!obj || typeof obj !== "object") continue;
+          const d = obj.calendarDate || obj.date || obj.generic?.calendarDate || row.metric_date;
+          const item = ensureDate(d);
+          if (!item) continue;
+
+          const hrv = pickNum(obj, ["lastNightAvg", "weeklyAvg", "hrvSummary.lastNightAvg", "avgOvernightHrv"]);
+          const sleep = pickNum(obj, [
+            "sleepScore", "overallScore", "sleepScores.overall.value",
+            "dailySleepDTO.sleepScores.overall.value", "value",
+          ]);
+          const stress = pickNum(obj, [
+            "stress.avgLevel", "averageStressLevel", "avgStressLevel", "overallStressLevel",
+          ]);
+          const steps = pickNum(obj, ["movement.steps.value", "totalSteps", "steps"]);
+          const cals = pickNum(obj, ["calories.burnedTotal", "totalKilocalories"]);
+          const rhr = pickNum(obj, ["heartRate.restingValue", "restingHeartRate"]);
+          const bbMax = pickNum(obj, ["bodyBattery.maxValue", "charged"]);
+          const vo2 = pickNum(obj, ["generic.vo2MaxPreciseValue", "generic.vo2MaxValue", "vo2MaxValue", "vo2Max"]);
+
+          if (hrv !== null) item.hrv = hrv;
+          if (sleep !== null && ep.includes("sleep")) item.sleep = sleep;
+          if (stress !== null) item.stress = stress;
+          if (steps !== null) item.steps = steps;
+          if (cals !== null) item.calories = cals;
+          if (rhr !== null) item.rhr = rhr;
+          if (bbMax !== null) item.bbMax = bbMax;
+          if (vo2 !== null && vo2 > 20 && vo2 < 95) item.vo2 = vo2;
+        }
       }
+      return byDate;
+    }
 
-      if (selectedYear) {
-        return { start: `${selectedYear}-01-01`, end: `${selectedYear}-12-31`, label: `Año: ${selectedYear}` };
+    function getDateBounds() {
+      if (els.customStart.value && els.customEnd.value) {
+        return {
+          start: els.customStart.value,
+          end: els.customEnd.value,
+          label: `Custom: ${els.customStart.value} → ${els.customEnd.value}`
+        };
+      }
+      if (els.filterMonth.value) {
+        const [y, m] = els.filterMonth.value.split("-").map(Number);
+        const lastDay = new Date(y, m, 0).getDate();
+        return {
+          start: `${els.filterMonth.value}-01`,
+          end: `${els.filterMonth.value}-${String(lastDay).padStart(2, "0")}`,
+          label: `Mes: ${els.filterMonth.value}`
+        };
+      }
+      if (els.filterYear.value) {
+        return {
+          start: `${els.filterYear.value}-01-01`,
+          end: `${els.filterYear.value}-12-31`,
+          label: `Año: ${els.filterYear.value}`
+        };
       }
 
       const now = new Date();
@@ -266,7 +514,7 @@
           return { start: toIsoDate(d), end: todayStr, label: "Últimos 90 días" };
         }
         case "ytd":
-          return { start: `${year}-01-01`, end: todayStr, label: `YTD (${year}-01-01 → ${todayStr})` };
+          return { start: `${year}-01-01`, end: todayStr, label: `YTD (${year})` };
         case "month":
           return { start: `${year}-${month}-01`, end: todayStr, label: `Este mes (${year}-${month})` };
         case "year":
@@ -276,94 +524,52 @@
       }
     }
 
-    function populateYearMonthSelectors() {
+    function populateSelectors(dailyMap) {
       const years = new Set();
       const months = new Set();
-
       const addDate = (iso) => {
         if (!iso || iso.length < 7) return;
         years.add(iso.slice(0, 4));
         months.add(iso.slice(0, 7));
       };
-
-      for (const r of allHealth) addDate(r.metric_date);
+      for (const d of dailyMap.keys()) addDate(d);
       for (const a of allActs) addDate(a.start_time);
 
       const prevYear = els.filterYear.value;
       const prevMonth = els.filterMonth.value;
-
       els.filterYear.innerHTML = `<option value="">Año: Todos</option>` +
         [...years].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join("");
       els.filterMonth.innerHTML = `<option value="">Mes: Todos</option>` +
         [...months].sort().reverse().map(m => `<option value="${m}">${m}</option>`).join("");
-
       if ([...years].includes(prevYear)) els.filterYear.value = prevYear;
       if ([...months].includes(prevMonth)) els.filterMonth.value = prevMonth;
+
+      const types = [...new Set(allActs.map(a => a.activity_type || "unknown"))].sort();
+      const prevType = els.filterActType.value;
+      els.filterActType.innerHTML = `<option value="">Tipo: Todos</option>` +
+        types.map(t => `<option value="${t}">${t}</option>`).join("");
+      if (types.includes(prevType)) els.filterActType.value = prevType;
     }
 
     async function fetchTable(baseUrl, key, table, order) {
       const cleanUrl = baseUrl.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
       const url = `${cleanUrl}/rest/v1/${table}?select=*&order=${order}&limit=2000`;
-      const res = await fetch(url, {
-        headers: { apikey: key, Authorization: `Bearer ${key}` }
-      });
+      const res = await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
       if (!res.ok) throw new Error(`${table}: HTTP ${res.status}`);
       return res.json();
     }
 
-    function renderCharts(healthRows, actRows, bounds) {
-      const byDate = new Map();
-      const ensureDate = (d) => {
-        if (!d || typeof d !== "string") return null;
-        const key = d.slice(0, 10);
-        if (key < bounds.start || key > bounds.end) return null;
-        if (!byDate.has(key)) byDate.set(key, { hrv: null, sleep: null, stress: null });
-        return byDate.get(key);
-      };
-
-      for (const row of healthRows) {
-        const raw = row.raw_data;
-        if (!raw) continue;
-
-        const items = Array.isArray(raw)
-          ? raw
-          : Array.isArray(raw.data)
-            ? raw.data
-            : Array.isArray(raw.hrvSummaries)
-              ? raw.hrvSummaries
-              : Array.isArray(raw.dailySleepDTOs)
-                ? raw.dailySleepDTOs
-                : [raw];
-
-        for (const obj of items) {
-          if (!obj || typeof obj !== "object") continue;
-          const d = obj.calendarDate || obj.date || row.metric_date;
-          const item = ensureDate(d);
-          if (!item) continue;
-
-          const hrv = pickNum(obj, ["lastNightAvg", "weeklyAvg", "hrvSummary.lastNightAvg", "avgOvernightHrv"]);
-          const sleep = pickNum(obj, [
-            "sleepScore",
-            "overallScore",
-            "sleepScores.overall.value",
-            "dailySleepDTO.sleepScores.overall.value",
-            "value",
-          ]);
-          const stress = pickNum(obj, [
-            "stress.avgLevel",
-            "averageStressLevel",
-            "avgStressLevel",
-            "overallStressLevel",
-            "maxStressLevel",
-          ]);
-
-          if (hrv !== null) item.hrv = hrv;
-          if (sleep !== null && String(row.endpoint_type || "").includes("sleep")) item.sleep = sleep;
-          if (stress !== null) item.stress = stress;
+    function renderCharts(dates, dailyMap, actRows) {
+      const { grid, tick } = getChartColors();
+      const baseOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: tick } } },
+        scales: {
+          x: { ticks: { color: tick, maxTicksLimit: 10 }, grid: { color: grid } },
+          y: { ticks: { color: tick }, grid: { color: grid } },
         }
-      }
-
-      const dates = [...byDate.keys()].sort();
+      };
 
       if (chartHealth) chartHealth.destroy();
       chartHealth = new Chart(document.getElementById("chartHealth"), {
@@ -371,11 +577,12 @@
         data: {
           labels: dates,
           datasets: [
-            { label: "HRV", data: dates.map(d => byDate.get(d).hrv), tension: 0.3, spanGaps: true },
-            { label: "Sueño", data: dates.map(d => byDate.get(d).sleep), tension: 0.3, spanGaps: true },
-            { label: "Estrés", data: dates.map(d => byDate.get(d).stress), tension: 0.3, spanGaps: true },
+            { label: "HRV", data: dates.map(d => dailyMap.get(d).hrv), borderColor: "#38bdf8", tension: 0.3, spanGaps: true },
+            { label: "Sueño", data: dates.map(d => dailyMap.get(d).sleep), borderColor: "#ec4899", tension: 0.3, spanGaps: true },
+            { label: "Estrés", data: dates.map(d => dailyMap.get(d).stress), borderColor: "#f59e0b", tension: 0.3, spanGaps: true },
           ]
-        }
+        },
+        options: baseOpts
       });
 
       const actSorted = [...actRows].slice(0, 20).reverse();
@@ -385,40 +592,89 @@
         data: {
           labels: actSorted.map(a => (a.start_time || "").slice(0, 10)),
           datasets: [
-            { label: "Distancia (km)", data: actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2))) },
-            { label: "FC prom", data: actSorted.map(a => a.raw_data?.averageHR || null) },
+            { label: "Distancia (km)", data: actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2))), backgroundColor: "#38bdf8" },
+            { label: "FC prom", data: actSorted.map(a => a.raw_data?.averageHR || null), backgroundColor: "#ec4899" },
           ]
+        },
+        options: baseOpts
+      });
+
+      // Pie chart por tipo de actividad
+      const typeCounts = {};
+      for (const a of actRows) {
+        const t = a.activity_type || "other";
+        typeCounts[t] = (typeCounts[t] || 0) + 1;
+      }
+      const typeLabels = Object.keys(typeCounts);
+      const palette = ["#38bdf8", "#ec4899", "#22c55e", "#f59e0b", "#a855f7", "#ef4444", "#14b8a6", "#64748b"];
+      if (chartPie) chartPie.destroy();
+      chartPie = new Chart(document.getElementById("chartPie"), {
+        type: "doughnut",
+        data: {
+          labels: typeLabels,
+          datasets: [{
+            data: typeLabels.map(t => typeCounts[t]),
+            backgroundColor: typeLabels.map((_, i) => palette[i % palette.length]),
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "right", labels: { color: tick } } }
         }
+      });
+
+      if (chartRecovery) chartRecovery.destroy();
+      chartRecovery = new Chart(document.getElementById("chartRecovery"), {
+        type: "line",
+        data: {
+          labels: dates,
+          datasets: [
+            { label: "Body Battery Máx", data: dates.map(d => dailyMap.get(d).bbMax), borderColor: "#22c55e", tension: 0.3, spanGaps: true },
+            { label: "FC Reposo", data: dates.map(d => dailyMap.get(d).rhr), borderColor: "#ef4444", tension: 0.3, spanGaps: true },
+          ]
+        },
+        options: baseOpts
       });
     }
 
-    function renderFilteredView() {
-      const bounds = getDateBounds();
-      els.rangeLabel.textContent = bounds.label;
+    function renderActivitiesTable(filteredActs) {
+      const q = els.searchAct.value.trim().toLowerCase();
+      const tFilter = els.filterActType.value;
 
-      const filteredHealth = allHealth.filter(r => {
-        const d = (r.metric_date || "").slice(0, 10);
-        return d >= bounds.start && d <= bounds.end;
+      let rows = filteredActs.filter(a => {
+        if (tFilter && (a.activity_type || "") !== tFilter) return false;
+        if (q) {
+          const name = String(a.raw_data?.activityName || "").toLowerCase();
+          const type = String(a.activity_type || "").toLowerCase();
+          if (!name.includes(q) && !type.includes(q)) return false;
+        }
+        return true;
       });
 
-      const filteredActs = allActs.filter(a => {
-        const d = (a.start_time || "").slice(0, 10);
-        return d >= bounds.start && d <= bounds.end;
+      rows.sort((a, b) => {
+        let va, vb;
+        switch (sortKey) {
+          case "activity_type": va = a.activity_type || ""; vb = b.activity_type || ""; break;
+          case "name": va = a.raw_data?.activityName || ""; vb = b.raw_data?.activityName || ""; break;
+          case "distance": va = a.raw_data?.distance || 0; vb = b.raw_data?.distance || 0; break;
+          case "hr": va = a.raw_data?.averageHR || 0; vb = b.raw_data?.averageHR || 0; break;
+          case "pace": va = a.raw_data?.averageSpeed || 0; vb = b.raw_data?.averageSpeed || 0; break;
+          default: va = a.start_time || ""; vb = b.start_time || ""; break;
+        }
+        if (va < vb) return sortDir === "asc" ? -1 : 1;
+        if (va > vb) return sortDir === "asc" ? 1 : -1;
+        return 0;
       });
 
-      els.kpiHealth.textContent = filteredHealth.length;
-      els.kpiActs.textContent = filteredActs.length;
+      const size = Number(els.pageSize.value);
+      const totalPages = Math.max(1, Math.ceil(rows.length / size));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const startIdx = (currentPage - 1) * size;
+      const pageRows = rows.slice(startIdx, startIdx + size);
 
-      if (filteredActs.length) {
-        const last = filteredActs[0];
-        els.kpiLastAct.textContent = (last.start_time || "").slice(0, 10) || "-";
-        els.kpiPace.textContent = fmtPace(last.raw_data?.averageSpeed);
-      } else {
-        els.kpiLastAct.textContent = "-";
-        els.kpiPace.textContent = "-";
-      }
-
-      els.actsBody.innerHTML = filteredActs.slice(0, 30).map(a => {
+      els.actsBody.innerHTML = pageRows.map(a => {
         const raw = a.raw_data || {};
         const distKm = raw.distance ? (raw.distance / 1000).toFixed(2) : "-";
         return `<tr>
@@ -429,25 +685,76 @@
           <td>${raw.averageHR ?? "-"}</td>
           <td>${fmtPace(raw.averageSpeed)}</td>
         </tr>`;
-      }).join("") || `<tr><td colspan="6">Sin actividades en este rango.</td></tr>`;
+      }).join("") || `<tr><td colspan="6">Sin actividades con estos filtros.</td></tr>`;
 
-      renderCharts(filteredHealth, filteredActs, bounds);
+      els.pageInfo.textContent = `Página ${currentPage} de ${totalPages} (${rows.length} actividades)`;
+      els.prevPage.disabled = currentPage <= 1;
+      els.nextPage.disabled = currentPage >= totalPages;
+    }
 
+    function renderFilteredView() {
+      const bounds = getDateBounds();
+      els.rangeLabel.textContent = bounds.label;
+
+      // Construir mapa completo primero y luego filtrar por fecha real del día
+      const dailyMap = buildDailyHealthMap(allHealth);
+      const dates = [...dailyMap.keys()]
+        .filter(d => d >= bounds.start && d <= bounds.end)
+        .sort();
+
+      const filteredActs = allActs.filter(a => {
+        const d = (a.start_time || "").slice(0, 10);
+        return d >= bounds.start && d <= bounds.end;
+      });
+
+      // KPIs
+      els.kpiHealth.textContent = dates.length;
+      els.kpiActs.textContent = filteredActs.length;
+      const totalKm = filteredActs.reduce((s, a) => s + ((a.raw_data?.distance || 0) / 1000), 0);
+      els.kpiDistTotal.textContent = `${totalKm.toFixed(1)} km totales`;
+
+      if (filteredActs.length) {
+        const last = filteredActs[0];
+        els.kpiLastAct.textContent = (last.start_time || "").slice(0, 10) || "-";
+        els.kpiPace.textContent = `Ritmo: ${fmtPace(last.raw_data?.averageSpeed)}`;
+      } else {
+        els.kpiLastAct.textContent = "-";
+        els.kpiPace.textContent = "Ritmo: -";
+      }
+
+      const stepsArr = dates.map(d => dailyMap.get(d).steps).filter(v => v !== null);
+      const calsArr = dates.map(d => dailyMap.get(d).calories).filter(v => v !== null);
+      const rhrArr = dates.map(d => dailyMap.get(d).rhr).filter(v => v !== null);
+      const bbArr = dates.map(d => dailyMap.get(d).bbMax).filter(v => v !== null);
+      const hrvArr = dates.map(d => dailyMap.get(d).hrv).filter(v => v !== null);
+      const vo2Arr = dates.map(d => dailyMap.get(d).vo2).filter(v => v !== null);
+
+      els.kpiSteps.textContent = stepsArr.length ? Math.round(avg(stepsArr)).toLocaleString() : "-";
+      els.kpiCals.textContent = calsArr.length ? `Calorías: ${Math.round(avg(calsArr)).toLocaleString()}/día` : "Calorías: -";
+      els.kpiRhr.textContent = rhrArr.length ? `${Math.round(avg(rhrArr))} bpm` : "-";
+      els.kpiBb.textContent = bbArr.length ? `Body Battery máx: ${Math.round(avg(bbArr))}` : "Body Battery máx: -";
+      els.kpiVo2.textContent = vo2Arr.length ? avg(vo2Arr.slice(-3)).toFixed(1) : "-";
+      els.kpiHrvAvg.textContent = hrvArr.length ? `HRV prom: ${Math.round(avg(hrvArr))} ms` : "HRV prom: -";
+
+      renderCharts(dates, dailyMap, filteredActs);
+      renderActivitiesTable(filteredActs);
+
+      // Inspector de JSON compacto
+      const filteredHealthRows = allHealth.filter(r => {
+        const d = (r.metric_date || "").slice(0, 10);
+        return d >= bounds.start && d <= bounds.end;
+      });
       const options = [
-        ...filteredHealth.map(r => ({ label: `[Salud] ${r.metric_date} · ${r.endpoint_type}`, data: r.raw_data })),
-        ...filteredActs.map(r => ({ label: `[Act] ${(r.start_time || "").slice(0, 10)} · ${r.activity_type}`, data: r.raw_data })),
+        ...filteredHealthRows.slice(0, 60).map(r => ({ label: `[Salud] ${r.metric_date} · ${r.endpoint_type}`, data: r.raw_data })),
+        ...filteredActs.slice(0, 30).map(r => ({ label: `[Act] ${(r.start_time || "").slice(0, 10)} · ${r.activity_type}`, data: r.raw_data })),
       ];
-
       const compactJson = (data) => JSON.stringify(data, (key, val) => {
-        if (Array.isArray(val) && val.length > 5) {
-          return [...val.slice(0, 3), `... (${val.length - 3} elementos más)`];
-        }
+        if (Array.isArray(val) && val.length > 5) return [...val.slice(0, 3), `... (${val.length - 3} elementos más)`];
         return val;
       }, 2);
-
       els.rawSelector.innerHTML = options.map((o, i) => `<option value="${i}">${o.label}</option>`).join("");
       const showRaw = (i) => {
-        els.rawPreview.textContent = options[i] ? compactJson(options[i].data) : "Sin datos en este rango.";
+        els.rawPreview.textContent = options[i] ? compactJson(options[i].data) : "Sin datos.";
       };
       els.rawSelector.onchange = (e) => showRaw(Number(e.target.value));
       showRaw(0);
@@ -457,16 +764,18 @@
       const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
       const key = els.sbKey.value.trim();
       if (!baseUrl || !key) {
-        els.statusText.innerHTML = '<span class="status-warn">Falta URL o Publishable Key de Supabase.</span>';
+        els.statusText.innerHTML = '<span class="status-warn">Abre "Configuración de conexión" y pega tu URL y Key de Supabase.</span>';
         return;
       }
       els.sbUrl.value = baseUrl;
       localStorage.setItem("garmin_sb_url", baseUrl);
       localStorage.setItem("garmin_sb_key", key);
+      localStorage.setItem("garmin_gh_repo", els.ghRepo.value.trim());
+      localStorage.setItem("garmin_gh_wf", els.ghWorkflow.value.trim());
+      localStorage.setItem("garmin_gh_pat", els.ghPat.value.trim());
 
-      els.statusText.textContent = "Sincronizando desde Supabase...";
+      els.statusText.textContent = "Cargando desde Supabase...";
       const errors = [];
-
       const [healthRes, actsRes] = await Promise.allSettled([
         fetchTable(baseUrl, key, "garmin_daily_health", "metric_date.desc"),
         fetchTable(baseUrl, key, "garmin_activities", "start_time.desc"),
@@ -475,7 +784,7 @@
       allHealth = healthRes.status === "fulfilled" ? healthRes.value : (errors.push(healthRes.reason.message), []);
       allActs = actsRes.status === "fulfilled" ? actsRes.value : (errors.push(actsRes.reason.message), []);
 
-      populateYearMonthSelectors();
+      populateSelectors(buildDailyHealthMap(allHealth));
       renderFilteredView();
 
       if (errors.length) {
@@ -485,37 +794,131 @@
       }
     }
 
-    function setupTimer() {
-      if (timer) clearInterval(timer);
-      const ms = Number(els.autoRefresh.value);
-      if (ms > 0) timer = setInterval(loadDashboard, ms);
+    // Disparo manual del workflow de GitHub Actions
+    async function triggerGarminWorkflow() {
+      const repo = els.ghRepo.value.trim();
+      const wf = els.ghWorkflow.value.trim() || "sync-garmin.yml";
+      const pat = els.ghPat.value.trim();
+      if (!repo || !pat) {
+        els.statusText.innerHTML = '<span class="status-warn">Falta repo (usuario/repo) o GitHub PAT en Configuración.</span>';
+        return;
+      }
+      localStorage.setItem("garmin_gh_repo", repo);
+      localStorage.setItem("garmin_gh_wf", wf);
+      localStorage.setItem("garmin_gh_pat", pat);
+
+      try {
+        els.btnSyncGh.disabled = true;
+        els.statusText.textContent = "Encolando sync de Garmin en GitHub Actions...";
+        const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${wf}/dispatches`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${pat}`,
+            Accept: "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            ref: "main",
+            inputs: { skip_per_day_health: "false", fetch_activity_extras: "false" }
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        // Esperar y consultar estado del run (hasta ~2 min)
+        for (let i = 0; i < 12; i++) {
+          await new Promise(r => setTimeout(r, 10000));
+          els.statusText.textContent = `Esperando sync de Garmin (${(i + 1) * 10}s)...`;
+          const runRes = await fetch(`https://api.github.com/repos/${repo}/actions/runs?event=workflow_dispatch&per_page=1`, {
+            headers: { Authorization: `Bearer ${pat}`, Accept: "application/vnd.github+json" }
+          });
+          if (!runRes.ok) continue;
+          const runData = await runRes.json();
+          const latest = runData.workflow_runs?.[0];
+          if (latest && latest.status === "completed") {
+            await loadDashboard();
+            return;
+          }
+        }
+        await loadDashboard();
+      } catch (err) {
+        els.statusText.innerHTML = `<span class="status-err">Error Sync Garmin: ${err.message}</span>`;
+      } finally {
+        els.btnSyncGh.disabled = false;
+      }
     }
 
+    // Eventos
     els.presetButtons.forEach(btn => {
       btn.addEventListener("click", () => {
         els.filterYear.value = "";
         els.filterMonth.value = "";
+        els.customStart.value = "";
+        els.customEnd.value = "";
         currentPreset = btn.dataset.preset;
+        currentPage = 1;
         els.presetButtons.forEach(b => b.classList.toggle("active", b === btn));
         renderFilteredView();
       });
     });
 
-    els.filterYear.addEventListener("change", () => {
-      if (els.filterYear.value) els.filterMonth.value = "";
-      els.presetButtons.forEach(b => b.classList.remove("active"));
-      renderFilteredView();
+    [els.filterYear, els.filterMonth].forEach(sel => {
+      sel.addEventListener("change", () => {
+        if (sel === els.filterYear && sel.value) els.filterMonth.value = "";
+        if (sel === els.filterMonth && sel.value) els.filterYear.value = "";
+        els.customStart.value = "";
+        els.customEnd.value = "";
+        currentPage = 1;
+        els.presetButtons.forEach(b => b.classList.remove("active"));
+        renderFilteredView();
+      });
     });
 
-    els.filterMonth.addEventListener("change", () => {
-      if (els.filterMonth.value) els.filterYear.value = "";
-      els.presetButtons.forEach(b => b.classList.remove("active"));
-      renderFilteredView();
+    [els.customStart, els.customEnd].forEach(inp => {
+      inp.addEventListener("change", () => {
+        if (els.customStart.value && els.customEnd.value) {
+          els.filterYear.value = "";
+          els.filterMonth.value = "";
+          currentPage = 1;
+          els.presetButtons.forEach(b => b.classList.remove("active"));
+          renderFilteredView();
+        }
+      });
+    });
+
+    [els.searchAct, els.filterActType, els.pageSize].forEach(el => {
+      el.addEventListener("input", () => { currentPage = 1; renderFilteredView(); });
+    });
+
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortDir = sortDir === "asc" ? "desc" : "asc";
+        else { sortKey = key; sortDir = "desc"; }
+        renderFilteredView();
+      });
+    });
+
+    els.prevPage.addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderFilteredView(); } });
+    els.nextPage.addEventListener("click", () => { currentPage++; renderFilteredView(); });
+
+    // KPIs clickeables -> llevan a la tabla
+    document.getElementById("kpiCardActs").addEventListener("click", () => {
+      els.activitiesSection.scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("kpiCardLast").addEventListener("click", () => {
+      els.activitiesSection.scrollIntoView({ behavior: "smooth" });
     });
 
     els.btnLoad.addEventListener("click", loadDashboard);
-    els.autoRefresh.addEventListener("change", setupTimer);
-    setupTimer();
+    els.btnSyncGh.addEventListener("click", triggerGarminWorkflow);
+    els.btnPdf.addEventListener("click", () => window.print());
+
+    // Registrar Service Worker (PWA)
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
     if (els.sbUrl.value && els.sbKey.value) loadDashboard();
   </script>
 </body>
