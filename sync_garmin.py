@@ -26,6 +26,9 @@ HEALTH_ENDPOINTS = {
     "user_metrics": "/userMetrics", # VO2 Max, edad fitness, etc.
 }
 
+GARMIN_BASE_URL = os.getenv("GARMIN_BASE_URL", "").strip().rstrip("/")
+if not GARMIN_BASE_URL.startswith(("http://", "https://")):
+    raise ValueError(f"GARMIN_BASE_URL inválida: {GARMIN_BASE_URL!r}. Debe iniciar con https://")
 def garmin_get(path, params=None):
     query = ""
     if params:
