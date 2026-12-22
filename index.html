@@ -176,6 +176,11 @@
   </details>
 
   <script>
+    window.addEventListener("error", (ev) => {
+      const st = document.getElementById("statusText");
+      if (st) st.innerHTML = `<span class="status-warn">Error JS: ${ev.message}</span>`;
+    });
+
     const els = {
       sbUrl: document.getElementById("sbUrl"),
       sbKey: document.getElementById("sbKey"),
@@ -336,13 +341,7 @@
           const item = ensureDate(d);
           if (!item) continue;
 
-          const hrv = pickNum(obj, [
-            "lastNightAvg",
-            "weeklyAvg",
-            "hrvSummary.lastNightAvg",
-            "avgOvernightHrv",
-          ]);
-
+          const hrv = pickNum(obj, ["lastNightAvg", "weeklyAvg", "hrvSummary.lastNightAvg", "avgOvernightHrv"]);
           const sleep = pickNum(obj, [
             "sleepScore",
             "overallScore",
@@ -350,7 +349,6 @@
             "dailySleepDTO.sleepScores.overall.value",
             "value",
           ]);
-
           const stress = pickNum(obj, [
             "stress.avgLevel",
             "averageStressLevel",
@@ -379,20 +377,6 @@
           ]
         }
       });
-
-      const actSorted = [...actRows].slice(0, 20).reverse();
-      if (chartActs) chartActs.destroy();
-      chartActs = new Chart(document.getElementById("chartActs"), {
-        type: "bar",
-        data: {
-          labels: actSorted.map(a => (a.start_time || "").slice(0, 10)),
-          datasets: [
-            { label: "Distancia (km)", data: actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2))) },
-            { label: "FC prom", data: actSorted.map(a => a.raw_data?.averageHR || null) },
-          ]
-        }
-      });
-    }
 
       const actSorted = [...actRows].slice(0, 20).reverse();
       if (chartActs) chartActs.destroy();
