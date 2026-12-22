@@ -50,7 +50,6 @@
       transition: background 0.2s, color 0.2s;
     }
 
-    /* Bolita de progreso Pull-to-Refresh */
     #ptrOrb {
       position: fixed;
       top: calc(10px + env(safe-area-inset-top));
@@ -122,7 +121,6 @@
     [data-theme="light"] button.preset.active { color: #ffffff; }
     button.mini, select.mini { padding: 3px 7px; font-size: 0.72rem; }
 
-    /* Multi-select de meses */
     .multi-wrap { position: relative; }
     .multi-menu {
       position: absolute;
@@ -263,7 +261,38 @@
     .status-warn { color: var(--warn); }
     .status-err { color: var(--danger); }
 
-    /* Modal pantalla completa + rotación horizontal en móvil */
+    /* Historial IA */
+    .ai-history-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .ai-history-item {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+    .ai-history-q {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .ai-history-a {
+      color: var(--muted);
+      white-space: pre-wrap;
+      line-height: 1.4;
+    }
+    .ai-history-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
     #fsModal {
       position: fixed;
       inset: 0;
@@ -289,7 +318,6 @@
     .fs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .fs-body { flex: 1; position: relative; min-height: 0; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
 
-    /* Vista respaldo PDF para móvil */
     #pdfFallbackModal {
       position: fixed;
       inset: 0;
@@ -320,7 +348,7 @@
     @media print {
       @page { size: landscape; margin: 8mm; }
       body { background: #fff !important; color: #000 !important; padding: 0 !important; overflow: visible !important; }
-      #ptrOrb, #fsModal, #pdfFallbackModal, header .controls, .panel, details, .pagination, .table-controls, .no-print, .mini, .handle, .drag-hint, #activitiesSection { display: none !important; }
+      #ptrOrb, #fsModal, #pdfFallbackModal, header .controls, .panel, details, .pagination, .table-controls, .no-print, .mini, .handle, .drag-hint, #activitiesSection, #aiCoachSection { display: none !important; }
       .grid-charts { display: block !important; }
       .card {
         background: #fff !important; color: #000 !important;
@@ -367,7 +395,7 @@
           <circle cx="164" cy="356" r="102" fill="none" stroke="#0f172a" stroke-width="18"/>
         </svg>
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.6.0</span>
+        <span id="versionBadge" class="badge">v2.8.0</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión · Actualizar</button>
       </div>
       <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Configura Supabase para cargar.</div>
@@ -506,6 +534,31 @@
     </table>
   </section>
 
+  <section class="card no-print" id="aiCoachSection" style="margin-bottom:12px;">
+    <div class="card-top">
+      <h3>Coach IA · Análisis de Datos</h3>
+      <div class="controls">
+        <button class="mini" data-ai-q="Analiza mi recuperación y fatiga en este periodo.">Fatiga / Recup.</button>
+        <button class="mini" data-ai-q="¿Qué entrenamiento me sugieres para mañana según mi carga reciente?">Sesión mañana</button>
+        <button class="mini" data-ai-q="Detecta tendencias o anomalías relevantes en estas métricas.">Anomalías</button>
+      </div>
+    </div>
+    <div class="controls" style="margin-bottom:8px;">
+      <input id="aiQuestion" placeholder="Pregunta sobre tu HRV, sueño, carga o plan..." style="flex:1; min-width:220px;" />
+      <button id="btnAskAi" class="primary">Preguntar</button>
+    </div>
+    <div id="aiResponse" class="meta" style="white-space:pre-wrap; line-height:1.45; margin-bottom:10px;">
+      Haz una pregunta o usa un botón rápido. Orientación basada en tus métricas (no diagnóstico médico).
+    </div>
+
+    <details id="aiHistoryDetails" style="cursor:pointer;">
+      <summary style="font-weight:600; font-size:0.84rem; color:var(--muted);">Historial de consultas (<span id="aiHistoryCount">0</span>)</summary>
+      <div id="aiHistoryList" class="ai-history-list">
+        <div class="meta">Sin consultas guardadas aún.</div>
+      </div>
+    </details>
+  </section>
+
   <details class="card no-print" style="cursor:pointer;">
     <summary style="font-weight:600; font-size:0.88rem;">Inspector JSON</summary>
     <div class="controls" style="margin:8px 0;"><select id="rawSelector"></select></div>
@@ -531,7 +584,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2.6.0";
+    const APP_VERSION = "2.8.0";
 
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
@@ -612,6 +665,7 @@
       rawSelector: document.getElementById("rawSelector"), rawPreview: document.getElementById("rawPreview"), activitiesSection: document.getElementById("activitiesSection"),
       fsModal: document.getElementById("fsModal"), fsTitle: document.getElementById("fsTitle"), fsClose: document.getElementById("fsClose"), fsCanvas: document.getElementById("fsCanvas"),
       pdfFallbackModal: document.getElementById("pdfFallbackModal"), pdfFallbackBox: document.getElementById("pdfFallbackBox"), pdfFallbackClose: document.getElementById("pdfFallbackClose"),
+      aiHistoryList: document.getElementById("aiHistoryList"), aiHistoryCount: document.getElementById("aiHistoryCount"),
     };
 
     let chartActs, chartPie, fsChartInstance;
@@ -724,6 +778,14 @@
     const fmtPace = (s) => { if (!s || s <= 0) return "-"; const sp = 1000 / s; return `${Math.floor(sp / 60)}:${Math.round(sp % 60).toString().padStart(2, "0")}`; };
     const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
     const getChartColors = () => { const d = document.documentElement.getAttribute("data-theme") === "dark"; return { grid: d ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.1)", tick: d ? "#8fa3bf" : "#475569" }; };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function buildDailyHealthMap(healthRows) {
       const byDate = new Map();
@@ -1070,6 +1132,33 @@
       showRaw(0);
     }
 
+    async function loadAiHistory() {
+      const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
+      const key = els.sbKey.value.trim();
+      if (!baseUrl || !key) return;
+      try {
+        const res = await fetch(`${baseUrl}/rest/v1/garmin_ai_chats?select=*&order=created_at.desc&limit=20`, {
+          headers: { apikey: key, Authorization: `Bearer ${key}` }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        els.aiHistoryCount.textContent = rows.length;
+        if (!rows.length) {
+          els.aiHistoryList.innerHTML = `<div class="meta">Sin consultas guardadas aún.</div>`;
+          return;
+        }
+        els.aiHistoryList.innerHTML = rows.map(r => {
+          const dt = r.created_at ? new Date(r.created_at).toLocaleString() : "";
+          const rangeTxt = r.context_range?.start && r.context_range?.end ? ` · Rango: ${r.context_range.start} → ${r.context_range.end}` : "";
+          return `<div class="ai-history-item">
+            <div class="ai-history-meta">${escapeHtml(dt + rangeTxt)}</div>
+            <div class="ai-history-q">P: ${escapeHtml(r.question)}</div>
+            <div class="ai-history-a">${escapeHtml(r.answer)}</div>
+          </div>`;
+        }).join("");
+      } catch {}
+    }
+
     async function loadDashboard() {
       const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
       const key = els.sbKey.value.trim();
@@ -1085,10 +1174,98 @@
       allActs = aRes.status === "fulfilled" ? aRes.value : (errors.push(aRes.reason.message), []);
       populateSelectors(buildDailyHealthMap(allHealth));
       renderFilteredView();
+      loadAiHistory();
       els.statusText.innerHTML = errors.length ? `<span class="status-warn">${errors.join(" | ")}</span>` : `<span class="status-ok">OK ${new Date().toLocaleTimeString()}</span>`;
     }
 
-    // Exportar PDF con respaldo en móvil/PWA
+    function buildAiContextSummary() {
+      const bounds = getDateBounds();
+      const gMode = resolveGranularity(bounds, "auto");
+      const dailyMap = buildDailyHealthMap(allHealth);
+      const dates = [...dailyMap.keys()].filter(d => dateInFilter(d, bounds)).sort();
+      const { keys, map: aggMap } = aggregateDailyMap(dailyMap, dates, gMode);
+
+      const pickArr = (prop) => keys.map(k => aggMap.get(k)[prop]).filter(v => v !== null);
+      const avgVal = (arr) => arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1)) : null;
+
+      const filteredActs = allActs
+        .filter(a => dateInFilter((a.start_time || "").slice(0, 10), bounds))
+        .slice(0, 15)
+        .map(a => ({
+          date: (a.start_time || "").slice(0, 10),
+          type: normalizeActivityType(a.activity_type),
+          km: a.raw_data?.distance ? Number((a.raw_data.distance / 1000).toFixed(2)) : 0,
+          avgHR: a.raw_data?.averageHR ?? null,
+          pace: fmtPace(a.raw_data?.averageSpeed),
+        }));
+
+      return {
+        range: bounds,
+        selectedMonths: [...selectedMonths],
+        granularity: gMode,
+        healthPoints: keys.length,
+        averages: {
+          hrv: avgVal(pickArr("hrv")),
+          sleepScore: avgVal(pickArr("sleep")),
+          stress: avgVal(pickArr("stress")),
+          restingHR: avgVal(pickArr("rhr")),
+          bodyBatteryMax: avgVal(pickArr("bbMax")),
+          steps: avgVal(pickArr("steps")),
+          vo2Max: avgVal(pickArr("vo2").slice(-3)),
+        },
+        recentActivities: filteredActs,
+      };
+    }
+
+    async function askAiCoach(customQuestion) {
+      const qInput = document.getElementById("aiQuestion");
+      const outEl = document.getElementById("aiResponse");
+      const btn = document.getElementById("btnAskAi");
+      const question = (customQuestion || qInput.value).trim();
+
+      const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
+      const key = els.sbKey.value.trim();
+
+      if (!baseUrl || !key) {
+        outEl.innerHTML = '<span class="status-warn">Configura tu URL y Key de Supabase primero.</span>';
+        return;
+      }
+      if (!question) return;
+
+      qInput.value = question;
+      btn.disabled = true;
+      outEl.textContent = "Analizando tus métricas con IA...";
+
+      try {
+        const res = await fetch(`${baseUrl}/functions/v1/garmin-coach`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: key,
+            Authorization: `Bearer ${key}`,
+          },
+          body: JSON.stringify({
+            question,
+            contextSummary: buildAiContextSummary(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        outEl.textContent = data.answer;
+        await loadAiHistory();
+      } catch (err) {
+        outEl.innerHTML = `<span class="status-err">Error IA: ${err.message}</span>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("btnAskAi")?.addEventListener("click", () => askAiCoach());
+    document.getElementById("aiQuestion")?.addEventListener("keydown", (e) => { if (e.key === "Enter") askAiCoach(); });
+    document.querySelectorAll("[data-ai-q]").forEach(b => {
+      b.addEventListener("click", () => askAiCoach(b.dataset.aiQ));
+    });
+
     function exportPdf() {
       let printed = false;
       const onAfterPrint = () => { printed = true; window.removeEventListener("afterprint", onAfterPrint); };
@@ -1105,7 +1282,6 @@
     }
     els.pdfFallbackClose.addEventListener("click", () => els.pdfFallbackModal.classList.remove("open"));
 
-    // Pull-to-refresh con bolita de progreso
     let ptrStartY = 0, ptrPulling = false, ptrReady = false;
     window.addEventListener("touchstart", (e) => {
       if (window.scrollY <= 2 && e.touches.length === 1) { ptrStartY = e.touches[0].clientY; ptrPulling = true; ptrReady = false; }
