@@ -173,7 +173,7 @@
     <div>
       <div class="title-row">
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.1.0</span>
+        <span id="versionBadge" class="badge">v2.1.1</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión disponible · Actualizar</button>
       </div>
       <div class="meta" id="statusText">Configura Supabase para cargar tus datos (sync automático diario 9:00 AM CDMX).</div>
@@ -275,7 +275,7 @@
   </details>
 
   <script>
-    const APP_VERSION = "2.1.0";
+    const APP_VERSION = "2.1.1";
 
     window.addEventListener("error", (ev) => {
       const st = document.getElementById("statusText");
@@ -320,6 +320,13 @@
       activitiesSection: document.getElementById("activitiesSection"),
     };
 
+    let chartHealth, chartActs, chartPie, chartRecovery;
+    let allHealth = [], allActs = [];
+    let currentPreset = "ytd";
+    let sortKey = "start_time";
+    let sortDir = "desc";
+    let currentPage = 1;
+
     els.sbUrl.value = localStorage.getItem("garmin_sb_url") || "";
     els.sbKey.value = localStorage.getItem("garmin_sb_key") || "";
     els.versionBadge.textContent = `v${APP_VERSION}`;
@@ -350,13 +357,6 @@
       } catch {}
     }
     checkForUpdate();
-
-    let chartHealth, chartActs, chartPie, chartRecovery;
-    let allHealth = [], allActs = [];
-    let currentPreset = "ytd";
-    let sortKey = "start_time";
-    let sortDir = "desc";
-    let currentPage = 1;
 
     const toIsoDate = (d) => {
       const y = d.getFullYear();
