@@ -2,7 +2,7 @@ name: Sync Garmin to Supabase
 
 on:
   schedule:
-    - cron: "0 12 * * *"
+    - cron: "0 15 * * *" # 9:00 AM CDMX (UTC-6)
   workflow_dispatch:
     inputs:
       start_date:
