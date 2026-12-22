@@ -121,13 +121,15 @@
     </table>
   </section>
 
-  <section class="card">
-    <h3>Inspector de JSON crudo (para afinar campos)</h3>
-    <div class="controls" style="margin-bottom:10px">
-      <select id="rawSelector"></select>
-    </div>
-    <pre id="rawPreview">Sin datos cargados.</pre>
-  </section>
+  <details class="card" style="cursor:pointer;">
+  <summary style="font-weight:600; font-size:0.95rem;">
+    Inspector de JSON crudo (clic para desplegar)
+  </summary>
+  <div class="controls" style="margin:12px 0 10px 0;">
+    <select id="rawSelector"></select>
+  </div>
+  <pre id="rawPreview">Sin datos cargados.</pre>
+</details>
 
   <script>
     const els = {
@@ -248,9 +250,18 @@
         ...cachedActs.map((r, i) => ({ label: `[Act] ${(r.start_time || "").slice(0, 10)} · ${r.activity_type}`, data: r.raw_data, idx: `a-${i}` })),
       ];
       els.rawSelector.innerHTML = options.map((o, i) => `<option value="${i}">${o.label}</option>`).join("");
-      const showRaw = (i) => {
-        els.rawPreview.textContent = options[i] ? JSON.stringify(options[i].data, null, 2) : "Sin datos";
-      };
+      const compactJson = (data) => {
+  return JSON.stringify(data, (key, val) => {
+    if (Array.isArray(val) && val.length > 5) {
+      return [...val.slice(0, 3), `... (${val.length - 3} elementos más)`];
+    }
+    return val;
+  }, 2);
+};
+
+const showRaw = (i) => {
+  els.rawPreview.textContent = options[i] ? compactJson(options[i].data) : "Sin datos";
+};
       els.rawSelector.onchange = (e) => showRaw(Number(e.target.value));
       showRaw(0);
     }
