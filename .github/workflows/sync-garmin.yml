@@ -1,0 +1,30 @@
+name: Sync Garmin to Supabase
+
+on:
+  schedule:
+    - cron: "0 * * * *" # Cada hora (UTC)
+  workflow_dispatch:    # Botón "Run workflow" para probarlo a mano
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Garmin Sync
+        env:
+          GARMIN_BASE_URL: ${{ secrets.GARMIN_BASE_URL }}
+          GARMIN_ACCESS_TOKEN: ${{ secrets.GARMIN_ACCESS_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          DAYS_BACK: "2"
+        run: python sync_garmin.py
