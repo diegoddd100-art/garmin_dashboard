@@ -5,31 +5,58 @@ import urllib.request
 import urllib.error
 
 # =========================
-# CONFIGURACIÓN (usa variables de entorno en GitHub Actions)
+# CONFIGURACIÓN (viene de GitHub Secrets)
 # =========================
-GARMIN_BASE_URL = os.getenv("GARMIN_BASE_URL", "https://apis.garmin.com/wellness-api/rest").rstrip("/")
-GARMIN_TOKEN = os.getenv("GARMIN_ACCESS_TOKEN", "TU_TOKEN_DE_GARMIN")
+GARMIN_TOKEN_URL = "https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token"
+GARMIN_API_KEY = os.getenv("GARMIN_ACCESS_TOKEN", "").strip()
+GARMIN_BASE_URL = os.getenv("GARMIN_BASE_URL", "https://apis.garmin.com/wellness-api/rest").strip().rstrip("/")
 
-SUPABASE_URL = os.getenv("SUPABASE_URL", "TU_SUPABASE_URL").rstrip("/")
-SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "TU_SUPABASE_SERVICE_ROLE_KEY")
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "").strip()
+DAYS_BACK = int(os.getenv("DAYS_BACK", "2"))
 
-DAYS_BACK = int(os.getenv("DAYS_BACK", "7"))
-
-# Endpoints típicos de salud diaria (ajusta los nombres si tu documentación de Personal API usa rutas distintas)
 HEALTH_ENDPOINTS = {
-    "dailies": "/dailies",          # Pasos, calorías, FC reposo/máx, estrés resumen, Body Battery
-    "sleep": "/sleeps",             # Puntuación de sueño, fases (profundo, ligero, REM, despierto)
-    "stress": "/stressDetails",     # Detalle de estrés a lo largo del día y Body Battery
-    "hrv": "/hrv",                  # Variabilidad de la frecuencia cardiaca (HRV status)
-    "pulse_ox": "/pulseOx",         # SpO2
-    "respiration": "/respiration",  # Frecuencia respiratoria
-    "user_metrics": "/userMetrics", # VO2 Max, edad fitness, etc.
+    "dailies": "/dailies",
+    "sleep": "/sleeps",
+    "stress": "/stressDetails",
+    "hrv": "/hrv",
+    "pulse_ox": "/pulseOx",
+    "respiration": "/respiration",
+    "user_metrics": "/userMetrics",
 }
 
-GARMIN_BASE_URL = os.getenv("GARMIN_BASE_URL", "").strip().rstrip("/")
-if not GARMIN_BASE_URL.startswith(("http://", "https://")):
-    raise ValueError(f"GARMIN_BASE_URL inválida: {GARMIN_BASE_URL!r}. Debe iniciar con https://")
-def garmin_get(path, params=None):
+def get_garmin_access_token():
+    if not GARMIN_API_KEY:
+        raise ValueError("GARMIN_ACCESS_TOKEN (tu Personal API Key) está vacío.")
+
+    req = urllib.request.Request(
+        GARMIN_TOKEN_URL,
+        method="POST",
+        headers={
+            "Authorization": f"ApiKey {GARMIN_API_KEY}",
+            "Accept": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read().decode("utf-8").strip()
+            print(f"[OK] Token obtenido de Garmin (HTTP {resp.status}).")
+            # Soporta tanto respuesta JSON ({access_token / token}) como texto plano
+            try:
+                data = json.loads(raw)
+                return (
+                    data.get("access_token")
+                    or data.get("accessToken")
+                    or data.get("token")
+                    or raw
+                )
+            except json.JSONDecodeError:
+                return raw.strip('"')
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="ignore")
+        raise RuntimeError(f"Error al obtener token de Garmin HTTP {e.code}: {body}")
+
+def garmin_get(path, access_token, params=None):
     query = ""
     if params:
         query = "?" + "&".join(f"{k}={v}" for k, v in params.items())
@@ -37,7 +64,7 @@ def garmin_get(path, params=None):
     req = urllib.request.Request(
         url,
         headers={
-            "Authorization": f"Bearer {GARMIN_TOKEN}",
+            "Authorization": f"Bearer {access_token}",
             "Accept": "application/json",
         },
     )
@@ -45,7 +72,7 @@ def garmin_get(path, params=None):
         with urllib.request.urlopen(req, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
-        print(f"[AVISO] {path} devolvió HTTP {e.code}: {e.read().decode('utf-8', errors='ignore')[:200]}")
+        print(f"[AVISO] {path} devolvió HTTP {e.code}: {e.read().decode('utf-8', errors='ignore')[:250]}")
         return None
 
 def supabase_upsert(table, rows, on_conflict):
@@ -71,16 +98,18 @@ def supabase_upsert(table, rows, on_conflict):
         print(f"[ERROR] Supabase {table} HTTP {e.code}: {e.read().decode('utf-8', errors='ignore')}")
 
 def main():
+    access_token = get_garmin_access_token()
+
     today = date.today()
     start_day = today - timedelta(days=DAYS_BACK)
 
-    # 1. Descargar métricas diarias
+    # 1. Métricas diarias de salud
     daily_rows = []
     for i in range(DAYS_BACK + 1):
         d = start_day + timedelta(days=i)
         d_str = d.isoformat()
         for endpoint_name, endpoint_path in HEALTH_ENDPOINTS.items():
-            payload = garmin_get(endpoint_path, {"calendarDate": d_str})
+            payload = garmin_get(endpoint_path, access_token, {"calendarDate": d_str})
             if payload:
                 daily_rows.append({
                     "metric_date": d_str,
@@ -91,8 +120,8 @@ def main():
     if daily_rows:
         supabase_upsert("garmin_daily_health", daily_rows, "metric_date,endpoint_type")
 
-    # 2. Descargar actividades recientes
-    activities = garmin_get("/activities", {
+    # 2. Actividades recientes
+    activities = garmin_get("/activities", access_token, {
         "startDate": start_day.isoformat(),
         "endDate": today.isoformat(),
     })
