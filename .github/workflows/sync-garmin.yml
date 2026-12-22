@@ -2,11 +2,25 @@ name: Sync Garmin to Supabase
 
 on:
   schedule:
-    - cron: "0 * * * *" # Cada hora (UTC)
-  workflow_dispatch:    # Botón "Run workflow" para probarlo a mano
-
-permissions:
-  contents: read
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Fecha inicio (YYYY-MM-DD, opcional)"
+        required: false
+        default: ""
+      end_date:
+        description: "Fecha fin (YYYY-MM-DD, opcional)"
+        required: false
+        default: ""
+      skip_per_day_health:
+        description: "Omitir endpoints día por día para backfills largos (true/false)"
+        required: false
+        default: "false"
+      fetch_activity_extras:
+        description: "Descargar detalle/workouts por actividad (true/false)"
+        required: false
+        default: "false"
 
 jobs:
   sync:
@@ -22,9 +36,15 @@ jobs:
 
       - name: Run Garmin Sync
         env:
-          GARMIN_BASE_URL: ${{ secrets.GARMIN_BASE_URL }}
           GARMIN_ACCESS_TOKEN: ${{ secrets.GARMIN_ACCESS_TOKEN }}
+          GARMIN_BASE_URL: ${{ secrets.GARMIN_BASE_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           DAYS_BACK: "2"
+          ACTIVITY_LIMIT: "50"
+          MAX_ACTIVITIES_TOTAL: "500"
+          START_DATE: ${{ github.event.inputs.start_date }}
+          END_DATE: ${{ github.event.inputs.end_date }}
+          SKIP_PER_DAY_HEALTH: ${{ github.event.inputs.skip_per_day_health || 'false' }}
+          FETCH_ACTIVITY_EXTRAS: ${{ github.event.inputs.fetch_activity_extras || 'false' }}
         run: python sync_garmin.py
