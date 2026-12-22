@@ -261,7 +261,6 @@
     .status-warn { color: var(--warn); }
     .status-err { color: var(--danger); }
 
-    /* Historial IA */
     .ai-history-list {
       margin-top: 10px;
       display: flex;
@@ -395,7 +394,7 @@
           <circle cx="164" cy="356" r="102" fill="none" stroke="#0f172a" stroke-width="18"/>
         </svg>
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.8.0</span>
+        <span id="versionBadge" class="badge">v2.8.1</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión · Actualizar</button>
       </div>
       <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Configura Supabase para cargar.</div>
@@ -584,7 +583,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2.8.0";
+    const APP_VERSION = "2.8.1";
 
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
@@ -616,7 +615,19 @@
         const png180 = makePng(180), png512 = makePng(512);
         document.getElementById("favIcon").href = png180;
         document.getElementById("appleIcon").href = png180;
-        const manifest = { name: "Garmin Connect Dashboard", short_name: "Garmin DB", start_url: "./index.html", display: "standalone", background_color: "#0b0f17", theme_color: "#0b0f17", icons: [{ src: png180, sizes: "180x180", type: "image/png", purpose: "any" }, { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" }] };
+        const manifest = {
+          name: "Garmin Connect Dashboard",
+          short_name: "Garmin DB",
+          start_url: new URL("./index.html", location.href).href,
+          scope: new URL("./", location.href).href,
+          display: "standalone",
+          background_color: "#0b0f17",
+          theme_color: "#0b0f17",
+          icons: [
+            { src: png180, sizes: "180x180", type: "image/png", purpose: "any" },
+            { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          ]
+        };
         document.getElementById("manifestLink").href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
         URL.revokeObjectURL(url);
       };
