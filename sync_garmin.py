@@ -10,7 +10,7 @@ import urllib.error
 GARMIN_BASE_URL = os.getenv("GARMIN_BASE_URL", "https://apis.garmin.com/wellness-api/rest").rstrip("/")
 GARMIN_TOKEN = os.getenv("GARMIN_ACCESS_TOKEN", "GCDC_0b66ae9c-33b6-4aec-975a-a0d027727740.df05c039-1845-42f0-b4c1-2888109eedab.1yKNOeHu/e5uLFGxVpfwfrTCsVcMQIdAl2PDU6em8oY.3795815005")
 
-SUPABASE_URL = os.getenv("SUPABASE_URL", "TU_SUPABASE_URL").rstrip("/")
+SUPABASE_URL = os.getenv("SUPABASE_URL", "https://jogyvuzajywoqpmptexx.supabase.co/rest/v1/").rstrip("/")
 SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "sb_secret_ng7aoDtbgVEz0-Q0t9NeBA_uxu63WKb")
 
 DAYS_BACK = int(os.getenv("DAYS_BACK", "7"))
