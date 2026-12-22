@@ -255,31 +255,36 @@
       showRaw(0);
     }
 
-    async function loadDashboard() {
-      const baseUrl = els.sbUrl.value.trim();
-      const key = els.sbKey.value.trim();
-      if (!baseUrl || !key) {
-        els.statusText.innerHTML = '<span class="status-warn">Falta URL o Publishable Key de Supabase.</span>';
-        return;
-      }
-      localStorage.setItem("garmin_sb_url", baseUrl);
-      localStorage.setItem("garmin_sb_key", key);
+async function loadDashboard() {
+  const baseUrl = els.sbUrl.value.trim();
+  const key = els.sbKey.value.trim();
+  if (!baseUrl || !key) {
+    els.statusText.innerHTML = '<span class="status-warn">Falta URL o Publishable Key de Supabase.</span>';
+    return;
+  }
+  localStorage.setItem("garmin_sb_url", baseUrl);
+  localStorage.setItem("garmin_sb_key", key);
 
-      els.statusText.textContent = "Sincronizando desde Supabase...";
-      try {
-        const [health, acts] = await Promise.all([
-          fetchTable(baseUrl, key, "garmin_daily_health", "metric_date.desc"),
-          fetchTable(baseUrl, key, "garmin_activities", "start_time.desc"),
-        ]);
-        cachedHealth = health;
-        cachedActs = acts;
-        renderCharts();
-        renderTablesAndInspector();
-        els.statusText.innerHTML = `<span class="status-ok">Actualizado: ${new Date().toLocaleTimeString()}</span>`;
-      } catch (err) {
-        els.statusText.innerHTML = `<span class="status-warn">Error: ${err.message}</span>`;
-      }
-    }
+  els.statusText.textContent = "Sincronizando desde Supabase...";
+  const errors = [];
+
+  const [healthRes, actsRes] = await Promise.allSettled([
+    fetchTable(baseUrl, key, "garmin_daily_health", "metric_date.desc"),
+    fetchTable(baseUrl, key, "garmin_activities", "start_time.desc"),
+  ]);
+
+  cachedHealth = healthRes.status === "fulfilled" ? healthRes.value : (errors.push(healthRes.reason.message), []);
+  cachedActs = actsRes.status === "fulfilled" ? actsRes.value : (errors.push(actsRes.reason.message), []);
+
+  renderCharts();
+  renderTablesAndInspector();
+
+  if (errors.length) {
+    els.statusText.innerHTML = `<span class="status-warn">Parcial (${errors.join(" | ")})</span>`;
+  } else {
+    els.statusText.innerHTML = `<span class="status-ok">Actualizado: ${new Date().toLocaleTimeString()}</span>`;
+  }
+}
 
     function setupTimer() {
       if (timer) clearInterval(timer);
