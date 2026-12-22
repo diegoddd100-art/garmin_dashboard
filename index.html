@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Garmin DB" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="manifest" href="./manifest.json" />
   <title>Garmin Dashboard · Diego</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -55,8 +57,9 @@
       margin-bottom: 14px;
     }
     .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .app-icon { width: 34px; height: 34px; border-radius: 8px; flex: 0 0 auto; }
     h1 { margin: 0; font-size: 1.3rem; }
-    h3 { margin: 0 0 10px 0; font-size: 0.98rem; }
+    h3 { margin: 0; font-size: 0.96rem; }
     .badge {
       font-size: 0.72rem;
       padding: 3px 8px;
@@ -93,6 +96,7 @@
       font-weight: 600;
     }
     [data-theme="light"] button.preset.active { color: #ffffff; }
+    button.mini { padding: 3px 8px; font-size: 0.74rem; }
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -106,6 +110,14 @@
       gap: 10px;
       align-items: center;
       justify-content: space-between;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
     }
     .grid-kpis {
       display: grid;
@@ -130,7 +142,25 @@
       gap: 14px;
       margin-bottom: 14px;
     }
-    .chart-box { position: relative; min-height: 250px; }
+    .draggable-card {
+      cursor: grab;
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    }
+    .draggable-card:active { cursor: grabbing; }
+    .draggable-card.dragging { opacity: 0.55; transform: scale(0.99); }
+    .draggable-card.drag-over {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .drag-hint { color: var(--muted); font-size: 0.72rem; }
+    .chart-box { position: relative; min-height: 230px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -162,7 +192,7 @@
 
     @media print {
       body { background: #fff !important; color: #000 !important; padding: 0; }
-      header .controls, .filter-bar, details, .pagination, .table-controls, .no-print { display: none !important; }
+      header .controls, .filter-bar, details, .pagination, .table-controls, .no-print, .mini, .drag-hint { display: none !important; }
       .card, .panel { border: 1px solid #cbd5e1 !important; break-inside: avoid; }
       .grid-charts { grid-template-columns: 1fr 1fr !important; }
     }
@@ -172,8 +202,9 @@
   <header>
     <div>
       <div class="title-row">
+        <img src="./icon.svg" alt="Icono Dashboard" class="app-icon" />
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.1.1</span>
+        <span id="versionBadge" class="badge">v2.2.0</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión disponible · Actualizar</button>
       </div>
       <div class="meta" id="statusText">Configura Supabase para cargar tus datos (sync automático diario 9:00 AM CDMX).</div>
@@ -222,11 +253,33 @@
     <div class="card kpi-card"><div class="kpi-label">VO2 Max</div><div class="kpi-val" id="kpiVo2">-</div><div class="kpi-sub" id="kpiHrvAvg">HRV prom: -</div></div>
   </section>
 
+  <section class="panel no-print">
+    <div class="section-head" style="margin-bottom:0;">
+      <div>
+        <h3 style="margin:0;">Métricas de Salud (separadas · arrastra una sobre otra para unirlas)</h3>
+        <div class="meta">Tip: haz drag &amp; drop entre tarjetas para combinar curvas en una sola gráfica.</div>
+      </div>
+      <button id="btnSplitAll" class="mini">Separar todas</button>
+    </div>
+  </section>
+
+  <section class="grid-charts" id="healthChartsGrid"></section>
+
   <section class="grid-charts">
-    <div class="card"><h3>HRV / Sueño / Estrés (por fecha)</h3><div class="chart-box"><canvas id="chartHealth"></canvas></div></div>
-    <div class="card"><h3>Distancia y Pulsaciones (actividades)</h3><div class="chart-box"><canvas id="chartActs"></canvas></div></div>
-    <div class="card"><h3>Tipos de Actividad</h3><div class="chart-box"><canvas id="chartPie"></canvas></div></div>
-    <div class="card"><h3>Body Battery Máx y FC Reposo</h3><div class="chart-box"><canvas id="chartRecovery"></canvas></div></div>
+    <div class="card">
+      <div class="card-top">
+        <h3>Distancia y Pulsaciones (doble eje)</h3>
+        <span class="drag-hint">km izq · bpm der</span>
+      </div>
+      <div class="chart-box"><canvas id="chartActs"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-top">
+        <h3>Tipos de Actividad</h3>
+        <span class="drag-hint">formato normalizado</span>
+      </div>
+      <div class="chart-box"><canvas id="chartPie"></canvas></div>
+    </div>
   </section>
 
   <section class="card" id="activitiesSection" style="margin-bottom:14px">
@@ -275,7 +328,15 @@
   </details>
 
   <script>
-    const APP_VERSION = "2.1.1";
+    const APP_VERSION = "2.2.0";
+
+    const METRIC_META = {
+      hrv:    { key: "hrv",    label: "HRV",             unit: "ms",  color: "#38bdf8" },
+      sleep:  { key: "sleep",  label: "Sueño",           unit: "pts", color: "#ec4899" },
+      stress: { key: "stress", label: "Estrés",          unit: "",    color: "#f59e0b" },
+      bbMax:  { key: "bbMax",  label: "Body Battery Máx",unit: "",    color: "#22c55e" },
+      rhr:    { key: "rhr",    label: "FC Reposo",       unit: "bpm", color: "#ef4444" },
+    };
 
     window.addEventListener("error", (ev) => {
       const st = document.getElementById("statusText");
@@ -288,6 +349,8 @@
       btnLoad: document.getElementById("btnLoad"),
       btnPdf: document.getElementById("btnPdf"),
       btnTheme: document.getElementById("btnTheme"),
+      btnSplitAll: document.getElementById("btnSplitAll"),
+      healthGrid: document.getElementById("healthChartsGrid"),
       versionBadge: document.getElementById("versionBadge"),
       updateBadge: document.getElementById("updateBadge"),
       statusText: document.getElementById("statusText"),
@@ -320,12 +383,34 @@
       activitiesSection: document.getElementById("activitiesSection"),
     };
 
-    let chartHealth, chartActs, chartPie, chartRecovery;
+    let chartActs, chartPie;
+    let healthChartInstances = [];
     let allHealth = [], allActs = [];
     let currentPreset = "ytd";
     let sortKey = "start_time";
     let sortDir = "desc";
     let currentPage = 1;
+    let draggedGroupId = null;
+
+    // Cada grupo es un arreglo de métricas; al inicio todas van separadas
+    let healthGroups = loadGroups() || [
+      { id: "g-hrv", metrics: ["hrv"] },
+      { id: "g-sleep", metrics: ["sleep"] },
+      { id: "g-stress", metrics: ["stress"] },
+      { id: "g-bbMax", metrics: ["bbMax"] },
+      { id: "g-rhr", metrics: ["rhr"] },
+    ];
+
+    function loadGroups() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("garmin_health_groups") || "null");
+        if (!Array.isArray(raw) || !raw.length) return null;
+        return raw;
+      } catch { return null; }
+    }
+    function saveGroups() {
+      localStorage.setItem("garmin_health_groups", JSON.stringify(healthGroups));
+    }
 
     els.sbUrl.value = localStorage.getItem("garmin_sb_url") || "";
     els.sbKey.value = localStorage.getItem("garmin_sb_key") || "";
@@ -357,6 +442,26 @@
       } catch {}
     }
     checkForUpdate();
+
+    function normalizeActivityType(rawType) {
+      const key = String(rawType || "other").trim().toLowerCase().replace(/[\s-]+/g, "_");
+      const map = {
+        strength_training: "Strength Training",
+        treadmill: "Treadmill",
+        treadmill_running: "Treadmill",
+        indoor_running: "Treadmill",
+        running: "Running",
+        trail_running: "Trail Running",
+        cycling: "Cycling",
+        soccer: "Soccer",
+        football: "Soccer",
+        pilates: "Pilates",
+        yoga: "Yoga",
+        walking: "Walking",
+      };
+      if (map[key]) return map[key];
+      return key.split("_").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(" ") || "Other";
+    }
 
     const toIsoDate = (d) => {
       const y = d.getFullYear();
@@ -529,7 +634,7 @@
       if ([...years].includes(prevYear)) els.filterYear.value = prevYear;
       if ([...months].includes(prevMonth)) els.filterMonth.value = prevMonth;
 
-      const types = [...new Set(allActs.map(a => a.activity_type || "unknown"))].sort();
+      const types = [...new Set(allActs.map(a => normalizeActivityType(a.activity_type)))].sort();
       const prevType = els.filterActType.value;
       els.filterActType.innerHTML = `<option value="">Tipo: Todos</option>` +
         types.map(t => `<option value="${t}">${t}</option>`).join("");
@@ -544,31 +649,123 @@
       return res.json();
     }
 
-    function renderCharts(dates, dailyMap, actRows) {
-      const { grid, tick } = getChartColors();
-      const baseOpts = {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: tick } } },
-        scales: {
-          x: { ticks: { color: tick, maxTicksLimit: 10 }, grid: { color: grid } },
-          y: { ticks: { color: tick }, grid: { color: grid } },
-        }
-      };
+    function renderHealthDragCharts(dates, dailyMap) {
+      for (const ch of healthChartInstances) ch.destroy();
+      healthChartInstances = [];
+      els.healthGrid.innerHTML = "";
 
-      if (chartHealth) chartHealth.destroy();
-      chartHealth = new Chart(document.getElementById("chartHealth"), {
-        type: "line",
-        data: {
-          labels: dates,
-          datasets: [
-            { label: "HRV", data: dates.map(d => dailyMap.get(d).hrv), borderColor: "#38bdf8", tension: 0.3, spanGaps: true },
-            { label: "Sueño", data: dates.map(d => dailyMap.get(d).sleep), borderColor: "#ec4899", tension: 0.3, spanGaps: true },
-            { label: "Estrés", data: dates.map(d => dailyMap.get(d).stress), borderColor: "#f59e0b", tension: 0.3, spanGaps: true },
-          ]
-        },
-        options: baseOpts
+      const { grid, tick } = getChartColors();
+
+      healthGroups.forEach((group, idx) => {
+        const card = document.createElement("div");
+        card.className = "card draggable-card";
+        card.draggable = true;
+        card.dataset.groupId = group.id;
+
+        const titles = group.metrics.map(m => METRIC_META[m]?.label || m).join(" / ");
+        const top = document.createElement("div");
+        top.className = "card-top";
+        top.innerHTML = `
+          <h3>${titles}</h3>
+          <div class="controls">
+            <span class="drag-hint">⋮⋮ arrastrar</span>
+            ${group.metrics.length > 1 ? `<button class="mini" data-split="${group.id}">Separar</button>` : ""}
+          </div>
+        `;
+
+        const box = document.createElement("div");
+        box.className = "chart-box";
+        const canvas = document.createElement("canvas");
+        canvas.id = `healthCanvas_${idx}`;
+        box.appendChild(canvas);
+
+        card.appendChild(top);
+        card.appendChild(box);
+        els.healthGrid.appendChild(card);
+
+        // Drag & drop para fusionar tarjetas
+        card.addEventListener("dragstart", () => {
+          draggedGroupId = group.id;
+          card.classList.add("dragging");
+        });
+        card.addEventListener("dragend", () => {
+          draggedGroupId = null;
+          card.classList.remove("dragging");
+          document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
+        });
+        card.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          if (draggedGroupId && draggedGroupId !== group.id) card.classList.add("drag-over");
+        });
+        card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+        card.addEventListener("drop", (e) => {
+          e.preventDefault();
+          card.classList.remove("drag-over");
+          if (!draggedGroupId || draggedGroupId === group.id) return;
+
+          const srcIdx = healthGroups.findIndex(g => g.id === draggedGroupId);
+          const dstIdx = healthGroups.findIndex(g => g.id === group.id);
+          if (srcIdx === -1 || dstIdx === -1) return;
+
+          const mergedMetrics = [...new Set([...healthGroups[dstIdx].metrics, ...healthGroups[srcIdx].metrics])];
+          healthGroups[dstIdx] = { ...healthGroups[dstIdx], metrics: mergedMetrics };
+          healthGroups.splice(srcIdx, 1);
+          saveGroups();
+          renderFilteredView();
+        });
+
+        const splitBtn = top.querySelector("[data-split]");
+        if (splitBtn) {
+          splitBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const gIdx = healthGroups.findIndex(g => g.id === group.id);
+            if (gIdx === -1) return;
+            const splitCards = healthGroups[gIdx].metrics.map(m => ({ id: `g-${m}-${Date.now()}-${Math.random().toString(36).slice(2,5)}`, metrics: [m] }));
+            healthGroups.splice(gIdx, 1, ...splitCards);
+            saveGroups();
+            renderFilteredView();
+          });
+        }
+
+        const datasets = group.metrics.map((mKey, mIdx) => {
+          const meta = METRIC_META[mKey];
+          return {
+            label: meta.unit ? `${meta.label} (${meta.unit})` : meta.label,
+            data: dates.map(d => dailyMap.get(d)[mKey]),
+            borderColor: meta.color,
+            backgroundColor: meta.color,
+            tension: 0.3,
+            spanGaps: true,
+            yAxisID: group.metrics.length > 1 && mIdx > 0 ? "y1" : "y",
+          };
+        });
+
+        const scales = {
+          x: { ticks: { color: tick, maxTicksLimit: 10 }, grid: { color: grid } },
+          y: { type: "linear", position: "left", ticks: { color: tick }, grid: { color: grid } },
+        };
+        if (group.metrics.length > 1) {
+          scales.y1 = { type: "linear", position: "right", ticks: { color: tick }, grid: { drawOnChartArea: false } };
+        }
+
+        const chart = new Chart(canvas, {
+          type: "line",
+          data: { labels: dates, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tick } } },
+            scales,
+          }
+        });
+        healthChartInstances.push(chart);
       });
+    }
+
+    function renderCharts(dates, dailyMap, actRows) {
+      renderHealthDragCharts(dates, dailyMap);
+
+      const { grid, tick } = getChartColors();
 
       const actSorted = [...actRows].slice(0, 20).reverse();
       if (chartActs) chartActs.destroy();
@@ -577,16 +774,35 @@
         data: {
           labels: actSorted.map(a => (a.start_time || "").slice(0, 10)),
           datasets: [
-            { label: "Distancia (km)", data: actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2))), backgroundColor: "#38bdf8" },
-            { label: "FC prom", data: actSorted.map(a => a.raw_data?.averageHR || null), backgroundColor: "#ec4899" },
+            {
+              label: "Distancia (km)",
+              data: actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2))),
+              backgroundColor: "#38bdf8",
+              yAxisID: "y",
+            },
+            {
+              label: "FC prom (bpm)",
+              data: actSorted.map(a => a.raw_data?.averageHR || null),
+              backgroundColor: "#ec4899",
+              yAxisID: "y1",
+            },
           ]
         },
-        options: baseOpts
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tick } } },
+          scales: {
+            x: { ticks: { color: tick, maxTicksLimit: 10 }, grid: { color: grid } },
+            y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } },
+            y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } },
+          }
+        }
       });
 
       const typeCounts = {};
       for (const a of actRows) {
-        const t = a.activity_type || "other";
+        const t = normalizeActivityType(a.activity_type);
         typeCounts[t] = (typeCounts[t] || 0) + 1;
       }
       const typeLabels = Object.keys(typeCounts);
@@ -608,19 +824,6 @@
           plugins: { legend: { position: "right", labels: { color: tick } } }
         }
       });
-
-      if (chartRecovery) chartRecovery.destroy();
-      chartRecovery = new Chart(document.getElementById("chartRecovery"), {
-        type: "line",
-        data: {
-          labels: dates,
-          datasets: [
-            { label: "Body Battery Máx", data: dates.map(d => dailyMap.get(d).bbMax), borderColor: "#22c55e", tension: 0.3, spanGaps: true },
-            { label: "FC Reposo", data: dates.map(d => dailyMap.get(d).rhr), borderColor: "#ef4444", tension: 0.3, spanGaps: true },
-          ]
-        },
-        options: baseOpts
-      });
     }
 
     function renderActivitiesTable(filteredActs) {
@@ -628,11 +831,11 @@
       const tFilter = els.filterActType.value;
 
       let rows = filteredActs.filter(a => {
-        if (tFilter && (a.activity_type || "") !== tFilter) return false;
+        const normType = normalizeActivityType(a.activity_type);
+        if (tFilter && normType !== tFilter) return false;
         if (q) {
           const name = String(a.raw_data?.activityName || "").toLowerCase();
-          const type = String(a.activity_type || "").toLowerCase();
-          if (!name.includes(q) && !type.includes(q)) return false;
+          if (!name.includes(q) && !normType.toLowerCase().includes(q)) return false;
         }
         return true;
       });
@@ -640,7 +843,7 @@
       rows.sort((a, b) => {
         let va, vb;
         switch (sortKey) {
-          case "activity_type": va = a.activity_type || ""; vb = b.activity_type || ""; break;
+          case "activity_type": va = normalizeActivityType(a.activity_type); vb = normalizeActivityType(b.activity_type); break;
           case "name": va = a.raw_data?.activityName || ""; vb = b.raw_data?.activityName || ""; break;
           case "distance": va = a.raw_data?.distance || 0; vb = b.raw_data?.distance || 0; break;
           case "hr": va = a.raw_data?.averageHR || 0; vb = b.raw_data?.averageHR || 0; break;
@@ -663,7 +866,7 @@
         const distKm = raw.distance ? (raw.distance / 1000).toFixed(2) : "-";
         return `<tr>
           <td>${(a.start_time || "").replace("T", " ").slice(0, 16)}</td>
-          <td>${a.activity_type || "-"}</td>
+          <td>${normalizeActivityType(a.activity_type)}</td>
           <td>${raw.activityName || "-"}</td>
           <td>${distKm}</td>
           <td>${raw.averageHR ?? "-"}</td>
@@ -727,7 +930,7 @@
       });
       const options = [
         ...filteredHealthRows.slice(0, 60).map(r => ({ label: `[Salud] ${r.metric_date} · ${r.endpoint_type}`, data: r.raw_data })),
-        ...filteredActs.slice(0, 30).map(r => ({ label: `[Act] ${(r.start_time || "").slice(0, 10)} · ${r.activity_type}`, data: r.raw_data })),
+        ...filteredActs.slice(0, 30).map(r => ({ label: `[Act] ${(r.start_time || "").slice(0, 10)} · ${normalizeActivityType(r.activity_type)}`, data: r.raw_data })),
       ];
       const compactJson = (data) => JSON.stringify(data, (key, val) => {
         if (Array.isArray(val) && val.length > 5) return [...val.slice(0, 3), `... (${val.length - 3} elementos más)`];
@@ -771,6 +974,12 @@
         els.statusText.innerHTML = `<span class="status-ok">Actualizado: ${new Date().toLocaleTimeString()}</span>`;
       }
     }
+
+    els.btnSplitAll.addEventListener("click", () => {
+      healthGroups = Object.keys(METRIC_META).map((m, i) => ({ id: `g-${m}-${i}`, metrics: [m] }));
+      saveGroups();
+      renderFilteredView();
+    });
 
     els.presetButtons.forEach(btn => {
       btn.addEventListener("click", () => {
