@@ -322,11 +322,13 @@
 
         const items = Array.isArray(raw)
           ? raw
-          : Array.isArray(raw.hrvSummaries)
-            ? raw.hrvSummaries
-            : Array.isArray(raw.dailySleepDTOs)
-              ? raw.dailySleepDTOs
-              : [raw];
+          : Array.isArray(raw.data)
+            ? raw.data
+            : Array.isArray(raw.hrvSummaries)
+              ? raw.hrvSummaries
+              : Array.isArray(raw.dailySleepDTOs)
+                ? raw.dailySleepDTOs
+                : [raw];
 
         for (const obj of items) {
           if (!obj || typeof obj !== "object") continue;
@@ -334,7 +336,13 @@
           const item = ensureDate(d);
           if (!item) continue;
 
-          const hrv = pickNum(obj, ["lastNightAvg", "weeklyAvg", "hrvSummary.lastNightAvg", "avgOvernightHrv"]);
+          const hrv = pickNum(obj, [
+            "lastNightAvg",
+            "weeklyAvg",
+            "hrvSummary.lastNightAvg",
+            "avgOvernightHrv",
+          ]);
+
           const sleep = pickNum(obj, [
             "sleepScore",
             "overallScore",
@@ -342,7 +350,9 @@
             "dailySleepDTO.sleepScores.overall.value",
             "value",
           ]);
+
           const stress = pickNum(obj, [
+            "stress.avgLevel",
             "averageStressLevel",
             "avgStressLevel",
             "overallStressLevel",
@@ -369,6 +379,20 @@
           ]
         }
       });
+
+      const actSorted = [...actRows].slice(0, 20).reverse();
+      if (chartActs) chartActs.destroy();
+      chartActs = new Chart(document.getElementById("chartActs"), {
+        type: "bar",
+        data: {
+          labels: actSorted.map(a => (a.start_time || "").slice(0, 10)),
+          datasets: [
+            { label: "Distancia (km)", data: actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2))) },
+            { label: "FC prom", data: actSorted.map(a => a.raw_data?.averageHR || null) },
+          ]
+        }
+      });
+    }
 
       const actSorted = [...actRows].slice(0, 20).reverse();
       if (chartActs) chartActs.destroy();
