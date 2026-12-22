@@ -26,16 +26,6 @@ HEALTH_ENDPOINTS = {
 }
 
 def get_garmin_access_token():
-    data = json.loads(raw)
-print("[DEBUG] Claves en respuesta de token:", list(data.keys()) if isinstance(data, dict) else type(data).__name__)
-token = (
-    data.get("access_token")
-    or data.get("accessToken")
-    or data.get("token")
-    or (data.get("data", {}).get("access_token") if isinstance(data.get("data"), dict) else None)
-    or raw
-)
-print("[DEBUG] Longitud token:", len(str(token)))
     if not GARMIN_API_KEY:
         raise ValueError("GARMIN_ACCESS_TOKEN (tu Personal API Key) está vacío.")
 
@@ -55,18 +45,28 @@ print("[DEBUG] Longitud token:", len(str(token)))
             print(f"[OK] Token obtenido de Garmin (HTTP {resp.status}).")
             try:
                 data = json.loads(raw)
-                return (
-                    data.get("access_token")
-                    or data.get("accessToken")
-                    or data.get("token")
-                    or raw
-                )
+                if isinstance(data, dict):
+                    print("[DEBUG] Claves en respuesta de token:", list(data.keys()))
+                    token = (
+                        data.get("access_token")
+                        or data.get("accessToken")
+                        or data.get("token")
+                        or (data.get("data", {}).get("access_token") if isinstance(data.get("data"), dict) else None)
+                        or raw
+                    )
+                else:
+                    print("[DEBUG] Tipo de respuesta de token:", type(data).__name__)
+                    token = raw
+                token_str = str(token).strip().strip('"')
+                print("[DEBUG] Longitud token:", len(token_str))
+                return token_str
             except json.JSONDecodeError:
-                return raw.strip('"')
+                token_str = raw.strip('"')
+                print("[DEBUG] Respuesta de token no-JSON, longitud:", len(token_str))
+                return token_str
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="ignore")
         raise RuntimeError(f"Error al obtener token de Garmin HTTP {e.code}: {body}")
-
 def garmin_get(path, access_token, params=None):
     query = ""
     if params:
