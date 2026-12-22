@@ -31,17 +31,18 @@ def get_garmin_access_token():
 
     req = urllib.request.Request(
         GARMIN_TOKEN_URL,
+        data=b"",
         method="POST",
         headers={
             "Authorization": f"ApiKey {GARMIN_API_KEY}",
-            "Accept": "application/json",
+            "Accept": "*/*",
+            "Content-Length": "0",
         },
     )
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             raw = resp.read().decode("utf-8").strip()
             print(f"[OK] Token obtenido de Garmin (HTTP {resp.status}).")
-            # Soporta tanto respuesta JSON ({access_token / token}) como texto plano
             try:
                 data = json.loads(raw)
                 return (
