@@ -118,7 +118,6 @@
     .kpi-val { font-size: 1.24rem; font-weight: 700; margin-top: 3px; }
     .kpi-sub { font-size: 0.69rem; color: var(--muted); margin-top: 2px; }
 
-    /* Récords personales sin highlight en la caja; solo trofeo */
     .trophy-card { margin-bottom: 12px; }
     .trophy-badge {
       width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
@@ -127,7 +126,7 @@
     }
     .records-strip { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
     .record-chip {
-      flex: 0 0 auto; min-width: 122px; background: var(--input-bg); border: 1px solid var(--border);
+      flex: 0 0 auto; min-width: 126px; background: var(--input-bg); border: 1px solid var(--border);
       border-radius: 12px; padding: 7px 10px; cursor: pointer; transition: all 0.2s var(--ease);
     }
     .record-chip:hover { border-color: var(--gold); transform: translateY(-2px); }
@@ -146,6 +145,16 @@
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
     .chart-box { position: relative; height: 225px; }
     .chart-box.tall { height: 295px; }
+
+    .pie-layout { display: flex; align-items: center; gap: 12px; height: 225px; }
+    .pie-canvas-wrap { position: relative; flex: 1 1 55%; height: 100%; min-width: 0; }
+    .pie-legend { flex: 0 0 43%; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 100%; }
+    .pie-legend-item {
+      display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--text);
+      padding: 4px 6px; border-radius: 8px; cursor: pointer; transition: background 0.15s;
+    }
+    .pie-legend-item:hover { background: var(--card-hover); }
+    .pie-swatch { width: 11px; height: 11px; border-radius: 3px; flex: 0 0 auto; }
 
     .chart-summary { margin-top: 8px; padding: 7px 10px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); font-size: 0.73rem; line-height: 1.4; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
     .summary-line { white-space: normal; overflow-wrap: anywhere; }
@@ -210,6 +219,9 @@
       .presets button { flex: 0 0 auto; }
       td.col-name, th.col-name { max-width: 110px; }
       .chart-summary { font-size: 0.69rem; }
+      .pie-layout { flex-direction: column; height: auto; }
+      .pie-canvas-wrap { width: 100%; height: 185px; }
+      .pie-legend { width: 100%; flex: none; max-height: 110px; }
       #aiDrawer { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
     }
     @media print {
@@ -218,7 +230,7 @@
       #ptrOrb, #fsModal, #pdfFallbackModal, #aiFab, #aiDrawer, #aiBackdrop, header .controls, .panel, details, .pagination, .table-controls, .no-print, .mini, .handle, .drag-hint, #activitiesSection { display: none !important; }
       .grid-charts, .grid-charts.two-col-full { display: block !important; }
       .card { background: #fff !important; color: #000 !important; border: 1px solid #cbd5e1 !important; break-inside: avoid !important; margin-bottom: 10px !important; }
-      .chart-box, .chart-box.tall { height: 210px !important; width: 100% !important; }
+      .chart-box, .chart-box.tall, .pie-layout { height: 210px !important; width: 100% !important; }
       .summary-line { white-space: normal !important; color: #0f172a !important; }
       #printTableSection { display: block !important; }
       #printTableSection table { font-size: 0.72rem; width: 100%; border-collapse: collapse; }
@@ -256,7 +268,7 @@
           <circle cx="164" cy="356" r="102" fill="none" stroke="#0f172a" stroke-width="18"/>
         </svg>
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.14.0</span>
+        <span id="versionBadge" class="badge">v2.15.0</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión · Actualizar</button>
       </div>
       <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Toca el ícono para tema · Configura Supabase para cargar.</div>
@@ -324,7 +336,7 @@
           </svg>
         </span>
         <h3>Récords Personales · Pasos y Carreras</h3>
-        <span class="badge">Solo registros reales · Toca para filtrar</span>
+        <span class="badge">Toca una marca para filtrar tabla</span>
       </div>
     </div>
     <div class="records-strip" id="recordsStrip"></div>
@@ -332,7 +344,7 @@
 
   <section class="panel no-print">
     <div class="filter-compact">
-      <span class="meta">Arrastra <strong>⋮⋮ Unir</strong> · Granularidad por tarjeta · <strong>⛶</strong> horizontal</span>
+      <span class="meta">Arrastra <strong>⋮⋮ Unir</strong> · Toca datos en gráficas para filtrar · <strong>⛶</strong> horizontal</span>
       <button id="btnSplitAll" class="mini">Separar todas</button>
     </div>
   </section>
@@ -345,7 +357,10 @@
         <h3>Tipos de Actividad</h3>
         <div class="controls"><button class="mini" data-expand="pie">⛶</button></div>
       </div>
-      <div class="chart-box"><canvas id="chartPie"></canvas></div>
+      <div class="pie-layout">
+        <div class="pie-canvas-wrap"><canvas id="chartPie"></canvas></div>
+        <div class="pie-legend" id="pieLegend"></div>
+      </div>
       <div class="chart-summary" id="summaryPie">-</div>
     </div>
 
@@ -404,6 +419,7 @@
       <div class="controls">
         <input id="searchAct" placeholder="Buscar..." style="width:120px" />
         <select id="filterActType"><option value="">Tipo: Todos</option></select>
+        <button id="btnClearTableFilter" class="mini">Limpiar filtro</button>
         <select id="pageSize">
           <option value="10">10</option>
           <option value="20" selected>20</option>
@@ -469,7 +485,7 @@
   <div id="pdfFallbackModal" aria-modal="true"><div class="fs-head" style="color:#fff;"><h3>Vista imprimible (respaldo móvil)</h3><button id="pdfFallbackClose" class="primary">Cerrar</button></div><div id="pdfFallbackBox"></div></div>
 
   <script>
-    const APP_VERSION = "2.14.0";
+    const APP_VERSION = "2.15.0";
 
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
@@ -485,7 +501,6 @@
       "Cycling": "#f59e0b", "Walking": "#14b8a6", "Yoga": "#f97316",
     };
 
-    // Contraste alto para porcentajes dentro del Pie/Doughnut en dark y light
     const piePctPlugin = {
       id: "piePctPlugin",
       afterDatasetsDraw(chart) {
@@ -501,7 +516,7 @@
           const val = Number(ds.data[i]) || 0, pct = (val / total) * 100;
           if (pct >= 7) {
             const pos = arc.getCenterPoint();
-            ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
+            ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
             ctx.beginPath(); ctx.arc(pos.x, pos.y, 15, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#ffffff";
             ctx.fillText(`${pct.toFixed(0)}%`, pos.x, pos.y);
@@ -511,7 +526,6 @@
       }
     };
 
-    // Trofeo sobre barras de carreras clave (10K, 21K, 42K) en Distancia vs FC
     const raceTrophyPlugin = {
       id: "raceTrophyPlugin",
       afterDatasetsDraw(chart) {
@@ -522,12 +536,10 @@
         const ctx = chart.ctx;
         ctx.save();
         ctx.font = "700 13px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
+        ctx.textAlign = "center"; ctx.textBaseline = "bottom";
         meta.data.forEach((bar, i) => {
           const km = kmArr[i] || 0;
-          const isRace = (km >= 9.5 && km <= 11) || (km >= 20 && km <= 22.5) || (km >= 40 && km <= 45);
-          if (isRace) {
+          if ((km >= 9.5 && km <= 11) || (km >= 20 && km <= 22.5) || (km >= 40 && km <= 45)) {
             ctx.fillText("🏆", bar.x, Math.max(14, bar.y - 4));
           }
         });
@@ -576,7 +588,7 @@
       granularitySelect: document.getElementById("granularitySelect"), kpiGranLabel: document.getElementById("kpiGranLabel"),
       healthGrid: document.getElementById("healthChartsGrid"), summaryActs: document.getElementById("summaryActs"), summaryPie: document.getElementById("summaryPie"), summaryPred: document.getElementById("summaryPred"),
       badgeGrandTotalKm: document.getElementById("badgeGrandTotalKm"), predToggleGroup: document.getElementById("predToggleGroup"), predCardsRow: document.getElementById("predCardsRow"),
-      recordsStrip: document.getElementById("recordsStrip"),
+      pieLegend: document.getElementById("pieLegend"), recordsStrip: document.getElementById("recordsStrip"), btnClearTableFilter: document.getElementById("btnClearTableFilter"),
       versionBadge: document.getElementById("versionBadge"), updateBadge: document.getElementById("updateBadge"), statusText: document.getElementById("statusText"),
       presetButtons: [...document.querySelectorAll(".preset[data-preset]")], filterYear: document.getElementById("filterYear"),
       customStart: document.getElementById("customStart"), customEnd: document.getElementById("customEnd"), rangeLabel: document.getElementById("rangeLabel"),
@@ -659,6 +671,15 @@
     }
     function getActivityColor(type) { if (ACTIVITY_COLORS[type]) return ACTIVITY_COLORS[type]; let h = 0; for (let i = 0; i < type.length; i++) h = type.charCodeAt(i) + ((h << 5) - h); return `hsl(${Math.abs(h) % 360}, 70%, 55%)`; }
 
+    function jumpToTableFilter({ type = "", query = "" }) {
+      if (type) els.filterActType.value = type;
+      if (query !== undefined) els.searchAct.value = query;
+      currentPage = 1;
+      renderFilteredView();
+      els.activitiesSection.scrollIntoView({ behavior: "smooth" });
+    }
+    els.btnClearTableFilter.addEventListener("click", () => jumpToTableFilter({ type: "", query: "" }));
+
     function bucketDate(iso, mode) {
       const d = new Date(`${iso}T12:00:00`);
       if (mode === "month") return iso.slice(0, 7);
@@ -700,15 +721,11 @@
     const toIsoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const pickNum = (obj, paths) => { for (const p of paths) { const val = p.split(".").reduce((a, k) => (a && a[k] !== undefined ? a[k] : undefined), obj); if (typeof val === "number" && !Number.isNaN(val)) return val; } return null; };
     const fmtPace = (s) => { if (!s || s <= 0) return "-"; const sp = 1000 / s; return `${Math.floor(sp / 60)}:${Math.round(sp % 60).toString().padStart(2, "0")}`; };
-    const fmtDurationFromSec = (sec) => { if (!sec || sec <= 0) return "-"; const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60); return `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`; };
+    const fmtDurationFromSec = (sec) => { if (!sec || sec <= 0) return "-"; const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60); return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${m}:${String(s).padStart(2,"0")}`; };
     const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
     const getChartColors = () => {
       const d = document.documentElement.getAttribute("data-theme") === "dark";
-      return {
-        grid: d ? "rgba(148,163,184,0.14)" : "rgba(15,23,42,0.1)",
-        tick: d ? "#94a8c4" : "#475569",
-        hrLine: d ? "#f8fafc" : "#0f172a",
-      };
+      return { grid: d ? "rgba(148,163,184,0.14)" : "rgba(15,23,42,0.1)", tick: d ? "#cbd5e1" : "#334155", hrLine: d ? "#f8fafc" : "#0f172a" };
     };
     const escapeHtml = (str) => String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
@@ -756,6 +773,43 @@
       return { low: Math.max(10, mean - sd), high: mean + sd, source: "Estimado ±1σ" };
     }
 
+    function extractHalfSplitSec(marathonRun) {
+      const raw = marathonRun?.raw_data || {};
+      const direct = pickNum(raw, ["halfMarathonDuration", "split21kSec", "halfSplitSec"]);
+      if (direct && direct > 0) return direct;
+      const splits = Array.isArray(raw.splits) ? raw.splits : Array.isArray(raw.lapDTOs) ? raw.lapDTOs : [];
+      let accDist = 0, accTime = 0;
+      for (const s of splits) {
+        const d = pickNum(s, ["distance", "distanceInMeters"]) || 0;
+        const t = pickNum(s, ["duration", "elapsedDuration", "movingDuration"]) || 0;
+        accDist += d; accTime += t;
+        if (accDist >= 21097) return accTime;
+      }
+      return null;
+    }
+
+    function extractBest1kSec(runs) {
+      let bestSec = null, bestRun = null;
+      for (const r of runs) {
+        const splits = Array.isArray(r.raw_data?.splits) ? r.raw_data.splits : Array.isArray(r.raw_data?.lapDTOs) ? r.raw_data.lapDTOs : [];
+        for (const s of splits) {
+          const d = pickNum(s, ["distance", "distanceInMeters"]) || 0;
+          const t = pickNum(s, ["duration", "elapsedDuration"]) || 0;
+          if (d >= 900 && d <= 1200 && t > 120) {
+            const norm = t * (1000 / d);
+            if (!bestSec || norm < bestSec) { bestSec = norm; bestRun = r; }
+          }
+        }
+      }
+      if (bestSec) return { sec: bestSec, run: bestRun, tag: "split 1K" };
+      // Respaldo real: mejor velocidad promedio de carrera en 1 km equivalente
+      const fastRun = runs.reduce((b, r) => ((r.raw_data.averageSpeed || 0) > (b?.raw_data?.averageSpeed || 0) ? r : b), null);
+      if (fastRun?.raw_data?.averageSpeed > 0) {
+        return { sec: 1000 / fastRun.raw_data.averageSpeed, run: fastRun, tag: "ritmo máx" };
+      }
+      return null;
+    }
+
     function computeRaceMetrics(acts) {
       const runs = acts.filter(a => { const t = normalizeActivityType(a.activity_type); return (t === "Running" || t === "Trail Running" || t === "Treadmill") && (a.raw_data?.distance || 0) > 0 && (a.raw_data?.duration || 0) > 0; });
       let ltPaceSecKm = null, ltHr = null;
@@ -776,15 +830,18 @@
         preds[k] = { km: distKmMap[k], secPerKm, paceStr: `${Math.floor(secPerKm/60)}:${String(Math.round(secPerKm%60)).padStart(2,"0")}/km`, totalSec, timeStr: fmtDurationFromSec(totalSec) };
       }
       const findBestRun = (minKm, maxKm) => { const matches = runs.filter(r => { const km = (r.raw_data.distance || 0) / 1000; return km >= minKm && km <= maxKm; }); return matches.length ? matches.reduce((a, b) => a.raw_data.duration < b.raw_data.duration ? a : b) : null; };
-      const marathonRun = findBestRun(40, 45), halfRun = findBestRun(20, 22.5), tenKRun = findBestRun(9.5, 11), fiveKRun = findBestRun(4.7, 5.5), oneKRun = findBestRun(0.95, 1.4);
+      const marathonRun = findBestRun(40, 45), halfRun = findBestRun(20, 22.5), tenKRun = findBestRun(9.5, 11), fiveKRun = findBestRun(4.7, 5.5);
+      const best1k = extractBest1kSec(runs);
+      const halfSplitSec = !halfRun && marathonRun ? extractHalfSplitSec(marathonRun) : null;
       const longestRun = runs.reduce((b, r) => (!b || (r.raw_data.distance||0) > (b.raw_data.distance||0)) ? r : b, null);
+
       const records = [
-        { key: "1K", label: "1K real", value: oneKRun ? fmtDurationFromSec(oneKRun.raw_data.duration) : "Sin registro", meta: oneKRun ? (oneKRun.start_time||"").slice(0,10) : "—", query: oneKRun ? (oneKRun.raw_data.activityName || "") : "" },
-        { key: "5K", label: "5K real", value: fiveKRun ? fmtDurationFromSec(fiveKRun.raw_data.duration) : "Sin registro", meta: fiveKRun ? (fiveKRun.start_time||"").slice(0,10) : "—", query: fiveKRun ? (fiveKRun.raw_data.activityName || "") : "" },
-        { key: "10K", label: "10K real", value: tenKRun ? fmtDurationFromSec(tenKRun.raw_data.duration) : "Sin registro", meta: tenKRun ? (tenKRun.start_time||"").slice(0,10) : "—", query: tenKRun ? (tenKRun.raw_data.activityName || "") : "" },
-        { key: "21K", label: "21K real", value: halfRun ? fmtDurationFromSec(halfRun.raw_data.duration) : (marathonRun ? "En maratón" : "Sin registro"), meta: halfRun ? (halfRun.start_time||"").slice(0,10) : (marathonRun ? (marathonRun.start_time||"").slice(0,10) : "—"), query: (halfRun || marathonRun)?.raw_data?.activityName || "" },
-        { key: "42K", label: "Maratón", value: marathonRun ? fmtDurationFromSec(marathonRun.raw_data.duration) : "Sin registro", meta: marathonRun ? (marathonRun.start_time||"").slice(0,10) : "—", query: marathonRun ? (marathonRun.raw_data.activityName || "") : "" },
-        { key: "LONG", label: "Más larga", value: longestRun ? `${(longestRun.raw_data.distance/1000).toFixed(2)} km` : "—", meta: longestRun ? (longestRun.start_time||"").slice(0,10) : "—", query: longestRun ? (longestRun.raw_data.activityName || "") : "" },
+        { key: "1K", label: "1K", value: best1k ? fmtDurationFromSec(best1k.sec) : "Sin registro", meta: best1k ? `${(best1k.run.start_time||"").slice(0,10)} · ${best1k.tag}` : "—", query: best1k?.run?.raw_data?.activityName || "" },
+        { key: "5K", label: "5K real", value: fiveKRun ? fmtDurationFromSec(fiveKRun.raw_data.duration) : "Sin registro", meta: fiveKRun ? (fiveKRun.start_time||"").slice(0,10) : "—", query: fiveKRun?.raw_data?.activityName || "" },
+        { key: "10K", label: "10K real", value: tenKRun ? fmtDurationFromSec(tenKRun.raw_data.duration) : "Sin registro", meta: tenKRun ? (tenKRun.start_time||"").slice(0,10) : "—", query: tenKRun?.raw_data?.activityName || "" },
+        { key: "21K", label: "21K", value: halfRun ? fmtDurationFromSec(halfRun.raw_data.duration) : (halfSplitSec ? fmtDurationFromSec(halfSplitSec) : (marathonRun ? fmtDurationFromSec(Math.round(marathonRun.raw_data.duration * 0.485)) : "Sin registro")), meta: halfRun ? (halfRun.start_time||"").slice(0,10) : (marathonRun ? `${(marathonRun.start_time||"").slice(0,10)} · split 42K` : "—"), query: (halfRun || marathonRun)?.raw_data?.activityName || "" },
+        { key: "42K", label: "Maratón", value: marathonRun ? fmtDurationFromSec(marathonRun.raw_data.duration) : "Sin registro", meta: marathonRun ? (marathonRun.start_time||"").slice(0,10) : "—", query: marathonRun?.raw_data?.activityName || "" },
+        { key: "LONG", label: "Más larga", value: longestRun ? `${(longestRun.raw_data.distance/1000).toFixed(2)} km` : "—", meta: longestRun ? (longestRun.start_time||"").slice(0,10) : "—", query: longestRun?.raw_data?.activityName || "" },
       ];
       return { ltPaceStr: ltPaceSecKm ? `${Math.floor(ltPaceSecKm/60)}:${String(Math.round(ltPaceSecKm%60)).padStart(2,"0")}/km` : "—", ltHr: ltHr ? `${Math.round(ltHr)} bpm` : "FC: — bpm", preds, records, source: "Ref. reloj (3:43:50 / 42K)" };
     }
@@ -805,7 +862,7 @@
       els.recordsStrip.innerHTML =
         stepChips.map(s => `<div class="record-chip static"><div class="kpi-label">${s.label}</div><div class="record-chip-val">${s.value}</div><div class="record-chip-sub">${escapeHtml(s.meta)}</div></div>`).join("") +
         race.records.map(r => `<div class="record-chip" data-rec-query="${escapeHtml(r.query)}"><div class="kpi-label">${r.label}</div><div class="record-chip-val">${r.value}</div><div class="record-chip-sub">${escapeHtml(r.meta)}</div></div>`).join("");
-      els.recordsStrip.querySelectorAll("[data-rec-query]").forEach(chip => chip.addEventListener("click", () => { els.filterActType.value = "Running"; els.searchAct.value = chip.dataset.recQuery || ""; currentPage = 1; renderFilteredView(); els.activitiesSection.scrollIntoView({ behavior: "smooth" }); }));
+      els.recordsStrip.querySelectorAll("[data-rec-query]").forEach(chip => chip.addEventListener("click", () => jumpToTableFilter({ type: "Running", query: chip.dataset.recQuery || "" })));
     }
 
     function renderTrainingPlanSection() {
@@ -920,12 +977,26 @@
         }
         const scales = { x: { ticks: { color: tick, maxTicksLimit: 7 }, grid: { color: grid } }, y: { type: "linear", position: "left", ticks: { color: tick }, grid: { color: grid } } };
         if (group.metrics.length > 1) scales.y1 = { type: "linear", position: "right", ticks: { color: tick }, grid: { drawOnChartArea: false } };
-        const cfg = { type: "line", data: { labels: keys, datasets }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tick } } }, scales } };
+        const cfg = {
+          type: "line", data: { labels: keys, datasets },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tick } } },
+            scales,
+            onClick: (_e, elements) => {
+              const idx = elements?.[0]?.index;
+              if (idx === undefined) return;
+              const k = keys[idx] || "";
+              jumpToTableFilter({ query: k.slice(0, 7) });
+            }
+          }
+        };
         chartConfigsCache.set(group.id, { title: `${titles} (${gMode})`, cfg });
         const ch = new Chart(canvas, cfg); bindClearTooltipOnBlank(ch); healthChartInstances.push(ch);
         top.querySelector("[data-expand]").addEventListener("click", () => { const c = chartConfigsCache.get(group.id); if (c) openFullscreen(c.title, c.cfg); });
       });
 
+      // Pie + simbología HTML de alto contraste
       const typeCounts = {};
       for (const a of actRows) { const t = normalizeActivityType(a.activity_type); typeCounts[t] = (typeCounts[t] || 0) + 1; }
       const typeLabels = Object.keys(typeCounts).sort((a, b) => typeCounts[b] - typeCounts[a]);
@@ -933,12 +1004,29 @@
       const pieCfg = {
         type: "doughnut",
         data: { labels: typeLabels, datasets: [{ data: typeLabels.map(t => typeCounts[t]), backgroundColor: typeLabels.map(t => getActivityColor(t)), borderWidth: 1, borderColor: "rgba(15,23,42,0.35)" }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "right", labels: { color: tick, boxWidth: 11, font: { size: 11 }, generateLabels: (chart) => chart.data.labels.map((lbl, i) => { const v = chart.data.datasets[0].data[i] || 0; return { text: `${lbl} · ${((v/totalActs)*100).toFixed(1)}%`, fillStyle: chart.data.datasets[0].backgroundColor[i], strokeStyle: "transparent", index: i, hidden: !chart.getDataVisibility(i) }; }) } }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.parsed || 0} (${(((ctx.parsed||0)/totalActs)*100).toFixed(1)}%)` } } } }
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.parsed || 0} (${(((ctx.parsed||0)/totalActs)*100).toFixed(1)}%)` } }
+          },
+          onClick: (_e, elements) => {
+            const idx = elements?.[0]?.index;
+            if (idx !== undefined && typeLabels[idx]) jumpToTableFilter({ type: typeLabels[idx], query: "" });
+          }
+        }
       };
       chartConfigsCache.set("pie", { title: "Tipos de Actividad", cfg: pieCfg });
       if (chartPie) chartPie.destroy(); chartPie = new Chart(document.getElementById("chartPie"), pieCfg); bindClearTooltipOnBlank(chartPie);
+
+      els.pieLegend.innerHTML = typeLabels.map(lbl => {
+        const v = typeCounts[lbl] || 0, pct = ((v / totalActs) * 100).toFixed(1);
+        return `<div class="pie-legend-item" data-pie-type="${escapeHtml(lbl)}"><span class="pie-swatch" style="background:${getActivityColor(lbl)}"></span><span>${escapeHtml(lbl)} · ${pct}%</span></div>`;
+      }).join("");
+      els.pieLegend.querySelectorAll("[data-pie-type]").forEach(el => el.addEventListener("click", () => jumpToTableFilter({ type: el.dataset.pieType, query: "" })));
       els.summaryPie.innerHTML = `<div class="summary-line">${typeLabels[0] ? `<strong>#1</strong>: ${typeLabels[0]} (${((typeCounts[typeLabels[0]]/totalActs)*100).toFixed(1)}%)` : "Sin actividades"}</div>`;
 
+      // Predicción de carrera (click → Running)
       const race = computeRaceMetrics(allActs);
       const keysPred = ["5K", "10K", "21K", "42K"];
       els.predCardsRow.innerHTML = keysPred.map(k => `<div class="pred-stat ${activePred === k ? "active" : ""}" data-pred-card="${k}"><div class="kpi-label">${k}</div><div style="font-size:1rem;font-weight:700;">${race.preds[k].timeStr}</div><div class="kpi-sub">${race.preds[k].paceStr}</div></div>`).join("");
@@ -946,12 +1034,21 @@
       const predCfg = {
         type: "bar",
         data: { labels: keysPred, datasets: [{ label: "Ritmo (min/km)", data: keysPred.map(k => Number((race.preds[k].secPerKm / 60).toFixed(2))), backgroundColor: keysPred.map(k => k === activePred ? "#38bdf8" : "rgba(148,163,184,0.35)"), borderRadius: 6 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tick }, grid: { display: false } }, y: { ticks: { color: tick }, grid: { color: grid } } } }
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { ticks: { color: tick }, grid: { display: false } }, y: { ticks: { color: tick }, grid: { color: grid } } },
+          onClick: (_e, elements) => {
+            const idx = elements?.[0]?.index;
+            if (idx !== undefined) jumpToTableFilter({ type: "Running", query: "" });
+          }
+        }
       };
       if (chartPred) chartPred.destroy(); chartPred = new Chart(document.getElementById("chartPred"), predCfg);
       const selP = race.preds[activePred];
       els.summaryPred.innerHTML = `<div class="summary-line"><strong>${activePred}</strong>: ${selP.timeStr} (${selP.paceStr}) · ${race.source}</div>`;
 
+      // Distancia vs Pulsaciones (click → fecha en tabla)
       const actSorted = [...actRows].reverse();
       const shortDates = actSorted.map(a => (a.start_time || "").slice(5, 10));
       const realKmVals = actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2)));
@@ -966,7 +1063,17 @@
           { type: "bar", label: "Distancia (km)", data: plotKmVals, backgroundColor: barColors, borderColor: realKmVals.map(v => v > 0 ? "transparent" : hrLine), borderWidth: 1, yAxisID: "y", order: 2 },
           { type: "line", label: "FC prom (bpm)", data: hrVals, borderColor: hrLine, backgroundColor: hrLine, tension: 0.2, pointRadius: actSorted.length > 50 ? 1.2 : 3, yAxisID: "y1", order: 1 },
         ]},
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tick } }, tooltip: { callbacks: { label: (ctx) => ctx.datasetIndex === 0 ? (realKmVals[ctx.dataIndex] > 0 ? `Distancia: ${realKmVals[ctx.dataIndex]} km` : "Distancia: 0 km (sin km · trackeada)") : `FC prom: ${ctx.parsed.y ?? "-"} bpm`, afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Fecha: ${(a.start_time || "").slice(0,10)} · ${normalizeActivityType(a.activity_type)}` : ""; } } } }, scales: { x: { ticks: { color: tick, maxTicksLimit: 14 }, grid: { color: grid } }, y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } }, y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } } } }
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tick } }, tooltip: { callbacks: { label: (ctx) => ctx.datasetIndex === 0 ? (realKmVals[ctx.dataIndex] > 0 ? `Distancia: ${realKmVals[ctx.dataIndex]} km` : "Distancia: 0 km (sin km · trackeada)") : `FC prom: ${ctx.parsed.y ?? "-"} bpm`, afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Fecha: ${(a.start_time || "").slice(0,10)} · ${normalizeActivityType(a.activity_type)}` : ""; } } } },
+          scales: { x: { ticks: { color: tick, maxTicksLimit: 14 }, grid: { color: grid } }, y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } }, y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } } },
+          onClick: (_e, elements) => {
+            const idx = elements?.[0]?.index;
+            if (idx === undefined) return;
+            const d = (actSorted[idx]?.start_time || "").slice(0, 10);
+            if (d) jumpToTableFilter({ type: "", query: d });
+          }
+        }
       };
       chartConfigsCache.set("acts", { title: "Distancia vs Pulsaciones", cfg: actsCfg });
       if (chartActs) chartActs.destroy();
@@ -982,7 +1089,7 @@
 
     function renderActivitiesTable(filteredActs) {
       const q = els.searchAct.value.trim().toLowerCase(), tFilter = els.filterActType.value;
-      const rows = filteredActs.filter(a => { const nt = normalizeActivityType(a.activity_type); if (tFilter && nt !== tFilter) return false; if (q && !String(a.raw_data?.activityName || "").toLowerCase().includes(q) && !nt.toLowerCase().includes(q)) return false; return true; })
+      const rows = filteredActs.filter(a => { const nt = normalizeActivityType(a.activity_type); if (tFilter && nt !== tFilter) return false; if (q && !String(a.raw_data?.activityName || "").toLowerCase().includes(q) && !nt.toLowerCase().includes(q) && !String(a.start_time || "").toLowerCase().includes(q)) return false; return true; })
         .sort((a, b) => {
           let va, vb;
           if (sortKey === "activity_type") { va = normalizeActivityType(a.activity_type); vb = normalizeActivityType(b.activity_type); }
