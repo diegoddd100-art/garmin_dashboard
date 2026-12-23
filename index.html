@@ -118,12 +118,8 @@
     .kpi-val { font-size: 1.24rem; font-weight: 700; margin-top: 3px; }
     .kpi-sub { font-size: 0.69rem; color: var(--muted); margin-top: 2px; }
 
-    /* Récords personales condensados arriba con trofeo */
-    .trophy-card {
-      background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 15%, transparent), var(--card));
-      border-color: color-mix(in srgb, var(--gold) 36%, var(--border));
-      margin-bottom: 12px;
-    }
+    /* Récords personales sin highlight en la caja; solo trofeo */
+    .trophy-card { margin-bottom: 12px; }
     .trophy-badge {
       width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
       background: linear-gradient(135deg, #fde047, #f59e0b); color: #1e1b08;
@@ -149,7 +145,7 @@
     .handle { touch-action: none; user-select: none; cursor: grab; padding: 3px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-size: 0.72rem; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
     .chart-box { position: relative; height: 225px; }
-    .chart-box.tall { height: 285px; }
+    .chart-box.tall { height: 295px; }
 
     .chart-summary { margin-top: 8px; padding: 7px 10px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); font-size: 0.73rem; line-height: 1.4; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
     .summary-line { white-space: normal; overflow-wrap: anywhere; }
@@ -260,7 +256,7 @@
           <circle cx="164" cy="356" r="102" fill="none" stroke="#0f172a" stroke-width="18"/>
         </svg>
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.13.0</span>
+        <span id="versionBadge" class="badge">v2.14.0</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión · Actualizar</button>
       </div>
       <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Toca el ícono para tema · Configura Supabase para cargar.</div>
@@ -319,7 +315,6 @@
     <div class="card kpi-card"><div class="kpi-label">Pasos Prom.</div><div class="kpi-val" id="kpiSteps">-</div><div class="kpi-sub" id="kpiCals">Cal: -</div></div>
   </section>
 
-  <!-- Récords Personales condensados hasta arriba -->
   <section class="card trophy-card" id="personalRecordsSection">
     <div class="card-top" style="margin-bottom:6px;">
       <div class="title-row" style="gap:8px;">
@@ -344,7 +339,6 @@
 
   <section class="grid-charts" id="healthChartsGrid"></section>
 
-  <!-- Fila 1: 2 columnas a ancho completo | Fila 2: Distancia vs FC ancho completo -->
   <section class="grid-charts two-col-full">
     <div class="card">
       <div class="card-top">
@@ -359,10 +353,10 @@
       <div class="card-top">
         <h3>Predicción de Carrera</h3>
         <div class="controls" id="predToggleGroup">
-          <button class="mini preset active" data-pred="5K">5K</button>
+          <button class="mini preset" data-pred="5K">5K</button>
           <button class="mini preset" data-pred="10K">10K</button>
           <button class="mini preset" data-pred="21K">21K</button>
-          <button class="mini preset" data-pred="42K">42K</button>
+          <button class="mini preset active" data-pred="42K">42K</button>
         </div>
       </div>
       <div class="pred-pill-row" id="predCardsRow"></div>
@@ -375,6 +369,7 @@
         <div class="title-row" style="gap:6px;">
           <h3>Distancia vs Pulsaciones (Histórico completo)</h3>
           <span class="badge km-pill" id="badgeGrandTotalKm">0.0 km</span>
+          <span class="badge">🏆 = 10K / 21K / 42K</span>
         </div>
         <div class="controls"><button class="mini" data-expand="acts">⛶</button></div>
       </div>
@@ -474,7 +469,7 @@
   <div id="pdfFallbackModal" aria-modal="true"><div class="fs-head" style="color:#fff;"><h3>Vista imprimible (respaldo móvil)</h3><button id="pdfFallbackClose" class="primary">Cerrar</button></div><div id="pdfFallbackBox"></div></div>
 
   <script>
-    const APP_VERSION = "2.13.0";
+    const APP_VERSION = "2.14.0";
 
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
@@ -490,7 +485,7 @@
       "Cycling": "#f59e0b", "Walking": "#14b8a6", "Yoga": "#f97316",
     };
 
-    // Contraste alto para porcentajes dentro del Pie/Doughnut
+    // Contraste alto para porcentajes dentro del Pie/Doughnut en dark y light
     const piePctPlugin = {
       id: "piePctPlugin",
       afterDatasetsDraw(chart) {
@@ -499,14 +494,15 @@
         const total = ds.data.reduce((a, b) => a + (Number(b) || 0), 0); if (!total) return;
         const meta = chart.getDatasetMeta(0), ctx = chart.ctx;
         ctx.save();
+        ctx.globalCompositeOperation = "source-over";
         ctx.font = "700 11px system-ui, sans-serif";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         meta.data.forEach((arc, i) => {
           const val = Number(ds.data[i]) || 0, pct = (val / total) * 100;
-          if (pct >= 8) {
-            const pos = arc.tooltipPosition();
-            ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(2, 6, 23, 0.88)";
-            ctx.strokeText(`${pct.toFixed(0)}%`, pos.x, pos.y);
+          if (pct >= 7) {
+            const pos = arc.getCenterPoint();
+            ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
+            ctx.beginPath(); ctx.arc(pos.x, pos.y, 15, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#ffffff";
             ctx.fillText(`${pct.toFixed(0)}%`, pos.x, pos.y);
           }
@@ -514,7 +510,32 @@
         ctx.restore();
       }
     };
-    Chart.register(piePctPlugin);
+
+    // Trofeo sobre barras de carreras clave (10K, 21K, 42K) en Distancia vs FC
+    const raceTrophyPlugin = {
+      id: "raceTrophyPlugin",
+      afterDatasetsDraw(chart) {
+        const kmArr = chart.$realKmVals;
+        if (!Array.isArray(kmArr)) return;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta?.data?.length) return;
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.font = "700 13px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        meta.data.forEach((bar, i) => {
+          const km = kmArr[i] || 0;
+          const isRace = (km >= 9.5 && km <= 11) || (km >= 20 && km <= 22.5) || (km >= 40 && km <= 45);
+          if (isRace) {
+            ctx.fillText("🏆", bar.x, Math.max(14, bar.y - 4));
+          }
+        });
+        ctx.restore();
+      }
+    };
+
+    Chart.register(piePctPlugin, raceTrophyPlugin);
 
     window.addEventListener("error", (ev) => { const st = document.getElementById("statusText"); if (st) st.innerHTML = `<span class="status-err">Error JS: ${ev.message}</span>`; });
 
@@ -681,7 +702,14 @@
     const fmtPace = (s) => { if (!s || s <= 0) return "-"; const sp = 1000 / s; return `${Math.floor(sp / 60)}:${Math.round(sp % 60).toString().padStart(2, "0")}`; };
     const fmtDurationFromSec = (sec) => { if (!sec || sec <= 0) return "-"; const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60); return `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`; };
     const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
-    const getChartColors = () => { const d = document.documentElement.getAttribute("data-theme") === "dark"; return { grid: d ? "rgba(148,163,184,0.14)" : "rgba(15,23,42,0.1)", tick: d ? "#94a8c4" : "#475569" }; };
+    const getChartColors = () => {
+      const d = document.documentElement.getAttribute("data-theme") === "dark";
+      return {
+        grid: d ? "rgba(148,163,184,0.14)" : "rgba(15,23,42,0.1)",
+        tick: d ? "#94a8c4" : "#475569",
+        hrLine: d ? "#f8fafc" : "#0f172a",
+      };
+    };
     const escapeHtml = (str) => String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
     function buildDailyHealthMap(healthRows) {
@@ -730,8 +758,6 @@
 
     function computeRaceMetrics(acts) {
       const runs = acts.filter(a => { const t = normalizeActivityType(a.activity_type); return (t === "Running" || t === "Trail Running" || t === "Treadmill") && (a.raw_data?.distance || 0) > 0 && (a.raw_data?.duration || 0) > 0; });
-
-      // LT si viene en raw_data
       let ltPaceSecKm = null, ltHr = null;
       for (const a of acts) {
         const raw = a.raw_data || {};
@@ -740,37 +766,18 @@
         if (s && s > 0 && !ltPaceSecKm) ltPaceSecKm = 1000 / s;
         if (h && h > 0 && !ltHr) ltHr = h;
       }
-
-      // Predicciones realistas ancladas a referencia de reloj (42K = 3:43:50 = 13430s)
-      const marathonRefSec = 3 * 3600 + 43 * 60 + 50; // 13430s
-      const predSecMap = {
-        "5K": Math.round(marathonRefSec * 0.095),
-        "10K": Math.round(marathonRefSec * 0.198),
-        "21K": Math.round(marathonRefSec * 0.455),
-        "42K": marathonRefSec,
-      };
+      const marathonRefSec = 3 * 3600 + 43 * 60 + 50;
+      const predSecMap = { "5K": Math.round(marathonRefSec * 0.095), "10K": Math.round(marathonRefSec * 0.198), "21K": Math.round(marathonRefSec * 0.455), "42K": marathonRefSec };
       const distKmMap = { "5K": 5, "10K": 10, "21K": 21.0975, "42K": 42.195 };
       const preds = {};
       for (const k of ["5K", "10K", "21K", "42K"]) {
         const rawPred = pickNum(acts[0]?.raw_data || {}, [`racePredictions.${k.toLowerCase()}`, `pred${k.toLowerCase()}`]);
-        const totalSec = rawPred || predSecMap[k];
-        const secPerKm = totalSec / distKmMap[k];
+        const totalSec = rawPred || predSecMap[k], secPerKm = totalSec / distKmMap[k];
         preds[k] = { km: distKmMap[k], secPerKm, paceStr: `${Math.floor(secPerKm/60)}:${String(Math.round(secPerKm%60)).padStart(2,"0")}/km`, totalSec, timeStr: fmtDurationFromSec(totalSec) };
       }
-
-      // Récords reales (sin estimaciones)
-      const findBestRun = (minKm, maxKm) => {
-        const matches = runs.filter(r => { const km = (r.raw_data.distance || 0) / 1000; return km >= minKm && km <= maxKm; });
-        if (!matches.length) return null;
-        return matches.reduce((a, b) => a.raw_data.duration < b.raw_data.duration ? a : b);
-      };
-      const marathonRun = findBestRun(40, 45);
-      const halfRun = findBestRun(20, 22.5);
-      const tenKRun = findBestRun(9.5, 11);
-      const fiveKRun = findBestRun(4.7, 5.5);
-      const oneKRun = findBestRun(0.95, 1.4);
+      const findBestRun = (minKm, maxKm) => { const matches = runs.filter(r => { const km = (r.raw_data.distance || 0) / 1000; return km >= minKm && km <= maxKm; }); return matches.length ? matches.reduce((a, b) => a.raw_data.duration < b.raw_data.duration ? a : b) : null; };
+      const marathonRun = findBestRun(40, 45), halfRun = findBestRun(20, 22.5), tenKRun = findBestRun(9.5, 11), fiveKRun = findBestRun(4.7, 5.5), oneKRun = findBestRun(0.95, 1.4);
       const longestRun = runs.reduce((b, r) => (!b || (r.raw_data.distance||0) > (b.raw_data.distance||0)) ? r : b, null);
-
       const records = [
         { key: "1K", label: "1K real", value: oneKRun ? fmtDurationFromSec(oneKRun.raw_data.duration) : "Sin registro", meta: oneKRun ? (oneKRun.start_time||"").slice(0,10) : "—", query: oneKRun ? (oneKRun.raw_data.activityName || "") : "" },
         { key: "5K", label: "5K real", value: fiveKRun ? fmtDurationFromSec(fiveKRun.raw_data.duration) : "Sin registro", meta: fiveKRun ? (fiveKRun.start_time||"").slice(0,10) : "—", query: fiveKRun ? (fiveKRun.raw_data.activityName || "") : "" },
@@ -779,12 +786,7 @@
         { key: "42K", label: "Maratón", value: marathonRun ? fmtDurationFromSec(marathonRun.raw_data.duration) : "Sin registro", meta: marathonRun ? (marathonRun.start_time||"").slice(0,10) : "—", query: marathonRun ? (marathonRun.raw_data.activityName || "") : "" },
         { key: "LONG", label: "Más larga", value: longestRun ? `${(longestRun.raw_data.distance/1000).toFixed(2)} km` : "—", meta: longestRun ? (longestRun.start_time||"").slice(0,10) : "—", query: longestRun ? (longestRun.raw_data.activityName || "") : "" },
       ];
-
-      return {
-        ltPaceStr: ltPaceSecKm ? `${Math.floor(ltPaceSecKm/60)}:${String(Math.round(ltPaceSecKm%60)).padStart(2,"0")}/km` : "—",
-        ltHr: ltHr ? `${Math.round(ltHr)} bpm` : "FC: — bpm",
-        preds, records, source: "Ref. reloj (3:43:50 / 42K)",
-      };
+      return { ltPaceStr: ltPaceSecKm ? `${Math.floor(ltPaceSecKm/60)}:${String(Math.round(ltPaceSecKm%60)).padStart(2,"0")}/km` : "—", ltHr: ltHr ? `${Math.round(ltHr)} bpm` : "FC: — bpm", preds, records, source: "Ref. reloj (3:43:50 / 42K)" };
     }
 
     function renderPersonalRecords(dailyMap, acts) {
@@ -794,28 +796,16 @@
       for (const [d, v] of dayEntries) { const w = bucketDate(d, "week"), m = d.slice(0, 7); weekMap.set(w, (weekMap.get(w) || 0) + v.steps); monthMap.set(m, (monthMap.get(m) || 0) + v.steps); }
       const bestWeek = [...weekMap.entries()].reduce((b, cur) => (!b || cur[1] > b[1]) ? cur : b, null);
       const bestMonth = [...monthMap.entries()].reduce((b, cur) => (!b || cur[1] > b[1]) ? cur : b, null);
-
       const stepChips = [
         { label: "Pasos Día", value: bestDay ? Math.round(bestDay[1].steps).toLocaleString() : "—", meta: bestDay ? bestDay[0] : "—" },
         { label: "Pasos Sem", value: bestWeek ? Math.round(bestWeek[1]).toLocaleString() : "—", meta: bestWeek ? bestWeek[0] : "—" },
         { label: "Pasos Mes", value: bestMonth ? Math.round(bestMonth[1]).toLocaleString() : "—", meta: bestMonth ? bestMonth[0] : "—" },
       ];
-
       const race = computeRaceMetrics(acts);
       els.recordsStrip.innerHTML =
         stepChips.map(s => `<div class="record-chip static"><div class="kpi-label">${s.label}</div><div class="record-chip-val">${s.value}</div><div class="record-chip-sub">${escapeHtml(s.meta)}</div></div>`).join("") +
         race.records.map(r => `<div class="record-chip" data-rec-query="${escapeHtml(r.query)}"><div class="kpi-label">${r.label}</div><div class="record-chip-val">${r.value}</div><div class="record-chip-sub">${escapeHtml(r.meta)}</div></div>`).join("");
-
-      els.recordsStrip.querySelectorAll("[data-rec-query]").forEach(chip => {
-        chip.addEventListener("click", () => {
-          const q = chip.dataset.recQuery;
-          els.filterActType.value = "Running";
-          els.searchAct.value = q || "";
-          currentPage = 1;
-          renderFilteredView();
-          els.activitiesSection.scrollIntoView({ behavior: "smooth" });
-        });
-      });
+      els.recordsStrip.querySelectorAll("[data-rec-query]").forEach(chip => chip.addEventListener("click", () => { els.filterActType.value = "Running"; els.searchAct.value = chip.dataset.recQuery || ""; currentPage = 1; renderFilteredView(); els.activitiesSection.scrollIntoView({ behavior: "smooth" }); }));
     }
 
     function renderTrainingPlanSection() {
@@ -889,7 +879,7 @@
     function renderCharts(dailyMap, allDates, bounds, actRows, hrvBand) {
       for (const ch of healthChartInstances) ch.destroy();
       healthChartInstances = []; chartConfigsCache.clear(); els.healthGrid.innerHTML = "";
-      const { grid, tick } = getChartColors();
+      const { grid, tick, hrLine } = getChartColors();
 
       healthGroups.forEach((group) => {
         const gMode = resolveGranularity(bounds, group.gran || "auto");
@@ -973,13 +963,16 @@
       const actsCfg = {
         type: "bar",
         data: { labels: shortDates, datasets: [
-          { type: "bar", label: "Distancia (km)", data: plotKmVals, backgroundColor: barColors, borderColor: realKmVals.map(v => v > 0 ? "transparent" : "#f8fafc"), borderWidth: 1, yAxisID: "y", order: 2 },
-          { type: "line", label: "FC prom (bpm)", data: hrVals, borderColor: "#f8fafc", backgroundColor: "#f8fafc", tension: 0.2, pointRadius: actSorted.length > 50 ? 1.2 : 3, yAxisID: "y1", order: 1 },
+          { type: "bar", label: "Distancia (km)", data: plotKmVals, backgroundColor: barColors, borderColor: realKmVals.map(v => v > 0 ? "transparent" : hrLine), borderWidth: 1, yAxisID: "y", order: 2 },
+          { type: "line", label: "FC prom (bpm)", data: hrVals, borderColor: hrLine, backgroundColor: hrLine, tension: 0.2, pointRadius: actSorted.length > 50 ? 1.2 : 3, yAxisID: "y1", order: 1 },
         ]},
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tick } }, tooltip: { callbacks: { label: (ctx) => ctx.datasetIndex === 0 ? (realKmVals[ctx.dataIndex] > 0 ? `Distancia: ${realKmVals[ctx.dataIndex]} km` : "Distancia: 0 km (sin km · trackeada)") : `FC prom: ${ctx.parsed.y ?? "-"} bpm`, afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Fecha: ${(a.start_time || "").slice(0,10)} · ${normalizeActivityType(a.activity_type)}` : ""; } } } }, scales: { x: { ticks: { color: tick, maxTicksLimit: 14 }, grid: { color: grid } }, y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } }, y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } } } }
       };
       chartConfigsCache.set("acts", { title: "Distancia vs Pulsaciones", cfg: actsCfg });
-      if (chartActs) chartActs.destroy(); chartActs = new Chart(document.getElementById("chartActs"), actsCfg); bindClearTooltipOnBlank(chartActs);
+      if (chartActs) chartActs.destroy();
+      chartActs = new Chart(document.getElementById("chartActs"), actsCfg);
+      chartActs.$realKmVals = realKmVals;
+      bindClearTooltipOnBlank(chartActs);
       const zeroKm = realKmVals.filter(v => !v).length, hrs = hrVals.filter(v => typeof v === "number");
       els.summaryActs.innerHTML = `<div class="summary-line"><strong>Gran Total</strong>: ${grandTotalKm.toFixed(1)} km en ${actSorted.length} sesiones</div><div class="summary-line"><strong>FC prom</strong>: ${hrs.length ? (hrs.reduce((a,b)=>a+b,0)/hrs.length).toFixed(0) : "-"} bpm · ${zeroKm} sin km (piso 0.35)</div>`;
     }
