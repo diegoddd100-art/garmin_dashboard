@@ -80,7 +80,11 @@
       margin-bottom: 12px;
     }
     .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .app-icon { width: 46px; height: 46px; border-radius: 11px; flex: 0 0 auto; }
+    .app-icon {
+      width: 46px; height: 46px; border-radius: 11px; flex: 0 0 auto;
+      cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .app-icon:hover { transform: scale(1.05); box-shadow: 0 0 0 2px var(--accent); }
     h1 { margin: 0; font-size: 1.25rem; }
     h3 { margin: 0; font-size: 0.94rem; }
     .badge {
@@ -222,13 +226,31 @@
       border-radius: 8px;
       background: var(--input-bg);
       border: 1px solid var(--border);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
+      line-height: 1.35;
       color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
     .chart-summary strong { color: var(--text); }
+
+    /* Plan de entrenamiento Garmin + carrera */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .plan-session {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+    }
+    .plan-session.done { border-color: var(--ok); opacity: 0.88; }
+    .plan-session-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 4px; }
+    .plan-pill { font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--accent); }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
@@ -295,8 +317,8 @@
       position: fixed;
       right: 16px;
       bottom: calc(16px + env(safe-area-inset-bottom));
-      width: min(410px, calc(100vw - 24px));
-      height: min(620px, calc(100dvh - 36px - env(safe-area-inset-top)));
+      width: min(420px, calc(100vw - 24px));
+      height: min(640px, calc(100dvh - 36px - env(safe-area-inset-top)));
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -361,12 +383,7 @@
       font-size: 0.74rem;
       text-align: center;
     }
-    .ai-bubble-time {
-      display: block;
-      font-size: 0.66rem;
-      opacity: 0.7;
-      margin-top: 4px;
-    }
+    .ai-bubble-time { display: block; font-size: 0.66rem; opacity: 0.7; margin-top: 4px; }
 
     .ai-chips {
       display: flex;
@@ -396,16 +413,8 @@
       align-items: center;
       background: var(--input-bg);
     }
-    .ai-composer input {
-      flex: 1;
-      border-radius: 999px;
-      padding: 9px 14px;
-      font-size: 0.84rem;
-    }
-    .ai-composer button {
-      border-radius: 999px;
-      padding: 9px 14px;
-    }
+    .ai-composer input { flex: 1; border-radius: 999px; padding: 9px 14px; font-size: 0.84rem; }
+    .ai-composer button { border-radius: 999px; padding: 9px 14px; }
 
     #fsModal {
       position: fixed;
@@ -457,6 +466,7 @@
       .presets { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
       .presets button { flex: 0 0 auto; }
       td.col-name, th.col-name { max-width: 110px; }
+      .chart-summary { font-size: 0.68rem; }
       #aiDrawer { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
     }
 
@@ -491,7 +501,7 @@
   <header>
     <div>
       <div class="title-row">
-        <svg class="app-icon" viewBox="0 0 512 512" aria-hidden="true">
+        <svg class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" viewBox="0 0 512 512" aria-label="Cambiar tema Claro/Oscuro">
           <rect width="512" height="512" rx="112" fill="#0b0f17"/>
           <rect x="128" y="92" width="320" height="236" rx="28" fill="#f8fafc" stroke="#0f172a" stroke-width="18"/>
           <polyline fill="none" stroke="#0f172a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"
@@ -510,13 +520,12 @@
           <circle cx="164" cy="356" r="102" fill="none" stroke="#0f172a" stroke-width="18"/>
         </svg>
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.9.0</span>
+        <span id="versionBadge" class="badge">v2.10.0</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión · Actualizar</button>
       </div>
-      <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Configura Supabase para cargar.</div>
+      <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Toca el ícono para tema · Configura Supabase para cargar.</div>
     </div>
     <div class="controls">
-      <button id="btnTheme" title="Tema">Claro/Oscuro</button>
       <button id="btnPdf" class="no-print">PDF</button>
       <button id="btnLoad" class="primary">Actualizar</button>
     </div>
@@ -583,7 +592,7 @@
       <div class="card-top">
         <h3>Distancia vs Pulsaciones</h3>
         <div class="controls">
-          <span class="drag-hint">barras km · línea bpm</span>
+          <span class="drag-hint">barras km (piso 0.35 en sin km) · línea bpm</span>
           <button class="mini" data-expand="acts">⛶</button>
         </div>
       </div>
@@ -602,6 +611,29 @@
     </div>
   </section>
 
+  <!-- Plan de entrenamiento Garmin + Plan de carrera con IA -->
+  <section class="card no-print" id="trainingPlanSection" style="margin-bottom:12px;">
+    <div class="card-top">
+      <h3>Plan de Entrenamiento Garmin &amp; Carrera</h3>
+      <div class="controls">
+        <select id="raceGoalSelect">
+          <option value="10K">Objetivo: 10K</option>
+          <option value="21K" selected>Objetivo: Medio Maratón (21K)</option>
+          <option value="42K">Objetivo: Maratón (42K)</option>
+        </select>
+        <input id="raceDateInput" type="date" />
+        <button id="btnGenPlan" class="mini primary">Generar plan IA</button>
+        <button id="btnExportJson" class="mini">Exportar JSON Garmin</button>
+        <button id="btnExportCsv" class="mini">Exportar CSV</button>
+      </div>
+    </div>
+    <div id="garminDetectedPlan" class="meta" style="margin-bottom:8px;">
+      Detectando planes/workouts en tus actividades sincronizadas de Garmin...
+    </div>
+    <div id="planProgressBar" class="meta" style="margin-bottom:8px;">Progreso: 0 / 0 sesiones completadas.</div>
+    <div class="plan-grid" id="planSessionsGrid"></div>
+  </section>
+
   <section class="card" id="activitiesSection" style="margin-bottom:12px">
     <div class="filter-bar table-controls" style="margin-bottom:8px;">
       <h3>Actividades</h3>
@@ -612,6 +644,8 @@
           <option value="10">10</option>
           <option value="20" selected>20</option>
           <option value="50">50</option>
+          <option value="100">100</option>
+          <option value="150">150</option>
         </select>
       </div>
     </div>
@@ -673,7 +707,7 @@
       <button class="ai-chip" data-ai-q="Analiza mi recuperación y fatiga en este periodo.">Fatiga / recup.</button>
       <button class="ai-chip" data-ai-q="¿Qué entrenamiento me sugieres para mañana según mi carga reciente?">Sesión mañana</button>
       <button class="ai-chip" data-ai-q="Detecta tendencias o anomalías relevantes en estas métricas.">Anomalías</button>
-      <button class="ai-chip" data-ai-q="Dame un plan corto para los próximos 3 días.">Plan 3 días</button>
+      <button class="ai-chip" data-ai-q="Arma un plan de carrera estructurado con zonas FC y ritmos.">Plan carrera</button>
     </div>
     <div class="ai-composer">
       <input id="aiQuestion" placeholder="Escribe tu pregunta..." />
@@ -700,7 +734,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2.9.0";
+    const APP_VERSION = "2.10.0";
 
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
@@ -775,7 +809,7 @@
       ptrOrb: document.getElementById("ptrOrb"), ptrArc: document.getElementById("ptrArc"),
       sbUrl: document.getElementById("sbUrl"), sbKey: document.getElementById("sbKey"),
       btnLoad: document.getElementById("btnLoad"), btnPdf: document.getElementById("btnPdf"),
-      btnTheme: document.getElementById("btnTheme"), btnSplitAll: document.getElementById("btnSplitAll"),
+      btnThemeIcon: document.getElementById("btnThemeIcon"), btnSplitAll: document.getElementById("btnSplitAll"),
       btnToggleFilters: document.getElementById("btnToggleFilters"), advancedFilters: document.getElementById("advancedFilters"),
       btnMonthMulti: document.getElementById("btnMonthMulti"), monthMenu: document.getElementById("monthMenu"),
       granularitySelect: document.getElementById("granularitySelect"), kpiGranLabel: document.getElementById("kpiGranLabel"),
@@ -787,6 +821,9 @@
       kpiLastAct: document.getElementById("kpiLastAct"), kpiPace: document.getElementById("kpiPace"), kpiSteps: document.getElementById("kpiSteps"),
       kpiCals: document.getElementById("kpiCals"), kpiRhr: document.getElementById("kpiRhr"), kpiBb: document.getElementById("kpiBb"),
       kpiVo2: document.getElementById("kpiVo2"), kpiHrvAvg: document.getElementById("kpiHrvAvg"),
+      raceGoalSelect: document.getElementById("raceGoalSelect"), raceDateInput: document.getElementById("raceDateInput"),
+      btnGenPlan: document.getElementById("btnGenPlan"), btnExportJson: document.getElementById("btnExportJson"), btnExportCsv: document.getElementById("btnExportCsv"),
+      garminDetectedPlan: document.getElementById("garminDetectedPlan"), planProgressBar: document.getElementById("planProgressBar"), planSessionsGrid: document.getElementById("planSessionsGrid"),
       searchAct: document.getElementById("searchAct"), filterActType: document.getElementById("filterActType"), pageSize: document.getElementById("pageSize"),
       actsBody: document.getElementById("actsBody"), printActsBody: document.getElementById("printActsBody"), pageInfo: document.getElementById("pageInfo"),
       prevPage: document.getElementById("prevPage"), nextPage: document.getElementById("nextPage"),
@@ -805,6 +842,40 @@
     let selectedMonths = new Set();
     let currentPreset = "ytd", sortKey = "start_time", sortDir = "desc", currentPage = 1;
     let draggedGroupId = null;
+
+    let trainingPlan = loadTrainingPlan();
+    function loadTrainingPlan() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("garmin_ai_training_plan_v1") || "null");
+        if (saved?.sessions?.length) return saved;
+      } catch {}
+      return buildDefaultPlan("21K", "");
+    }
+    function saveTrainingPlan() {
+      localStorage.setItem("garmin_ai_training_plan_v1", JSON.stringify(trainingPlan));
+    }
+    function buildDefaultPlan(goal, raceDate) {
+      const baseSessions = goal === "10K" ? [
+        { id: "s1", day: "Día 1", title: "Rodaje base Z2", sport: "Running", target: "6 km · FC 135-148 bpm", detail: "Ritmo conversacional para eficiencia aeróbica.", done: false },
+        { id: "s2", day: "Día 2", title: "Fuerza tren inferior + core", sport: "Strength Training", target: "40 min", detail: "Sentadilla, peso muerto rumano, estabilidad de tobillo.", done: false },
+        { id: "s3", day: "Día 3", title: "Series 5x1000m ritmo 10K", sport: "Running", target: "7 km · rec 90s", detail: "Calentamiento 1.5 km, 5 repeticiones controladas, enfriamiento.", done: false },
+        { id: "s4", day: "Día 4", title: "Pilates / Movilidad", sport: "Pilates", target: "35 min", detail: "Cadera, columna torácica y respiración diafragmática.", done: false },
+        { id: "s5", day: "Día 5", title: "Fondo progresivo", sport: "Running", target: "10 km · Z2→Z3", detail: "Últimos 2 km cerca de ritmo objetivo.", done: false },
+      ] : goal === "42K" ? [
+        { id: "s1", day: "Día 1", title: "Rodaje aeróbico Z2", sport: "Running", target: "10 km · FC 135-148 bpm", detail: "Construcción de base sin derivar FC.", done: false },
+        { id: "s2", day: "Día 2", title: "Fuerza + Pilates", sport: "Strength Training", target: "45 min", detail: "Resistencia muscular y control postural.", done: false },
+        { id: "s3", day: "Día 3", title: "Tempo / Umbral", sport: "Running", target: "12 km · 6 km Z3-Z4", detail: "Sostener ritmo maratón controlado.", done: false },
+        { id: "s4", day: "Día 4", title: "Recuperación activa", sport: "Walking", target: "40 min · Z1", detail: "Descarga para HRV y Body Battery.", done: false },
+        { id: "s5", day: "Día 5", title: "Fondo largo + avituallamiento", sport: "Running", target: "22-28 km · gel c/45m", detail: "Simulación de carrera y tolerancia digestiva.", done: false },
+      ] : [
+        { id: "s1", day: "Día 1", title: "Rodaje base Z2", sport: "Running", target: "8 km · FC 135-148 bpm", detail: "Aeróbico suave para consolidar volumen.", done: false },
+        { id: "s2", day: "Día 2", title: "Fuerza + estabilidad", sport: "Strength Training", target: "40 min", detail: "Cadera, glúteo medio y core.", done: false },
+        { id: "s3", day: "Día 3", title: "Intervalos tempo 21K", sport: "Running", target: "9 km · 3x2000m", detail: "Trabajo de umbral con recuperación activa.", done: false },
+        { id: "s4", day: "Día 4", title: "Pilates movilidad", sport: "Pilates", target: "35 min", detail: "Prevención de sobrecarga en gemelos/isquios.", done: false },
+        { id: "s5", day: "Día 5", title: "Fondo medio maratón", sport: "Running", target: "14-16 km · Z2", detail: "Resistencia específica sin forzar el cierre.", done: false },
+      ];
+      return { goal, raceDate: raceDate || "", updatedAt: new Date().toISOString(), sessions: baseSessions };
+    }
 
     let healthGroups = loadGroups() || [
       { id: "g-recovery", metrics: ["bbMax", "rhr"], gran: "auto" },
@@ -833,7 +904,10 @@
       if (allHealth.length || allActs.length) renderFilteredView();
     }
     applyTheme(localStorage.getItem("garmin_theme") || "dark");
-    els.btnTheme.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+    els.btnThemeIcon.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
     els.btnToggleFilters.addEventListener("click", () => { els.advancedFilters.style.display = els.advancedFilters.style.display === "none" ? "flex" : "none"; });
 
     (async function checkForUpdate() {
@@ -916,6 +990,82 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    function renderTrainingPlanSection() {
+      els.raceGoalSelect.value = trainingPlan.goal || "21K";
+      els.raceDateInput.value = trainingPlan.raceDate || "";
+
+      const detected = allActs
+        .map(a => a.raw_data?.workoutName || a.raw_data?.trainingPlanName || a.raw_data?.planName)
+        .filter(Boolean);
+      const uniquePlans = [...new Set(detected)].slice(0, 4);
+      if (uniquePlans.length) {
+        els.garminDetectedPlan.innerHTML = `<strong>Plan detectado en Garmin:</strong> ${escapeHtml(uniquePlans.join(" · "))} — Sesiones registradas como completadas en tu historial de actividades.`;
+      } else {
+        els.garminDetectedPlan.innerHTML = `<strong>Estado Garmin:</strong> Sin nombre de plan explícito en el JSON de actividades; usa este plan asistido por IA para tu objetivo (<strong>${escapeHtml(trainingPlan.goal)}</strong>${trainingPlan.raceDate ? ` · Carrera: ${escapeHtml(trainingPlan.raceDate)}` : ""}).`;
+      }
+
+      const doneCount = trainingPlan.sessions.filter(s => s.done).length;
+      els.planProgressBar.textContent = `Progreso: ${doneCount} / ${trainingPlan.sessions.length} sesiones completadas.`;
+
+      els.planSessionsGrid.innerHTML = trainingPlan.sessions.map(s => `
+        <div class="plan-session ${s.done ? "done" : ""}">
+          <div class="plan-session-head">
+            <span>${escapeHtml(s.day)} · ${escapeHtml(s.title)}</span>
+            <span class="plan-pill">${escapeHtml(s.sport)}</span>
+          </div>
+          <div class="meta" style="margin-bottom:4px;">${escapeHtml(s.target)}</div>
+          <div style="font-size:0.77rem; color:var(--text); margin-bottom:6px;">${escapeHtml(s.detail)}</div>
+          <label class="multi-item" style="padding:0;">
+            <input type="checkbox" data-plan-check="${escapeHtml(s.id)}" ${s.done ? "checked" : ""}/>
+            <span>Marcar completada</span>
+          </label>
+        </div>
+      `).join("");
+
+      els.planSessionsGrid.querySelectorAll("[data-plan-check]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const item = trainingPlan.sessions.find(x => x.id === cb.dataset.planCheck);
+          if (item) { item.done = cb.checked; saveTrainingPlan(); renderTrainingPlanSection(); }
+        });
+      });
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    els.btnGenPlan.addEventListener("click", async () => {
+      const goal = els.raceGoalSelect.value;
+      const raceDate = els.raceDateInput.value;
+      trainingPlan = buildDefaultPlan(goal, raceDate);
+      saveTrainingPlan();
+      renderTrainingPlanSection();
+      openAiDrawer();
+      await askAiCoach(`Ajusta este plan de carrera ${goal}${raceDate ? ` para el ${raceDate}` : ""} según mi HRV, sueño y carga reciente. Responde con sesiones cortas y zonas FC.`);
+    });
+
+    els.btnExportJson.addEventListener("click", () => {
+      const payload = {
+        format: "garmin-workout-draft-v1",
+        note: "Garmin Connect/Forerunner no importa .FIT de planes desde web estática sin codificación FIT; usa este JSON como base para Garmin Training API o conversores.",
+        plan: trainingPlan,
+      };
+      downloadFile(`garmin-plan-${trainingPlan.goal.toLowerCase()}.json`, JSON.stringify(payload, null, 2), "application/json");
+    });
+
+    els.btnExportCsv.addEventListener("click", () => {
+      const header = "dia,titulo,deporte,objetivo,detalle,completada\n";
+      const lines = trainingPlan.sessions.map(s =>
+        [s.day, s.title, s.sport, s.target, s.detail, s.done ? "si" : "no"].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")
+      );
+      downloadFile(`garmin-plan-${trainingPlan.goal.toLowerCase()}.csv`, header + lines.join("\n"), "text/csv;charset=utf-8");
+    });
 
     function buildDailyHealthMap(healthRows) {
       const byDate = new Map();
@@ -1069,7 +1219,7 @@
         `;
         const box = document.createElement("div"); box.className = "chart-box";
         const canvas = document.createElement("canvas"); box.appendChild(canvas);
-        const summary = document.createElement("div"); summary.className = "chart-summary"; summary.title = trendLine; summary.innerHTML = trendLine;
+        const summary = document.createElement("div"); summary.className = "chart-summary"; summary.innerHTML = trendLine;
         card.append(top, box, summary);
         els.healthGrid.appendChild(card);
 
@@ -1131,21 +1281,41 @@
         });
       });
 
-      // Sin límite .slice(0, 16): ahora muestra todo el histórico del rango filtrado
+      // Distancia vs Pulsaciones: piso visual de 0.35 km para Pilates / Gym / Treadmill sin distancia
       const actSorted = [...actRows].reverse();
       const shortDates = actSorted.map(a => (a.start_time || "").slice(5, 10));
-      const kmVals = actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2)));
+      const realKmVals = actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2)));
+      const plotKmVals = realKmVals.map(v => v > 0 ? v : 0.35);
       const hrVals = actSorted.map(a => a.raw_data?.averageHR || null);
-      const barColors = actSorted.map(a => getActivityColor(normalizeActivityType(a.activity_type)));
+      const barColors = actSorted.map((a, i) => {
+        const c = getActivityColor(normalizeActivityType(a.activity_type));
+        return realKmVals[i] > 0 ? c : `${c}88`;
+      });
+      const barBorders = realKmVals.map(v => v > 0 ? "transparent" : "#f8fafc");
+
       const actsCfg = {
         type: "bar",
         data: { labels: shortDates, datasets: [
-          { type: "bar", label: "Distancia (km)", data: kmVals, backgroundColor: barColors, yAxisID: "y", order: 2 },
+          { type: "bar", label: "Distancia (km)", data: plotKmVals, backgroundColor: barColors, borderColor: barBorders, borderWidth: 1, yAxisID: "y", order: 2 },
           { type: "line", label: "FC prom (bpm)", data: hrVals, borderColor: "#f8fafc", backgroundColor: "#f8fafc", tension: 0.2, pointRadius: actSorted.length > 40 ? 1.5 : 3, yAxisID: "y1", order: 1 },
         ]},
         options: {
           responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: tick } }, tooltip: { callbacks: { afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Fecha: ${(a.start_time || "").slice(0,10)} · ${normalizeActivityType(a.activity_type)}` : ""; } } } },
+          plugins: {
+            legend: { labels: { color: tick } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.datasetIndex === 0) {
+                    const real = realKmVals[ctx.dataIndex];
+                    return real > 0 ? `Distancia: ${real} km` : "Distancia: 0 km (sin km · sesión trackeada)";
+                  }
+                  return `FC prom: ${ctx.parsed.y ?? "-"} bpm`;
+                },
+                afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Fecha: ${(a.start_time || "").slice(0,10)} · ${normalizeActivityType(a.activity_type)}` : ""; }
+              }
+            }
+          },
           scales: { x: { ticks: { color: tick, maxTicksLimit: 10 }, grid: { color: grid } }, y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } }, y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } } }
         }
       };
@@ -1154,9 +1324,9 @@
       chartActs = new Chart(document.getElementById("chartActs"), actsCfg);
       bindClearTooltipOnBlank(chartActs);
 
-      const zeroKm = kmVals.filter(v => !v).length;
+      const zeroKm = realKmVals.filter(v => !v).length;
       const hrs = hrVals.filter(v => typeof v === "number");
-      els.summaryActs.innerHTML = `<strong>${actSorted.length} sesiones</strong> · FC prom ${hrs.length ? (hrs.reduce((a,b)=>a+b,0)/hrs.length).toFixed(0) : "-"} bpm · ${zeroKm} sin km.`;
+      els.summaryActs.innerHTML = `<strong>${actSorted.length} sesiones</strong> · FC prom ${hrs.length ? (hrs.reduce((a,b)=>a+b,0)/hrs.length).toFixed(0) : "-"} bpm · ${zeroKm} sin km (marcadas con piso 0.35).`;
 
       const typeCounts = {};
       for (const a of actRows) { const t = normalizeActivityType(a.activity_type); typeCounts[t] = (typeCounts[t] || 0) + 1; }
@@ -1207,7 +1377,7 @@
         return `<tr>
           <td>${(a.start_time || "").slice(0, 10)}</td>
           <td>${normalizeActivityType(a.activity_type)}</td>
-          <td class="col-name" title="${raw.activityName || ""}">${raw.activityName || "-"}</td>
+          <td class="col-name" title="${escapeHtml(raw.activityName || "")}">${escapeHtml(raw.activityName || "-")}</td>
           <td>${km}</td>
           <td>${raw.averageHR ?? "-"}</td>
           <td>${fmtPace(raw.averageSpeed)}</td>
@@ -1216,7 +1386,7 @@
 
       els.printActsBody.innerHTML = rows.map(a => {
         const raw = a.raw_data || {}, km = raw.distance ? (raw.distance / 1000).toFixed(2) : "-";
-        return `<tr><td>${(a.start_time || "").slice(0, 16).replace("T", " ")}</td><td>${normalizeActivityType(a.activity_type)}</td><td>${raw.activityName || "-"}</td><td>${km}</td><td>${raw.averageHR ?? "-"}</td><td>${fmtPace(raw.averageSpeed)}</td></tr>`;
+        return `<tr><td>${(a.start_time || "").slice(0, 16).replace("T", " ")}</td><td>${normalizeActivityType(a.activity_type)}</td><td>${escapeHtml(raw.activityName || "-")}</td><td>${km}</td><td>${raw.averageHR ?? "-"}</td><td>${fmtPace(raw.averageSpeed)}</td></tr>`;
       }).join("");
 
       els.pageInfo.textContent = `Pág ${currentPage}/${totalPages} (${rows.length})`;
@@ -1253,6 +1423,7 @@
 
       renderCharts(dailyMap, dates, bounds, filteredActs);
       renderActivitiesTable(filteredActs);
+      renderTrainingPlanSection();
 
       const options = [
         ...allHealth.filter(r => dateInFilter((r.metric_date || "").slice(0, 10), bounds)).slice(0, 40).map(r => ({ label: `[Salud] ${r.metric_date} · ${r.endpoint_type}`, data: r.raw_data })),
@@ -1478,6 +1649,7 @@
     document.getElementById("kpiCardLast").addEventListener("click", () => els.activitiesSection.scrollIntoView({ behavior: "smooth" }));
     els.btnLoad.addEventListener("click", loadDashboard);
     els.btnPdf.addEventListener("click", exportPdf);
+    renderTrainingPlanSection();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
     if (els.sbUrl.value && els.sbKey.value) loadDashboard();
   </script>
