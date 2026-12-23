@@ -46,7 +46,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: calc(14px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom)) 14px;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(86px + env(safe-area-inset-bottom)) 14px;
       transition: background 0.2s, color 0.2s;
     }
 
@@ -261,35 +261,150 @@
     .status-warn { color: var(--warn); }
     .status-err { color: var(--danger); }
 
-    .ai-history-list {
-      margin-top: 10px;
+    /* Botón flotante y drawer de Chat IA */
+    #aiFab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 1000;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #061018;
+      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+    }
+    #aiFab:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    #aiBackdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.55);
+      z-index: 1090;
+      display: none;
+    }
+    #aiBackdrop.open { display: block; }
+
+    #aiDrawer {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      width: min(410px, calc(100vw - 24px));
+      height: min(620px, calc(100dvh - 36px - env(safe-area-inset-top)));
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      z-index: 1100;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #aiDrawer.open { display: flex; }
+
+    .ai-drawer-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--input-bg);
+    }
+    .ai-drawer-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.94rem; }
+    .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
+
+    .ai-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 320px;
-      overflow-y: auto;
+      gap: 10px;
     }
-    .ai-history-item {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.8rem;
-    }
-    .ai-history-q {
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-    .ai-history-a {
-      color: var(--muted);
+    .ai-bubble {
+      max-width: 86%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 0.83rem;
+      line-height: 1.45;
       white-space: pre-wrap;
-      line-height: 1.4;
+      word-break: break-word;
     }
-    .ai-history-meta {
-      font-size: 0.7rem;
+    .ai-bubble.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #061018;
+      border-bottom-right-radius: 4px;
+      font-weight: 500;
+    }
+    [data-theme="light"] .ai-bubble.user { color: #ffffff; }
+    .ai-bubble.bot {
+      align-self: flex-start;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .ai-bubble.meta-note {
+      align-self: center;
+      max-width: 95%;
+      background: transparent;
+      border: 1px dashed var(--border);
       color: var(--muted);
-      margin-bottom: 4px;
+      font-size: 0.74rem;
+      text-align: center;
+    }
+    .ai-bubble-time {
+      display: block;
+      font-size: 0.66rem;
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+
+    .ai-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 12px 0 12px;
+      scrollbar-width: none;
+    }
+    .ai-chips::-webkit-scrollbar { display: none; }
+    .ai-chip {
+      flex: 0 0 auto;
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .ai-chip:hover { border-color: var(--accent); }
+
+    .ai-composer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--input-bg);
+    }
+    .ai-composer input {
+      flex: 1;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+    }
+    .ai-composer button {
+      border-radius: 999px;
+      padding: 9px 14px;
     }
 
     #fsModal {
@@ -342,12 +457,13 @@
       .presets { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
       .presets button { flex: 0 0 auto; }
       td.col-name, th.col-name { max-width: 110px; }
+      #aiDrawer { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
     }
 
     @media print {
       @page { size: landscape; margin: 8mm; }
       body { background: #fff !important; color: #000 !important; padding: 0 !important; overflow: visible !important; }
-      #ptrOrb, #fsModal, #pdfFallbackModal, header .controls, .panel, details, .pagination, .table-controls, .no-print, .mini, .handle, .drag-hint, #activitiesSection, #aiCoachSection { display: none !important; }
+      #ptrOrb, #fsModal, #pdfFallbackModal, #aiFab, #aiDrawer, #aiBackdrop, header .controls, .panel, details, .pagination, .table-controls, .no-print, .mini, .handle, .drag-hint, #activitiesSection { display: none !important; }
       .grid-charts { display: block !important; }
       .card {
         background: #fff !important; color: #000 !important;
@@ -394,7 +510,7 @@
           <circle cx="164" cy="356" r="102" fill="none" stroke="#0f172a" stroke-width="18"/>
         </svg>
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.8.1</span>
+        <span id="versionBadge" class="badge">v2.9.0</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión · Actualizar</button>
       </div>
       <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Configura Supabase para cargar.</div>
@@ -533,36 +649,37 @@
     </table>
   </section>
 
-  <section class="card no-print" id="aiCoachSection" style="margin-bottom:12px;">
-    <div class="card-top">
-      <h3>Coach IA · Análisis de Datos</h3>
-      <div class="controls">
-        <button class="mini" data-ai-q="Analiza mi recuperación y fatiga en este periodo.">Fatiga / Recup.</button>
-        <button class="mini" data-ai-q="¿Qué entrenamiento me sugieres para mañana según mi carga reciente?">Sesión mañana</button>
-        <button class="mini" data-ai-q="Detecta tendencias o anomalías relevantes en estas métricas.">Anomalías</button>
-      </div>
-    </div>
-    <div class="controls" style="margin-bottom:8px;">
-      <input id="aiQuestion" placeholder="Pregunta sobre tu HRV, sueño, carga o plan..." style="flex:1; min-width:220px;" />
-      <button id="btnAskAi" class="primary">Preguntar</button>
-    </div>
-    <div id="aiResponse" class="meta" style="white-space:pre-wrap; line-height:1.45; margin-bottom:10px;">
-      Haz una pregunta o usa un botón rápido. Orientación basada en tus métricas (no diagnóstico médico).
-    </div>
-
-    <details id="aiHistoryDetails" style="cursor:pointer;">
-      <summary style="font-weight:600; font-size:0.84rem; color:var(--muted);">Historial de consultas (<span id="aiHistoryCount">0</span>)</summary>
-      <div id="aiHistoryList" class="ai-history-list">
-        <div class="meta">Sin consultas guardadas aún.</div>
-      </div>
-    </details>
-  </section>
-
   <details class="card no-print" style="cursor:pointer;">
     <summary style="font-weight:600; font-size:0.88rem;">Inspector JSON</summary>
     <div class="controls" style="margin:8px 0;"><select id="rawSelector"></select></div>
     <pre id="rawPreview">Sin datos.</pre>
   </details>
+
+  <!-- Botón flotante y Drawer de Chat IA -->
+  <button id="aiFab" class="no-print" aria-label="Abrir Coach IA">Coach IA</button>
+  <div id="aiBackdrop" class="no-print"></div>
+  <aside id="aiDrawer" class="no-print" aria-label="Chat Coach IA">
+    <div class="ai-drawer-head">
+      <div class="ai-drawer-title"><span class="ai-dot"></span> Coach IA</div>
+      <div class="controls">
+        <button id="btnAiRefresh" class="mini" title="Recargar historial">↻</button>
+        <button id="btnAiClose" class="mini">Cerrar</button>
+      </div>
+    </div>
+    <div class="ai-messages" id="aiMessages">
+      <div class="ai-bubble meta-note">Orientación basada en tus métricas filtradas (no diagnóstico médico).</div>
+    </div>
+    <div class="ai-chips">
+      <button class="ai-chip" data-ai-q="Analiza mi recuperación y fatiga en este periodo.">Fatiga / recup.</button>
+      <button class="ai-chip" data-ai-q="¿Qué entrenamiento me sugieres para mañana según mi carga reciente?">Sesión mañana</button>
+      <button class="ai-chip" data-ai-q="Detecta tendencias o anomalías relevantes en estas métricas.">Anomalías</button>
+      <button class="ai-chip" data-ai-q="Dame un plan corto para los próximos 3 días.">Plan 3 días</button>
+    </div>
+    <div class="ai-composer">
+      <input id="aiQuestion" placeholder="Escribe tu pregunta..." />
+      <button id="btnAskAi" class="primary">Enviar</button>
+    </div>
+  </aside>
 
   <div id="fsModal" aria-modal="true">
     <div class="fs-stage">
@@ -583,7 +700,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2.8.1";
+    const APP_VERSION = "2.9.0";
 
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
@@ -676,7 +793,9 @@
       rawSelector: document.getElementById("rawSelector"), rawPreview: document.getElementById("rawPreview"), activitiesSection: document.getElementById("activitiesSection"),
       fsModal: document.getElementById("fsModal"), fsTitle: document.getElementById("fsTitle"), fsClose: document.getElementById("fsClose"), fsCanvas: document.getElementById("fsCanvas"),
       pdfFallbackModal: document.getElementById("pdfFallbackModal"), pdfFallbackBox: document.getElementById("pdfFallbackBox"), pdfFallbackClose: document.getElementById("pdfFallbackClose"),
-      aiHistoryList: document.getElementById("aiHistoryList"), aiHistoryCount: document.getElementById("aiHistoryCount"),
+      aiFab: document.getElementById("aiFab"), aiBackdrop: document.getElementById("aiBackdrop"), aiDrawer: document.getElementById("aiDrawer"),
+      btnAiClose: document.getElementById("btnAiClose"), btnAiRefresh: document.getElementById("btnAiRefresh"),
+      aiMessages: document.getElementById("aiMessages"), aiQuestion: document.getElementById("aiQuestion"), btnAskAi: document.getElementById("btnAskAi"),
     };
 
     let chartActs, chartPie, fsChartInstance;
@@ -910,7 +1029,9 @@
       if (fsChartInstance) { fsChartInstance.destroy(); fsChartInstance = null; }
     }
     els.fsClose.addEventListener("click", closeFullscreen);
-    window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeFullscreen(); });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeFullscreen(); closeAiDrawer(); }
+    });
 
     function renderCharts(dailyMap, allDates, bounds, actRows) {
       for (const ch of healthChartInstances) ch.destroy();
@@ -1010,7 +1131,8 @@
         });
       });
 
-      const actSorted = [...actRows].slice(0, 16).reverse();
+      // Sin límite .slice(0, 16): ahora muestra todo el histórico del rango filtrado
+      const actSorted = [...actRows].reverse();
       const shortDates = actSorted.map(a => (a.start_time || "").slice(5, 10));
       const kmVals = actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2)));
       const hrVals = actSorted.map(a => a.raw_data?.averageHR || null);
@@ -1019,12 +1141,12 @@
         type: "bar",
         data: { labels: shortDates, datasets: [
           { type: "bar", label: "Distancia (km)", data: kmVals, backgroundColor: barColors, yAxisID: "y", order: 2 },
-          { type: "line", label: "FC prom (bpm)", data: hrVals, borderColor: "#f8fafc", backgroundColor: "#f8fafc", tension: 0.25, pointRadius: 3, yAxisID: "y1", order: 1 },
+          { type: "line", label: "FC prom (bpm)", data: hrVals, borderColor: "#f8fafc", backgroundColor: "#f8fafc", tension: 0.2, pointRadius: actSorted.length > 40 ? 1.5 : 3, yAxisID: "y1", order: 1 },
         ]},
         options: {
           responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: tick } }, tooltip: { callbacks: { afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Tipo: ${normalizeActivityType(a.activity_type)}` : ""; } } } },
-          scales: { x: { ticks: { color: tick, maxTicksLimit: 8 }, grid: { color: grid } }, y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } }, y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } } }
+          plugins: { legend: { labels: { color: tick } }, tooltip: { callbacks: { afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Fecha: ${(a.start_time || "").slice(0,10)} · ${normalizeActivityType(a.activity_type)}` : ""; } } } },
+          scales: { x: { ticks: { color: tick, maxTicksLimit: 10 }, grid: { color: grid } }, y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } }, y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } } }
         }
       };
       chartConfigsCache.set("acts", { title: "Distancia vs Pulsaciones", cfg: actsCfg });
@@ -1034,7 +1156,7 @@
 
       const zeroKm = kmVals.filter(v => !v).length;
       const hrs = hrVals.filter(v => typeof v === "number");
-      els.summaryActs.innerHTML = `<strong>Trend FC</strong>: prom ${hrs.length ? (hrs.reduce((a,b)=>a+b,0)/hrs.length).toFixed(0) : "-"} bpm · ${zeroKm} sin km.`;
+      els.summaryActs.innerHTML = `<strong>${actSorted.length} sesiones</strong> · FC prom ${hrs.length ? (hrs.reduce((a,b)=>a+b,0)/hrs.length).toFixed(0) : "-"} bpm · ${zeroKm} sin km.`;
 
       const typeCounts = {};
       for (const a of actRows) { const t = normalizeActivityType(a.activity_type); typeCounts[t] = (typeCounts[t] || 0) + 1; }
@@ -1143,30 +1265,46 @@
       showRaw(0);
     }
 
+    function openAiDrawer() {
+      els.aiBackdrop.classList.add("open");
+      els.aiDrawer.classList.add("open");
+      els.aiMessages.scrollTop = els.aiMessages.scrollHeight;
+      setTimeout(() => els.aiQuestion.focus(), 100);
+    }
+    function closeAiDrawer() {
+      els.aiBackdrop.classList.remove("open");
+      els.aiDrawer.classList.remove("open");
+    }
+    els.aiFab.addEventListener("click", openAiDrawer);
+    els.aiBackdrop.addEventListener("click", closeAiDrawer);
+    els.btnAiClose.addEventListener("click", closeAiDrawer);
+
+    function appendChatBubble(role, text, timeLabel) {
+      const div = document.createElement("div");
+      div.className = `ai-bubble ${role}`;
+      div.innerHTML = `${escapeHtml(text)}${timeLabel ? `<span class="ai-bubble-time">${escapeHtml(timeLabel)}</span>` : ""}`;
+      els.aiMessages.appendChild(div);
+      els.aiMessages.scrollTop = els.aiMessages.scrollHeight;
+      return div;
+    }
+
     async function loadAiHistory() {
       const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
       const key = els.sbKey.value.trim();
       if (!baseUrl || !key) return;
       try {
-        const res = await fetch(`${baseUrl}/rest/v1/garmin_ai_chats?select=*&order=created_at.desc&limit=20`, {
+        const res = await fetch(`${baseUrl}/rest/v1/garmin_ai_chats?select=*&order=created_at.asc&limit=30`, {
           headers: { apikey: key, Authorization: `Bearer ${key}` }
         });
         if (!res.ok) return;
         const rows = await res.json();
-        els.aiHistoryCount.textContent = rows.length;
-        if (!rows.length) {
-          els.aiHistoryList.innerHTML = `<div class="meta">Sin consultas guardadas aún.</div>`;
-          return;
+        els.aiMessages.innerHTML = `<div class="ai-bubble meta-note">Orientación basada en tus métricas filtradas (no diagnóstico médico).</div>`;
+        for (const r of rows) {
+          const dt = r.created_at ? new Date(r.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+          appendChatBubble("user", r.question, dt);
+          appendChatBubble("bot", r.answer, "");
         }
-        els.aiHistoryList.innerHTML = rows.map(r => {
-          const dt = r.created_at ? new Date(r.created_at).toLocaleString() : "";
-          const rangeTxt = r.context_range?.start && r.context_range?.end ? ` · Rango: ${r.context_range.start} → ${r.context_range.end}` : "";
-          return `<div class="ai-history-item">
-            <div class="ai-history-meta">${escapeHtml(dt + rangeTxt)}</div>
-            <div class="ai-history-q">P: ${escapeHtml(r.question)}</div>
-            <div class="ai-history-a">${escapeHtml(r.answer)}</div>
-          </div>`;
-        }).join("");
+        els.aiMessages.scrollTop = els.aiMessages.scrollHeight;
       } catch {}
     }
 
@@ -1201,7 +1339,7 @@
 
       const filteredActs = allActs
         .filter(a => dateInFilter((a.start_time || "").slice(0, 10), bounds))
-        .slice(0, 15)
+        .slice(0, 20)
         .map(a => ({
           date: (a.start_time || "").slice(0, 10),
           type: normalizeActivityType(a.activity_type),
@@ -1229,23 +1367,21 @@
     }
 
     async function askAiCoach(customQuestion) {
-      const qInput = document.getElementById("aiQuestion");
-      const outEl = document.getElementById("aiResponse");
-      const btn = document.getElementById("btnAskAi");
-      const question = (customQuestion || qInput.value).trim();
-
+      const question = (customQuestion || els.aiQuestion.value).trim();
       const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
       const key = els.sbKey.value.trim();
 
       if (!baseUrl || !key) {
-        outEl.innerHTML = '<span class="status-warn">Configura tu URL y Key de Supabase primero.</span>';
+        appendChatBubble("bot", "Configura tu URL y Key de Supabase en 'Más / Conexión' primero.", "");
         return;
       }
       if (!question) return;
 
-      qInput.value = question;
-      btn.disabled = true;
-      outEl.textContent = "Analizando tus métricas con IA...";
+      els.aiQuestion.value = "";
+      els.btnAskAi.disabled = true;
+      const nowTxt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      appendChatBubble("user", question, nowTxt);
+      const thinkingEl = appendChatBubble("bot", "Analizando tus métricas...", "");
 
       try {
         const res = await fetch(`${baseUrl}/functions/v1/garmin-coach`, {
@@ -1262,17 +1398,18 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-        outEl.textContent = data.answer;
-        await loadAiHistory();
+        thinkingEl.textContent = data.answer;
       } catch (err) {
-        outEl.innerHTML = `<span class="status-err">Error IA: ${err.message}</span>`;
+        thinkingEl.innerHTML = `<span class="status-err">Error IA: ${escapeHtml(err.message)}</span>`;
       } finally {
-        btn.disabled = false;
+        els.btnAskAi.disabled = false;
+        els.aiMessages.scrollTop = els.aiMessages.scrollHeight;
       }
     }
 
-    document.getElementById("btnAskAi")?.addEventListener("click", () => askAiCoach());
-    document.getElementById("aiQuestion")?.addEventListener("keydown", (e) => { if (e.key === "Enter") askAiCoach(); });
+    els.btnAskAi.addEventListener("click", () => askAiCoach());
+    els.aiQuestion.addEventListener("keydown", (e) => { if (e.key === "Enter") askAiCoach(); });
+    els.btnAiRefresh.addEventListener("click", loadAiHistory);
     document.querySelectorAll("[data-ai-q]").forEach(b => {
       b.addEventListener("click", () => askAiCoach(b.dataset.aiQ));
     });
