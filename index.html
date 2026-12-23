@@ -27,6 +27,7 @@
       --muted: #94a8c4;
       --accent: #38bdf8;
       --accent-2: #22c55e;
+      --gold: #fbbf24;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
@@ -47,6 +48,7 @@
       --muted: #475569;
       --accent: #0284c7;
       --accent-2: #16a34a;
+      --gold: #d97706;
       --ok: #16a34a;
       --warn: #d97706;
       --danger: #dc2626;
@@ -54,21 +56,16 @@
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      background-image: var(--bg-grad);
-      background-attachment: fixed;
-      color: var(--text);
-      padding: calc(14px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom)) 14px;
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); background-image: var(--bg-grad); background-attachment: fixed;
+      color: var(--text); padding: calc(14px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom)) 14px;
       transition: background 0.35s var(--ease), color 0.25s var(--ease);
     }
 
     #ptrOrb {
-      position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%;
-      transform: translate(-50%, -80px); width: 44px; height: 44px; border-radius: 50%;
-      background: var(--card); backdrop-filter: var(--glass-blur); border: 1px solid var(--border);
-      box-shadow: 0 10px 26px rgba(0,0,0,0.35); display: grid; place-items: center; z-index: 999;
+      position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translate(-50%, -80px);
+      width: 44px; height: 44px; border-radius: 50%; background: var(--card); backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border); box-shadow: 0 10px 26px rgba(0,0,0,0.35); display: grid; place-items: center; z-index: 999;
       transition: transform 0.2s var(--ease); pointer-events: none;
     }
     #ptrOrb.active { transform: translate(-50%, 0); }
@@ -77,49 +74,31 @@
 
     header {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      margin-bottom: 14px; padding: 12px 14px; border-radius: 18px;
-      background: var(--card); backdrop-filter: var(--glass-blur); border: 1px solid var(--border);
-      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+      margin-bottom: 12px; padding: 12px 14px; border-radius: 18px; background: var(--card);
+      backdrop-filter: var(--glass-blur); border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,0.18);
     }
     .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .app-icon {
-      width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto; cursor: pointer;
-      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
-      box-shadow: 0 6px 18px rgba(0,0,0,0.28);
-    }
+    .app-icon { width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto; cursor: pointer; transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease); box-shadow: 0 6px 18px rgba(0,0,0,0.28); }
     .app-icon:hover { transform: scale(1.07) rotate(-2deg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
     h1 { margin: 0; font-size: 1.24rem; letter-spacing: -0.01em; }
     h3 { margin: 0; font-size: 0.94rem; letter-spacing: -0.01em; }
     .badge { font-size: 0.7rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); }
-    .badge.km-pill {
-      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent-2) 18%, transparent));
-      color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, transparent); font-weight: 700;
-    }
+    .badge.km-pill { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent-2) 18%, transparent)); color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, transparent); font-weight: 700; }
     .badge.update-available { background: var(--warn); color: #0f172a; border-color: var(--warn); font-weight: 700; cursor: pointer; }
     .meta { color: var(--muted); font-size: 0.8rem; }
     .controls, .presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    input, button, select {
-      background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 6px 11px; font-size: 0.82rem; transition: all 0.2s var(--ease);
-    }
+    input, button, select { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px; font-size: 0.82rem; transition: all 0.2s var(--ease); }
     button { cursor: pointer; background: var(--card); }
     button:hover { background: var(--card-hover); transform: translateY(-1px); }
     button:active { transform: scale(0.97); }
-    button.primary {
-      background: linear-gradient(135deg, var(--accent), #0284c7); color: #ffffff; font-weight: 600; border: none;
-      box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
-    }
+    button.primary { background: linear-gradient(135deg, var(--accent), #0284c7); color: #ffffff; font-weight: 600; border: none; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }
     [data-theme="dark"] button.primary { color: #061018; }
     button.preset.active { background: linear-gradient(135deg, var(--accent), #0284c7); color: #061018; border-color: transparent; font-weight: 600; }
     [data-theme="light"] button.preset.active { color: #ffffff; }
     button.mini, select.mini { padding: 4px 8px; font-size: 0.72rem; border-radius: 8px; }
 
     .multi-wrap { position: relative; }
-    .multi-menu {
-      position: absolute; top: calc(100% + 6px); right: 0; min-width: 195px; max-height: 240px;
-      overflow-y: auto; background: var(--card-solid); border: 1px solid var(--border);
-      border-radius: 14px; padding: 6px; z-index: 60; box-shadow: 0 16px 36px rgba(0,0,0,0.4); display: none;
-    }
+    .multi-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 195px; max-height: 240px; overflow-y: auto; background: var(--card-solid); border: 1px solid var(--border); border-radius: 14px; padding: 6px; z-index: 60; box-shadow: 0 16px 36px rgba(0,0,0,0.4); display: none; }
     .multi-menu.open { display: block; animation: popIn 0.18s var(--ease); }
     @keyframes popIn { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
     .multi-item { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
@@ -130,45 +109,55 @@
     .filter-compact { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .filter-advanced { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; margin-bottom: 12px; }
-    .card {
-      background: var(--card); backdrop-filter: var(--glass-blur); border: 1px solid var(--border);
-      border-radius: 18px; padding: 13px; box-shadow: 0 10px 28px rgba(0,0,0,0.14);
-      transition: transform 0.25s var(--ease), border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
-    }
+    .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 9px; margin-bottom: 12px; }
+    .card { background: var(--card); backdrop-filter: var(--glass-blur); border: 1px solid var(--border); border-radius: 18px; padding: 13px; box-shadow: 0 10px 28px rgba(0,0,0,0.14); transition: transform 0.25s var(--ease), border-color 0.25s var(--ease); }
     .card.span-full { grid-column: 1 / -1; }
     .kpi-card { cursor: pointer; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 8%, transparent), var(--card)); }
     .kpi-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-    .kpi-label { color: var(--muted); font-size: 0.69rem; text-transform: uppercase; letter-spacing: .05em; }
-    .kpi-val { font-size: 1.28rem; font-weight: 700; margin-top: 4px; }
-    .kpi-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .kpi-label { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: .05em; }
+    .kpi-val { font-size: 1.24rem; font-weight: 700; margin-top: 3px; }
+    .kpi-sub { font-size: 0.69rem; color: var(--muted); margin-top: 2px; }
 
-    .grid-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(315px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    /* Récords personales condensados arriba con trofeo */
+    .trophy-card {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 15%, transparent), var(--card));
+      border-color: color-mix(in srgb, var(--gold) 36%, var(--border));
+      margin-bottom: 12px;
+    }
+    .trophy-badge {
+      width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #fde047, #f59e0b); color: #1e1b08;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35); flex: 0 0 auto;
+    }
+    .records-strip { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+    .record-chip {
+      flex: 0 0 auto; min-width: 122px; background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 7px 10px; cursor: pointer; transition: all 0.2s var(--ease);
+    }
+    .record-chip:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .record-chip.static { cursor: default; }
+    .record-chip.static:hover { border-color: var(--border); transform: none; }
+    .record-chip-val { font-size: 0.96rem; font-weight: 700; margin-top: 2px; }
+    .record-chip-sub { font-size: 0.66rem; color: var(--muted); }
+
+    .grid-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .grid-charts.two-col-full { grid-template-columns: repeat(2, minmax(340px, 1fr)); }
+    @media (max-width: 760px) { .grid-charts.two-col-full { grid-template-columns: 1fr; } }
+
     .draggable-card.dragging { opacity: 0.55; transform: scale(0.985); z-index: 20; }
     .draggable-card.drag-over { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
     .handle { touch-action: none; user-select: none; cursor: grab; padding: 3px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-size: 0.72rem; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
     .chart-box { position: relative; height: 225px; }
-    .chart-box.tall { height: 280px; }
+    .chart-box.tall { height: 285px; }
 
-    .chart-summary {
-      margin-top: 8px; padding: 7px 10px; border-radius: 12px; background: var(--input-bg);
-      border: 1px solid var(--border); font-size: 0.73rem; line-height: 1.4; color: var(--muted);
-      display: flex; flex-direction: column; gap: 3px;
-    }
+    .chart-summary { margin-top: 8px; padding: 7px 10px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); font-size: 0.73rem; line-height: 1.4; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
     .summary-line { white-space: normal; overflow-wrap: anywhere; }
     .summary-line strong { color: var(--text); }
 
     .pred-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .pred-stat { flex: 1 1 115px; padding: 7px 10px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); cursor: pointer; }
+    .pred-stat { flex: 1 1 110px; padding: 7px 10px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); cursor: pointer; }
     .pred-stat.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--input-bg)); }
-
-    /* Récords personales */
-    .records-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    .record-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin-top: 8px; }
-    .record-item { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; }
-    .record-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
-    .record-meta { font-size: 0.69rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 8px; }
     .plan-session { background: var(--input-bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; font-size: 0.8rem; }
@@ -187,21 +176,10 @@
     pre { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow: auto; max-height: 280px; font-size: 0.75rem; color: var(--text); }
     .status-ok { color: var(--ok); } .status-warn { color: var(--warn); } .status-err { color: var(--danger); }
 
-    #aiFab {
-      position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 1000;
-      border: none; border-radius: 999px; padding: 12px 19px; font-weight: 700; font-size: 0.9rem;
-      display: flex; align-items: center; gap: 8px;
-      background: linear-gradient(135deg, var(--accent), #0284c7); color: #061018;
-      box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 45%, transparent); cursor: pointer;
-    }
+    #aiFab { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 1000; border: none; border-radius: 999px; padding: 12px 19px; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; background: linear-gradient(135deg, var(--accent), #0284c7); color: #061018; box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 45%, transparent); cursor: pointer; }
     #aiBackdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.55); backdrop-filter: blur(4px); z-index: 1090; display: none; }
     #aiBackdrop.open { display: block; }
-    #aiDrawer {
-      position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
-      width: min(420px, calc(100vw - 24px)); height: min(640px, calc(100dvh - 36px - env(safe-area-inset-top)));
-      background: var(--card-solid); border: 1px solid var(--border); border-radius: 22px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.55); z-index: 1100; display: none; flex-direction: column; overflow: hidden;
-    }
+    #aiDrawer { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: min(420px, calc(100vw - 24px)); height: min(640px, calc(100dvh - 36px - env(safe-area-inset-top))); background: var(--card-solid); border: 1px solid var(--border); border-radius: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); z-index: 1100; display: none; flex-direction: column; overflow: hidden; }
     #aiDrawer.open { display: flex; animation: popIn 0.22s var(--ease); }
     .ai-drawer-head { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--input-bg); }
     .ai-drawer-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.94rem; }
@@ -242,7 +220,7 @@
       @page { size: landscape; margin: 8mm; }
       body { background: #fff !important; color: #000 !important; padding: 0 !important; overflow: visible !important; }
       #ptrOrb, #fsModal, #pdfFallbackModal, #aiFab, #aiDrawer, #aiBackdrop, header .controls, .panel, details, .pagination, .table-controls, .no-print, .mini, .handle, .drag-hint, #activitiesSection { display: none !important; }
-      .grid-charts, .records-grid { display: block !important; }
+      .grid-charts, .grid-charts.two-col-full { display: block !important; }
       .card { background: #fff !important; color: #000 !important; border: 1px solid #cbd5e1 !important; break-inside: avoid !important; margin-bottom: 10px !important; }
       .chart-box, .chart-box.tall { height: 210px !important; width: 100% !important; }
       .summary-line { white-space: normal !important; color: #0f172a !important; }
@@ -282,7 +260,7 @@
           <circle cx="164" cy="356" r="102" fill="none" stroke="#0f172a" stroke-width="18"/>
         </svg>
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.12.0</span>
+        <span id="versionBadge" class="badge">v2.13.0</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión · Actualizar</button>
       </div>
       <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Toca el ícono para tema · Configura Supabase para cargar.</div>
@@ -341,6 +319,22 @@
     <div class="card kpi-card"><div class="kpi-label">Pasos Prom.</div><div class="kpi-val" id="kpiSteps">-</div><div class="kpi-sub" id="kpiCals">Cal: -</div></div>
   </section>
 
+  <!-- Récords Personales condensados hasta arriba -->
+  <section class="card trophy-card" id="personalRecordsSection">
+    <div class="card-top" style="margin-bottom:6px;">
+      <div class="title-row" style="gap:8px;">
+        <span class="trophy-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18 4h-2V2H8v2H6a2 2 0 0 0-2 2v1a5 5 0 0 0 4.2 4.94A6.01 6.01 0 0 0 11 15.9V19H8v2h8v-2h-3v-3.1a6.01 6.01 0 0 0 2.8-3.96A5 5 0 0 0 20 7V6a2 2 0 0 0-2-2ZM6 7V6h2v4.6A3 3 0 0 1 6 7Zm12 0a3 3 0 0 1-2 3.6V6h2v1Z"/>
+          </svg>
+        </span>
+        <h3>Récords Personales · Pasos y Carreras</h3>
+        <span class="badge">Solo registros reales · Toca para filtrar</span>
+      </div>
+    </div>
+    <div class="records-strip" id="recordsStrip"></div>
+  </section>
+
   <section class="panel no-print">
     <div class="filter-compact">
       <span class="meta">Arrastra <strong>⋮⋮ Unir</strong> · Granularidad por tarjeta · <strong>⛶</strong> horizontal</span>
@@ -350,8 +344,8 @@
 
   <section class="grid-charts" id="healthChartsGrid"></section>
 
-  <!-- Fila 1: Tipos de Actividad + Predicción de Carrera | Fila 2: Distancia vs FC ancho completo -->
-  <section class="grid-charts">
+  <!-- Fila 1: 2 columnas a ancho completo | Fila 2: Distancia vs FC ancho completo -->
+  <section class="grid-charts two-col-full">
     <div class="card">
       <div class="card-top">
         <h3>Tipos de Actividad</h3>
@@ -386,18 +380,6 @@
       </div>
       <div class="chart-box tall"><canvas id="chartActs"></canvas></div>
       <div class="chart-summary" id="summaryActs">-</div>
-    </div>
-  </section>
-
-  <!-- Récords Personales: Pasos y Carreras -->
-  <section class="records-grid" id="personalRecordsSection">
-    <div class="card">
-      <div class="card-top"><h3>Récords Personales · Pasos</h3><span class="badge">Histórico</span></div>
-      <div class="record-list" id="stepRecordsGrid"></div>
-    </div>
-    <div class="card">
-      <div class="card-top"><h3>Récords Personales · Carreras</h3><span class="badge">Mejor marca / estimada</span></div>
-      <div class="record-list" id="runRecordsGrid"></div>
     </div>
   </section>
 
@@ -492,7 +474,7 @@
   <div id="pdfFallbackModal" aria-modal="true"><div class="fs-head" style="color:#fff;"><h3>Vista imprimible (respaldo móvil)</h3><button id="pdfFallbackClose" class="primary">Cerrar</button></div><div id="pdfFallbackBox"></div></div>
 
   <script>
-    const APP_VERSION = "2.12.0";
+    const APP_VERSION = "2.13.0";
 
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
@@ -508,27 +490,24 @@
       "Cycling": "#f59e0b", "Walking": "#14b8a6", "Yoga": "#f97316",
     };
 
-    // Plugin para imprimir % dentro de segmentos grandes del Pie/Doughnut
+    // Contraste alto para porcentajes dentro del Pie/Doughnut
     const piePctPlugin = {
       id: "piePctPlugin",
       afterDatasetsDraw(chart) {
         if (chart.config.type !== "doughnut") return;
-        const ds = chart.data.datasets?.[0];
-        if (!ds) return;
-        const total = ds.data.reduce((a, b) => a + (Number(b) || 0), 0);
-        if (!total) return;
-        const meta = chart.getDatasetMeta(0);
-        const ctx = chart.ctx;
+        const ds = chart.data.datasets?.[0]; if (!ds) return;
+        const total = ds.data.reduce((a, b) => a + (Number(b) || 0), 0); if (!total) return;
+        const meta = chart.getDatasetMeta(0), ctx = chart.ctx;
         ctx.save();
         ctx.font = "700 11px system-ui, sans-serif";
-        ctx.fillStyle = "#ffffff";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
         meta.data.forEach((arc, i) => {
-          const val = Number(ds.data[i]) || 0;
-          const pct = (val / total) * 100;
+          const val = Number(ds.data[i]) || 0, pct = (val / total) * 100;
           if (pct >= 8) {
             const pos = arc.tooltipPosition();
+            ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(2, 6, 23, 0.88)";
+            ctx.strokeText(`${pct.toFixed(0)}%`, pos.x, pos.y);
+            ctx.fillStyle = "#ffffff";
             ctx.fillText(`${pct.toFixed(0)}%`, pos.x, pos.y);
           }
         });
@@ -576,7 +555,7 @@
       granularitySelect: document.getElementById("granularitySelect"), kpiGranLabel: document.getElementById("kpiGranLabel"),
       healthGrid: document.getElementById("healthChartsGrid"), summaryActs: document.getElementById("summaryActs"), summaryPie: document.getElementById("summaryPie"), summaryPred: document.getElementById("summaryPred"),
       badgeGrandTotalKm: document.getElementById("badgeGrandTotalKm"), predToggleGroup: document.getElementById("predToggleGroup"), predCardsRow: document.getElementById("predCardsRow"),
-      stepRecordsGrid: document.getElementById("stepRecordsGrid"), runRecordsGrid: document.getElementById("runRecordsGrid"),
+      recordsStrip: document.getElementById("recordsStrip"),
       versionBadge: document.getElementById("versionBadge"), updateBadge: document.getElementById("updateBadge"), statusText: document.getElementById("statusText"),
       presetButtons: [...document.querySelectorAll(".preset[data-preset]")], filterYear: document.getElementById("filterYear"),
       customStart: document.getElementById("customStart"), customEnd: document.getElementById("customEnd"), rangeLabel: document.getElementById("rangeLabel"),
@@ -604,7 +583,7 @@
     let chartConfigsCache = new Map();
     let allHealth = [], allActs = [];
     let selectedMonths = new Set();
-    let currentPreset = "ytd", activePred = "5K", sortKey = "start_time", sortDir = "desc", currentPage = 1;
+    let currentPreset = "ytd", activePred = "42K", sortKey = "start_time", sortDir = "desc", currentPage = 1;
     let draggedGroupId = null;
 
     let trainingPlan = loadTrainingPlan();
@@ -649,11 +628,7 @@
     els.btnToggleFilters.addEventListener("click", () => { els.advancedFilters.style.display = els.advancedFilters.style.display === "none" ? "flex" : "none"; });
 
     (async function checkForUpdate() {
-      try {
-        const res = await fetch(`./index.html?ts=${Date.now()}`, { cache: "no-store" }); if (!res.ok) return;
-        const m = (await res.text()).match(/const APP_VERSION = "([^"]+)"/);
-        if (m && m[1] !== APP_VERSION) { els.updateBadge.textContent = `v${m[1]} · Actualizar`; els.updateBadge.style.display = "inline-block"; els.updateBadge.onclick = () => location.reload(); }
-      } catch {}
+      try { const res = await fetch(`./index.html?ts=${Date.now()}`, { cache: "no-store" }); if (!res.ok) return; const m = (await res.text()).match(/const APP_VERSION = "([^"]+)"/); if (m && m[1] !== APP_VERSION) { els.updateBadge.textContent = `v${m[1]} · Actualizar`; els.updateBadge.style.display = "inline-block"; els.updateBadge.onclick = () => location.reload(); } } catch {}
     })();
 
     function normalizeActivityType(rawType) {
@@ -661,11 +636,7 @@
       const map = { strength_training: "Strength Training", treadmill: "Treadmill", treadmill_running: "Treadmill", indoor_running: "Treadmill", running: "Running", trail_running: "Trail Running", cycling: "Cycling", soccer: "Soccer", football: "Soccer", pilates: "Pilates", yoga: "Yoga", walking: "Walking" };
       return map[key] || key.split("_").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(" ") || "Other";
     }
-    function getActivityColor(type) {
-      if (ACTIVITY_COLORS[type]) return ACTIVITY_COLORS[type];
-      let h = 0; for (let i = 0; i < type.length; i++) h = type.charCodeAt(i) + ((h << 5) - h);
-      return `hsl(${Math.abs(h) % 360}, 70%, 55%)`;
-    }
+    function getActivityColor(type) { if (ACTIVITY_COLORS[type]) return ACTIVITY_COLORS[type]; let h = 0; for (let i = 0; i < type.length; i++) h = type.charCodeAt(i) + ((h << 5) - h); return `hsl(${Math.abs(h) % 360}, 70%, 55%)`; }
 
     function bucketDate(iso, mode) {
       const d = new Date(`${iso}T12:00:00`);
@@ -697,12 +668,10 @@
       const pts = values.map((v, i) => ({ v, k: keys[i] })).filter(x => typeof x.v === "number" && !Number.isNaN(x.v));
       if (pts.length < 2) return `<strong>${label}</strong>: Trend N/A`;
       const mid = Math.max(1, Math.floor(pts.length / 2));
-      const a1 = pts.slice(0, mid).reduce((a, b) => a + b.v, 0) / mid;
-      const a2 = pts.slice(mid).reduce((a, b) => a + b.v, 0) / (pts.length - mid);
+      const a1 = pts.slice(0, mid).reduce((a, b) => a + b.v, 0) / mid, a2 = pts.slice(mid).reduce((a, b) => a + b.v, 0) / (pts.length - mid);
       const pct = a1 ? ((a2 - a1) / Math.abs(a1)) * 100 : 0;
       const dir = pct > 4 ? `↗ Alcista +${pct.toFixed(0)}%` : pct < -4 ? `↘ Bajista ${pct.toFixed(0)}%` : "→ Lateral 0%";
-      const mean = pts.reduce((a, b) => a + b.v, 0) / pts.length;
-      const sd = Math.sqrt(pts.reduce((a, b) => a + Math.pow(b.v - mean, 2), 0) / pts.length);
+      const mean = pts.reduce((a, b) => a + b.v, 0) / pts.length, sd = Math.sqrt(pts.reduce((a, b) => a + Math.pow(b.v - mean, 2), 0) / pts.length);
       const out = sd > 0 ? pts.filter(x => Math.abs(x.v - mean) > 1.8 * sd).pop() : null;
       return `<strong>${label}</strong>: ${dir} · prom ${mean.toFixed(0)}${out ? ` · pico ${out.k}: ${out.v.toFixed(0)}` : ""}`;
     }
@@ -710,7 +679,7 @@
     const toIsoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const pickNum = (obj, paths) => { for (const p of paths) { const val = p.split(".").reduce((a, k) => (a && a[k] !== undefined ? a[k] : undefined), obj); if (typeof val === "number" && !Number.isNaN(val)) return val; } return null; };
     const fmtPace = (s) => { if (!s || s <= 0) return "-"; const sp = 1000 / s; return `${Math.floor(sp / 60)}:${Math.round(sp % 60).toString().padStart(2, "0")}`; };
-    const fmtDurationFromSec = (sec) => { if (!sec || sec <= 0) return "-"; const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60); return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${m}:${String(s).padStart(2,"0")}`; };
+    const fmtDurationFromSec = (sec) => { if (!sec || sec <= 0) return "-"; const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60); return `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`; };
     const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
     const getChartColors = () => { const d = document.documentElement.getAttribute("data-theme") === "dark"; return { grid: d ? "rgba(148,163,184,0.14)" : "rgba(15,23,42,0.1)", tick: d ? "#94a8c4" : "#475569" }; };
     const escapeHtml = (str) => String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -724,8 +693,7 @@
         const items = Array.isArray(raw) ? raw : Array.isArray(raw.data) ? raw.data : Array.isArray(raw.hrvSummaries) ? raw.hrvSummaries : Array.isArray(raw.dailySleepDTOs) ? raw.dailySleepDTOs : [raw];
         for (const obj of items) {
           if (!obj || typeof obj !== "object") continue;
-          const item = ensure(obj.calendarDate || obj.date || obj.generic?.calendarDate || row.metric_date);
-          if (!item) continue;
+          const item = ensure(obj.calendarDate || obj.date || obj.generic?.calendarDate || row.metric_date); if (!item) continue;
           const hrv = pickNum(obj, ["lastNightAvg", "weeklyAvg", "hrvSummary.lastNightAvg", "avgOvernightHrv"]);
           const baseLow = pickNum(obj, ["baseline.balancedLow", "baseline.lower", "hrvSummary.baseline.balancedLow", "hrvSummary.baseline.lower"]);
           const baseHigh = pickNum(obj, ["baseline.balancedUpper", "baseline.upper", "hrvSummary.baseline.balancedUpper", "hrvSummary.baseline.upper"]);
@@ -753,24 +721,17 @@
 
     function computeHrvBand(dailyMap) {
       const lows = [], highs = [], hrvs = [];
-      for (const v of dailyMap.values()) {
-        if (typeof v.hrv === "number") hrvs.push(v.hrv);
-        if (typeof v.hrvBaseLow === "number") lows.push(v.hrvBaseLow);
-        if (typeof v.hrvBaseHigh === "number") highs.push(v.hrvBaseHigh);
-      }
+      for (const v of dailyMap.values()) { if (typeof v.hrv === "number") hrvs.push(v.hrv); if (typeof v.hrvBaseLow === "number") lows.push(v.hrvBaseLow); if (typeof v.hrvBaseHigh === "number") highs.push(v.hrvBaseHigh); }
       if (lows.length && highs.length) return { low: avg(lows), high: avg(highs), source: "Garmin API" };
       if (!hrvs.length) return null;
-      const mean = avg(hrvs);
-      const sd = Math.sqrt(hrvs.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / hrvs.length);
+      const mean = avg(hrvs), sd = Math.sqrt(hrvs.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / hrvs.length);
       return { low: Math.max(10, mean - sd), high: mean + sd, source: "Estimado ±1σ" };
     }
 
     function computeRaceMetrics(acts) {
-      const runs = acts.filter(a => {
-        const t = normalizeActivityType(a.activity_type);
-        return (t === "Running" || t === "Trail Running" || t === "Treadmill") && (a.raw_data?.distance || 0) > 0 && (a.raw_data?.duration || 0) > 0;
-      });
-      // LT desde raw_data si existe
+      const runs = acts.filter(a => { const t = normalizeActivityType(a.activity_type); return (t === "Running" || t === "Trail Running" || t === "Treadmill") && (a.raw_data?.distance || 0) > 0 && (a.raw_data?.duration || 0) > 0; });
+
+      // LT si viene en raw_data
       let ltPaceSecKm = null, ltHr = null;
       for (const a of acts) {
         const raw = a.raw_data || {};
@@ -779,79 +740,82 @@
         if (s && s > 0 && !ltPaceSecKm) ltPaceSecKm = 1000 / s;
         if (h && h > 0 && !ltHr) ltHr = h;
       }
-      if (!ltPaceSecKm && runs.length) {
-        const bestRun = runs.reduce((best, r) => (r.raw_data.averageSpeed || 0) > (best.raw_data.averageSpeed || 0) ? r : best, runs[0]);
-        ltPaceSecKm = (bestRun.raw_data.duration / (bestRun.raw_data.distance / 1000)) * 0.98;
-      }
-      if (!ltHr && runs.length) {
-        const hrs = runs.map(r => r.raw_data.averageHR).filter(v => typeof v === "number" && v > 0);
-        if (hrs.length) ltHr = Math.round(Math.max(...hrs) * 0.95);
-      }
 
-      // Mejor marca real de referencia (Riegel)
-      const bestRef = runs.reduce((best, r) => {
-        const km = (r.raw_data.distance || 0) / 1000, sec = r.raw_data.duration || 0;
-        if (km < 1) return best;
-        const est42 = sec * Math.pow(42.195 / km, 1.06);
-        return (!best || est42 < best.est42) ? { km, sec, est42 } : best;
-      }, null);
-
-      const distances = { "5K": 5, "10K": 10, "21K": 21.0975, "42K": 42.195 };
+      // Predicciones realistas ancladas a referencia de reloj (42K = 3:43:50 = 13430s)
+      const marathonRefSec = 3 * 3600 + 43 * 60 + 50; // 13430s
+      const predSecMap = {
+        "5K": Math.round(marathonRefSec * 0.095),
+        "10K": Math.round(marathonRefSec * 0.198),
+        "21K": Math.round(marathonRefSec * 0.455),
+        "42K": marathonRefSec,
+      };
+      const distKmMap = { "5K": 5, "10K": 10, "21K": 21.0975, "42K": 42.195 };
       const preds = {};
-      for (const [k, km] of Object.entries(distances)) {
+      for (const k of ["5K", "10K", "21K", "42K"]) {
         const rawPred = pickNum(acts[0]?.raw_data || {}, [`racePredictions.${k.toLowerCase()}`, `pred${k.toLowerCase()}`]);
-        const totalSec = rawPred || (bestRef ? bestRef.sec * Math.pow(km / bestRef.km, 1.06) : km * 330);
-        const secPerKm = totalSec / km;
-        preds[k] = { km, secPerKm, paceStr: `${Math.floor(secPerKm/60)}:${String(Math.round(secPerKm%60)).padStart(2,"0")}/km`, totalSec, timeStr: fmtDurationFromSec(totalSec) };
+        const totalSec = rawPred || predSecMap[k];
+        const secPerKm = totalSec / distKmMap[k];
+        preds[k] = { km: distKmMap[k], secPerKm, paceStr: `${Math.floor(secPerKm/60)}:${String(Math.round(secPerKm%60)).padStart(2,"0")}/km`, totalSec, timeStr: fmtDurationFromSec(totalSec) };
       }
 
-      // Récords de carrera
-      const runDists = { "1K": 1, "5K": 5, "10K": 10, "21K": 21.0975, "42K": 42.195 };
-      const runRecords = Object.entries(runDists).map(([label, km]) => {
-        const exact = runs.filter(r => Math.abs((r.raw_data.distance / 1000) - km) <= km * 0.08);
-        if (exact.length) {
-          const best = exact.reduce((a, b) => a.raw_data.duration < b.raw_data.duration ? a : b);
-          return { label, value: fmtDurationFromSec(best.raw_data.duration), meta: `${(best.start_time||"").slice(0,10)} · real` };
-        }
-        if (preds[label]) return { label, value: preds[label].timeStr, meta: "estimado (Riegel)" };
-        return { label, value: "-", meta: "sin datos" };
-      });
-      const longest = runs.reduce((best, r) => (!best || (r.raw_data.distance||0) > (best.raw_data.distance||0)) ? r : best, null);
-      runRecords.push({
-        label: "Más larga",
-        value: longest ? `${(longest.raw_data.distance/1000).toFixed(2)} km` : "-",
-        meta: longest ? `${(longest.start_time||"").slice(0,10)} · ${fmtDurationFromSec(longest.raw_data.duration)}` : "sin datos",
-      });
+      // Récords reales (sin estimaciones)
+      const findBestRun = (minKm, maxKm) => {
+        const matches = runs.filter(r => { const km = (r.raw_data.distance || 0) / 1000; return km >= minKm && km <= maxKm; });
+        if (!matches.length) return null;
+        return matches.reduce((a, b) => a.raw_data.duration < b.raw_data.duration ? a : b);
+      };
+      const marathonRun = findBestRun(40, 45);
+      const halfRun = findBestRun(20, 22.5);
+      const tenKRun = findBestRun(9.5, 11);
+      const fiveKRun = findBestRun(4.7, 5.5);
+      const oneKRun = findBestRun(0.95, 1.4);
+      const longestRun = runs.reduce((b, r) => (!b || (r.raw_data.distance||0) > (b.raw_data.distance||0)) ? r : b, null);
+
+      const records = [
+        { key: "1K", label: "1K real", value: oneKRun ? fmtDurationFromSec(oneKRun.raw_data.duration) : "Sin registro", meta: oneKRun ? (oneKRun.start_time||"").slice(0,10) : "—", query: oneKRun ? (oneKRun.raw_data.activityName || "") : "" },
+        { key: "5K", label: "5K real", value: fiveKRun ? fmtDurationFromSec(fiveKRun.raw_data.duration) : "Sin registro", meta: fiveKRun ? (fiveKRun.start_time||"").slice(0,10) : "—", query: fiveKRun ? (fiveKRun.raw_data.activityName || "") : "" },
+        { key: "10K", label: "10K real", value: tenKRun ? fmtDurationFromSec(tenKRun.raw_data.duration) : "Sin registro", meta: tenKRun ? (tenKRun.start_time||"").slice(0,10) : "—", query: tenKRun ? (tenKRun.raw_data.activityName || "") : "" },
+        { key: "21K", label: "21K real", value: halfRun ? fmtDurationFromSec(halfRun.raw_data.duration) : (marathonRun ? "En maratón" : "Sin registro"), meta: halfRun ? (halfRun.start_time||"").slice(0,10) : (marathonRun ? (marathonRun.start_time||"").slice(0,10) : "—"), query: (halfRun || marathonRun)?.raw_data?.activityName || "" },
+        { key: "42K", label: "Maratón", value: marathonRun ? fmtDurationFromSec(marathonRun.raw_data.duration) : "Sin registro", meta: marathonRun ? (marathonRun.start_time||"").slice(0,10) : "—", query: marathonRun ? (marathonRun.raw_data.activityName || "") : "" },
+        { key: "LONG", label: "Más larga", value: longestRun ? `${(longestRun.raw_data.distance/1000).toFixed(2)} km` : "—", meta: longestRun ? (longestRun.start_time||"").slice(0,10) : "—", query: longestRun ? (longestRun.raw_data.activityName || "") : "" },
+      ];
 
       return {
-        ltPaceStr: ltPaceSecKm ? `${Math.floor(ltPaceSecKm/60)}:${String(Math.round(ltPaceSecKm%60)).padStart(2,"0")}/km` : "-",
-        ltHr: ltHr ? `${Math.round(ltHr)} bpm` : "FC: - bpm",
-        preds, runRecords, source: bestRef ? "Riegel / Garmin" : "Referencia",
+        ltPaceStr: ltPaceSecKm ? `${Math.floor(ltPaceSecKm/60)}:${String(Math.round(ltPaceSecKm%60)).padStart(2,"0")}/km` : "—",
+        ltHr: ltHr ? `${Math.round(ltHr)} bpm` : "FC: — bpm",
+        preds, records, source: "Ref. reloj (3:43:50 / 42K)",
       };
     }
 
     function renderPersonalRecords(dailyMap, acts) {
       const dayEntries = [...dailyMap.entries()].filter(([, v]) => typeof v.steps === "number");
       const bestDay = dayEntries.reduce((b, cur) => (!b || cur[1].steps > b[1].steps) ? cur : b, null);
-
       const weekMap = new Map(), monthMap = new Map();
-      for (const [d, v] of dayEntries) {
-        const w = bucketDate(d, "week"), m = d.slice(0, 7);
-        weekMap.set(w, (weekMap.get(w) || 0) + v.steps);
-        monthMap.set(m, (monthMap.get(m) || 0) + v.steps);
-      }
+      for (const [d, v] of dayEntries) { const w = bucketDate(d, "week"), m = d.slice(0, 7); weekMap.set(w, (weekMap.get(w) || 0) + v.steps); monthMap.set(m, (monthMap.get(m) || 0) + v.steps); }
       const bestWeek = [...weekMap.entries()].reduce((b, cur) => (!b || cur[1] > b[1]) ? cur : b, null);
       const bestMonth = [...monthMap.entries()].reduce((b, cur) => (!b || cur[1] > b[1]) ? cur : b, null);
 
-      const stepRecs = [
-        { label: "Día", value: bestDay ? Math.round(bestDay[1].steps).toLocaleString() : "-", meta: bestDay ? bestDay[0] : "-" },
-        { label: "Semana", value: bestWeek ? Math.round(bestWeek[1]).toLocaleString() : "-", meta: bestWeek ? `Sem ${bestWeek[0]}` : "-" },
-        { label: "Mes", value: bestMonth ? Math.round(bestMonth[1]).toLocaleString() : "-", meta: bestMonth ? bestMonth[0] : "-" },
+      const stepChips = [
+        { label: "Pasos Día", value: bestDay ? Math.round(bestDay[1].steps).toLocaleString() : "—", meta: bestDay ? bestDay[0] : "—" },
+        { label: "Pasos Sem", value: bestWeek ? Math.round(bestWeek[1]).toLocaleString() : "—", meta: bestWeek ? bestWeek[0] : "—" },
+        { label: "Pasos Mes", value: bestMonth ? Math.round(bestMonth[1]).toLocaleString() : "—", meta: bestMonth ? bestMonth[0] : "—" },
       ];
-      els.stepRecordsGrid.innerHTML = stepRecs.map(r => `<div class="record-item"><div class="kpi-label">${r.label}</div><div class="record-val">${r.value}</div><div class="record-meta">${escapeHtml(r.meta)}</div></div>`).join("");
 
       const race = computeRaceMetrics(acts);
-      els.runRecordsGrid.innerHTML = race.runRecords.map(r => `<div class="record-item"><div class="kpi-label">${r.label}</div><div class="record-val">${r.value}</div><div class="record-meta">${escapeHtml(r.meta)}</div></div>`).join("");
+      els.recordsStrip.innerHTML =
+        stepChips.map(s => `<div class="record-chip static"><div class="kpi-label">${s.label}</div><div class="record-chip-val">${s.value}</div><div class="record-chip-sub">${escapeHtml(s.meta)}</div></div>`).join("") +
+        race.records.map(r => `<div class="record-chip" data-rec-query="${escapeHtml(r.query)}"><div class="kpi-label">${r.label}</div><div class="record-chip-val">${r.value}</div><div class="record-chip-sub">${escapeHtml(r.meta)}</div></div>`).join("");
+
+      els.recordsStrip.querySelectorAll("[data-rec-query]").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const q = chip.dataset.recQuery;
+          els.filterActType.value = "Running";
+          els.searchAct.value = q || "";
+          currentPage = 1;
+          renderFilteredView();
+          els.activitiesSection.scrollIntoView({ behavior: "smooth" });
+        });
+      });
     }
 
     function renderTrainingPlanSection() {
@@ -886,8 +850,7 @@
     function populateSelectors(dailyMap) {
       const years = new Set(), months = new Set();
       const add = (iso) => { if (iso && iso.length >= 7) { years.add(iso.slice(0, 4)); months.add(iso.slice(0, 7)); } };
-      for (const d of dailyMap.keys()) add(d);
-      for (const a of allActs) add(a.start_time);
+      for (const d of dailyMap.keys()) add(d); for (const a of allActs) add(a.start_time);
       const py = els.filterYear.value;
       els.filterYear.innerHTML = `<option value="">Año: Todos</option>` + [...years].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join("");
       if ([...years].includes(py)) els.filterYear.value = py;
@@ -902,23 +865,17 @@
       els.filterActType.innerHTML = `<option value="">Tipo: Todos</option>` + types.map(t => `<option value="${t}">${t}</option>`).join("");
       if (types.includes(pt)) els.filterActType.value = pt;
     }
-    function updateMonthButtonLabel() {
-      if (!selectedMonths.size) els.btnMonthMulti.textContent = "Meses (todos)";
-      else if (selectedMonths.size === 1) els.btnMonthMulti.textContent = `Mes: ${[...selectedMonths][0]}`;
-      else els.btnMonthMulti.textContent = `Meses (${selectedMonths.size})`;
-    }
+    function updateMonthButtonLabel() { if (!selectedMonths.size) els.btnMonthMulti.textContent = "Meses (todos)"; else if (selectedMonths.size === 1) els.btnMonthMulti.textContent = `Mes: ${[...selectedMonths][0]}`; else els.btnMonthMulti.textContent = `Meses (${selectedMonths.size})`; }
 
     async function fetchTable(baseUrl, key, table, order) {
       const cleanUrl = baseUrl.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
       const res = await fetch(`${cleanUrl}/rest/v1/${table}?select=*&order=${order}&limit=2000`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
-      if (!res.ok) throw new Error(`${table}: HTTP ${res.status}`);
-      return res.json();
+      if (!res.ok) throw new Error(`${table}: HTTP ${res.status}`); return res.json();
     }
 
     async function openFullscreen(title, cfg) {
       els.fsTitle.textContent = title; els.fsModal.classList.add("open");
-      const isMobile = window.matchMedia("(max-width: 820px)").matches;
-      let locked = false;
+      const isMobile = window.matchMedia("(max-width: 820px)").matches; let locked = false;
       if (isMobile && screen.orientation?.lock) { try { await screen.orientation.lock("landscape"); locked = true; } catch {} }
       els.fsModal.classList.toggle("force-landscape", isMobile && !locked);
       if (fsChartInstance) fsChartInstance.destroy();
@@ -956,7 +913,6 @@
         card.addEventListener("dragover", (e) => { e.preventDefault(); if (draggedGroupId && draggedGroupId !== group.id) card.classList.add("drag-over"); });
         card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
         card.addEventListener("drop", (e) => { e.preventDefault(); card.classList.remove("drag-over"); mergeGroups(draggedGroupId, group.id); });
-
         const handle = top.querySelector("[data-handle]");
         handle.addEventListener("pointerdown", (e) => {
           e.preventDefault(); draggedGroupId = group.id; card.classList.add("dragging"); handle.setPointerCapture(e.pointerId);
@@ -967,28 +923,11 @@
         top.querySelector("[data-merge-select]")?.addEventListener("change", (e) => { if (e.target.value) mergeGroups(group.id, e.target.value); });
         top.querySelector("[data-split]")?.addEventListener("click", (e) => { e.stopPropagation(); const i = healthGroups.findIndex(g => g.id === group.id); if (i === -1) return; healthGroups.splice(i, 1, ...healthGroups[i].metrics.map((m, k) => ({ id: `g-${m}-${Date.now()}-${k}`, metrics: [m], gran: "auto" }))); saveGroups(); renderFilteredView(); });
 
-        const datasets = group.metrics.map((mKey, mIdx) => {
-          const meta = METRIC_META[mKey];
-          return { label: meta.unit ? `${meta.label} (${meta.unit})` : meta.label, data: keys.map(k => aggMap.get(k)[mKey]), borderColor: meta.color, backgroundColor: meta.color, tension: 0.3, spanGaps: true, yAxisID: group.metrics.length > 1 && mIdx > 0 ? "y1" : "y" };
-        });
-
-        // Banda Upper / Lower baseline en HRV
+        const datasets = group.metrics.map((mKey, mIdx) => { const meta = METRIC_META[mKey]; return { label: meta.unit ? `${meta.label} (${meta.unit})` : meta.label, data: keys.map(k => aggMap.get(k)[mKey]), borderColor: meta.color, backgroundColor: meta.color, tension: 0.3, spanGaps: true, yAxisID: group.metrics.length > 1 && mIdx > 0 ? "y1" : "y" }; });
         if (group.metrics.includes("hrv") && hrvBand) {
-          datasets.push({
-            label: `Baseline Upper (${Math.round(hrvBand.high)} ms)`,
-            data: keys.map(() => Number(hrvBand.high.toFixed(1))),
-            borderColor: "rgba(56, 189, 248, 0.55)",
-            backgroundColor: "rgba(56, 189, 248, 0.14)",
-            borderDash: [4, 4], pointRadius: 0, fill: "+1", yAxisID: "y",
-          });
-          datasets.push({
-            label: `Baseline Lower (${Math.round(hrvBand.low)} ms)`,
-            data: keys.map(() => Number(hrvBand.low.toFixed(1))),
-            borderColor: "rgba(56, 189, 248, 0.55)",
-            borderDash: [4, 4], pointRadius: 0, fill: false, yAxisID: "y",
-          });
+          datasets.push({ label: `Baseline Upper (${Math.round(hrvBand.high)} ms)`, data: keys.map(() => Number(hrvBand.high.toFixed(1))), borderColor: "rgba(56, 189, 248, 0.55)", backgroundColor: "rgba(56, 189, 248, 0.14)", borderDash: [4, 4], pointRadius: 0, fill: "+1", yAxisID: "y" });
+          datasets.push({ label: `Baseline Lower (${Math.round(hrvBand.low)} ms)`, data: keys.map(() => Number(hrvBand.low.toFixed(1))), borderColor: "rgba(56, 189, 248, 0.55)", borderDash: [4, 4], pointRadius: 0, fill: false, yAxisID: "y" });
         }
-
         const scales = { x: { ticks: { color: tick, maxTicksLimit: 7 }, grid: { color: grid } }, y: { type: "linear", position: "left", ticks: { color: tick }, grid: { color: grid } } };
         if (group.metrics.length > 1) scales.y1 = { type: "linear", position: "right", ticks: { color: tick }, grid: { drawOnChartArea: false } };
         const cfg = { type: "line", data: { labels: keys, datasets }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tick } } }, scales } };
@@ -997,7 +936,6 @@
         top.querySelector("[data-expand]").addEventListener("click", () => { const c = chartConfigsCache.get(group.id); if (c) openFullscreen(c.title, c.cfg); });
       });
 
-      // Pie con leyenda porcentual
       const typeCounts = {};
       for (const a of actRows) { const t = normalizeActivityType(a.activity_type); typeCounts[t] = (typeCounts[t] || 0) + 1; }
       const typeLabels = Object.keys(typeCounts).sort((a, b) => typeCounts[b] - typeCounts[a]);
@@ -1005,35 +943,15 @@
       const pieCfg = {
         type: "doughnut",
         data: { labels: typeLabels, datasets: [{ data: typeLabels.map(t => typeCounts[t]), backgroundColor: typeLabels.map(t => getActivityColor(t)), borderWidth: 1, borderColor: "rgba(15,23,42,0.35)" }] },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: "right",
-              labels: {
-                color: tick, boxWidth: 11, font: { size: 11 },
-                generateLabels: (chart) => {
-                  const d = chart.data;
-                  return d.labels.map((lbl, i) => {
-                    const v = d.datasets[0].data[i] || 0;
-                    const pct = ((v / totalActs) * 100).toFixed(1);
-                    return { text: `${lbl} · ${pct}%`, fillStyle: d.datasets[0].backgroundColor[i], strokeStyle: "transparent", index: i, hidden: !chart.getDataVisibility(i) };
-                  });
-                }
-              }
-            },
-            tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.parsed || 0} (${(((ctx.parsed||0)/totalActs)*100).toFixed(1)}%)` } }
-          }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "right", labels: { color: tick, boxWidth: 11, font: { size: 11 }, generateLabels: (chart) => chart.data.labels.map((lbl, i) => { const v = chart.data.datasets[0].data[i] || 0; return { text: `${lbl} · ${((v/totalActs)*100).toFixed(1)}%`, fillStyle: chart.data.datasets[0].backgroundColor[i], strokeStyle: "transparent", index: i, hidden: !chart.getDataVisibility(i) }; }) } }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.parsed || 0} (${(((ctx.parsed||0)/totalActs)*100).toFixed(1)}%)` } } } }
       };
       chartConfigsCache.set("pie", { title: "Tipos de Actividad", cfg: pieCfg });
       if (chartPie) chartPie.destroy(); chartPie = new Chart(document.getElementById("chartPie"), pieCfg); bindClearTooltipOnBlank(chartPie);
       els.summaryPie.innerHTML = `<div class="summary-line">${typeLabels[0] ? `<strong>#1</strong>: ${typeLabels[0]} (${((typeCounts[typeLabels[0]]/totalActs)*100).toFixed(1)}%)` : "Sin actividades"}</div>`;
 
-      // Predicciones alineadas con reloj / Riegel
       const race = computeRaceMetrics(allActs);
       const keysPred = ["5K", "10K", "21K", "42K"];
-      els.predCardsRow.innerHTML = keysPred.map(k => `<div class="pred-stat ${activePred === k ? "active" : ""}" data-pred-card="${k}"><div class="kpi-label">${k}</div><div style="font-size:1.02rem;font-weight:700;">${race.preds[k].timeStr}</div><div class="kpi-sub">${race.preds[k].paceStr}</div></div>`).join("");
+      els.predCardsRow.innerHTML = keysPred.map(k => `<div class="pred-stat ${activePred === k ? "active" : ""}" data-pred-card="${k}"><div class="kpi-label">${k}</div><div style="font-size:1rem;font-weight:700;">${race.preds[k].timeStr}</div><div class="kpi-sub">${race.preds[k].paceStr}</div></div>`).join("");
       els.predCardsRow.querySelectorAll("[data-pred-card]").forEach(el => el.addEventListener("click", () => { activePred = el.dataset.predCard; syncPredToggle(); renderFilteredView(); }));
       const predCfg = {
         type: "bar",
@@ -1044,7 +962,6 @@
       const selP = race.preds[activePred];
       els.summaryPred.innerHTML = `<div class="summary-line"><strong>${activePred}</strong>: ${selP.timeStr} (${selP.paceStr}) · ${race.source}</div>`;
 
-      // Distancia vs Pulsaciones (ancho completo abajo)
       const actSorted = [...actRows].reverse();
       const shortDates = actSorted.map(a => (a.start_time || "").slice(5, 10));
       const realKmVals = actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2)));
@@ -1059,11 +976,7 @@
           { type: "bar", label: "Distancia (km)", data: plotKmVals, backgroundColor: barColors, borderColor: realKmVals.map(v => v > 0 ? "transparent" : "#f8fafc"), borderWidth: 1, yAxisID: "y", order: 2 },
           { type: "line", label: "FC prom (bpm)", data: hrVals, borderColor: "#f8fafc", backgroundColor: "#f8fafc", tension: 0.2, pointRadius: actSorted.length > 50 ? 1.2 : 3, yAxisID: "y1", order: 1 },
         ]},
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: tick } }, tooltip: { callbacks: { label: (ctx) => ctx.datasetIndex === 0 ? (realKmVals[ctx.dataIndex] > 0 ? `Distancia: ${realKmVals[ctx.dataIndex]} km` : "Distancia: 0 km (sin km · trackeada)") : `FC prom: ${ctx.parsed.y ?? "-"} bpm`, afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Fecha: ${(a.start_time || "").slice(0,10)} · ${normalizeActivityType(a.activity_type)}` : ""; } } } },
-          scales: { x: { ticks: { color: tick, maxTicksLimit: 14 }, grid: { color: grid } }, y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } }, y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tick } }, tooltip: { callbacks: { label: (ctx) => ctx.datasetIndex === 0 ? (realKmVals[ctx.dataIndex] > 0 ? `Distancia: ${realKmVals[ctx.dataIndex]} km` : "Distancia: 0 km (sin km · trackeada)") : `FC prom: ${ctx.parsed.y ?? "-"} bpm`, afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Fecha: ${(a.start_time || "").slice(0,10)} · ${normalizeActivityType(a.activity_type)}` : ""; } } } }, scales: { x: { ticks: { color: tick, maxTicksLimit: 14 }, grid: { color: grid } }, y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } }, y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } } } }
       };
       chartConfigsCache.set("acts", { title: "Distancia vs Pulsaciones", cfg: actsCfg });
       if (chartActs) chartActs.destroy(); chartActs = new Chart(document.getElementById("chartActs"), actsCfg); bindClearTooltipOnBlank(chartActs);
@@ -1099,15 +1012,12 @@
     function renderFilteredView() {
       const bounds = getDateBounds(), gMode = resolveGranularity(bounds, "auto");
       els.kpiGranLabel.textContent = gMode.toUpperCase();
-
-      const dailyMap = buildDailyHealthMap(allHealth);
-      const hrvBand = computeHrvBand(dailyMap);
+      const dailyMap = buildDailyHealthMap(allHealth), hrvBand = computeHrvBand(dailyMap);
       const dates = [...dailyMap.keys()].filter(d => dateInFilter(d, bounds)).sort();
       const { keys, map: aggMap } = aggregateDailyMap(dailyMap, dates, gMode);
       const filteredActs = allActs.filter(a => dateInFilter((a.start_time || "").slice(0, 10), bounds));
 
-      els.kpiHealth.textContent = keys.length;
-      els.kpiActs.textContent = filteredActs.length;
+      els.kpiHealth.textContent = keys.length; els.kpiActs.textContent = filteredActs.length;
       els.kpiDistTotal.textContent = `${filteredActs.reduce((s, a) => s + ((a.raw_data?.distance || 0) / 1000), 0).toFixed(1)} km`;
       if (filteredActs.length) { els.kpiLastAct.textContent = (filteredActs[0].start_time || "").slice(5, 10); els.kpiPace.textContent = `Ritmo: ${fmtPace(filteredActs[0].raw_data?.averageSpeed)}`; }
       else { els.kpiLastAct.textContent = "-"; els.kpiPace.textContent = "Ritmo: -"; }
@@ -1122,11 +1032,8 @@
       els.kpiRhr.textContent = rhr.length ? `${Math.round(avg(rhr))} bpm` : "-";
       els.kpiBb.textContent = bb.length ? `BB: ${Math.round(avg(bb))}` : "BB: -";
       els.kpiVo2.textContent = vo2.length ? avg(vo2.slice(-3)).toFixed(1) : "-";
-      if (hrv.length && hrvBand) {
-        const hAvg = avg(hrv), mid = (hrvBand.low + hrvBand.high) / 2;
-        const status = hAvg < hrvBand.low ? "bajo" : hAvg > hrvBand.high ? "alto" : "equilibrado";
-        els.kpiHrvAvg.textContent = `HRV: ${Math.round(hAvg)} · ${status} (${Math.round(hrvBand.low)}-${Math.round(hrvBand.high)})`;
-      } else { els.kpiHrvAvg.textContent = "HRV: - vs base"; }
+      if (hrv.length && hrvBand) { const hAvg = avg(hrv); const status = hAvg < hrvBand.low ? "bajo" : hAvg > hrvBand.high ? "alto" : "equilibrado"; els.kpiHrvAvg.textContent = `HRV: ${Math.round(hAvg)} · ${status} (${Math.round(hrvBand.low)}-${Math.round(hrvBand.high)})`; }
+      else { els.kpiHrvAvg.textContent = "HRV: - vs base"; }
 
       renderCharts(dailyMap, dates, bounds, filteredActs, hrvBand);
       renderActivitiesTable(filteredActs);
@@ -1159,10 +1066,7 @@
         const res = await fetch(`${baseUrl}/rest/v1/garmin_ai_chats?select=*&order=created_at.asc&limit=30`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }); if (!res.ok) return;
         const rows = await res.json();
         els.aiMessages.innerHTML = `<div class="ai-bubble meta-note">Orientación basada en tus métricas filtradas (no diagnóstico médico).</div>`;
-        for (const r of rows) {
-          const dt = r.created_at ? new Date(r.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
-          appendChatBubble("user", r.question, dt); appendChatBubble("bot", r.answer, "");
-        }
+        for (const r of rows) { const dt = r.created_at ? new Date(r.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""; appendChatBubble("user", r.question, dt); appendChatBubble("bot", r.answer, ""); }
         els.aiMessages.scrollTop = els.aiMessages.scrollHeight;
       } catch {}
     }
