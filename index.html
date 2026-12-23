@@ -268,7 +268,7 @@
           <circle cx="164" cy="356" r="102" fill="none" stroke="#0f172a" stroke-width="18"/>
         </svg>
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.15.0</span>
+        <span id="versionBadge" class="badge">v2.16.0</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión · Actualizar</button>
       </div>
       <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Toca el ícono para tema · Configura Supabase para cargar.</div>
@@ -485,7 +485,7 @@
   <div id="pdfFallbackModal" aria-modal="true"><div class="fs-head" style="color:#fff;"><h3>Vista imprimible (respaldo móvil)</h3><button id="pdfFallbackClose" class="primary">Cerrar</button></div><div id="pdfFallbackBox"></div></div>
 
   <script>
-    const APP_VERSION = "2.15.0";
+    const APP_VERSION = "2.16.0";
 
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
@@ -499,31 +499,6 @@
       "Running": "#38bdf8", "Trail Running": "#0284c7", "Treadmill": "#06b6d4",
       "Strength Training": "#a855f7", "Pilates": "#ec4899", "Soccer": "#22c55e",
       "Cycling": "#f59e0b", "Walking": "#14b8a6", "Yoga": "#f97316",
-    };
-
-    const piePctPlugin = {
-      id: "piePctPlugin",
-      afterDatasetsDraw(chart) {
-        if (chart.config.type !== "doughnut") return;
-        const ds = chart.data.datasets?.[0]; if (!ds) return;
-        const total = ds.data.reduce((a, b) => a + (Number(b) || 0), 0); if (!total) return;
-        const meta = chart.getDatasetMeta(0), ctx = chart.ctx;
-        ctx.save();
-        ctx.globalCompositeOperation = "source-over";
-        ctx.font = "700 11px system-ui, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        meta.data.forEach((arc, i) => {
-          const val = Number(ds.data[i]) || 0, pct = (val / total) * 100;
-          if (pct >= 7) {
-            const pos = arc.getCenterPoint();
-            ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
-            ctx.beginPath(); ctx.arc(pos.x, pos.y, 15, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#ffffff";
-            ctx.fillText(`${pct.toFixed(0)}%`, pos.x, pos.y);
-          }
-        });
-        ctx.restore();
-      }
     };
 
     const raceTrophyPlugin = {
@@ -547,7 +522,7 @@
       }
     };
 
-    Chart.register(piePctPlugin, raceTrophyPlugin);
+    Chart.register(raceTrophyPlugin);
 
     window.addEventListener("error", (ev) => { const st = document.getElementById("statusText"); if (st) st.innerHTML = `<span class="status-err">Error JS: ${ev.message}</span>`; });
 
@@ -701,7 +676,11 @@
       for (const k of keys) {
         const arr = groups.get(k);
         const avgKey = (p) => { const vals = arr.map(x => x[p]).filter(v => typeof v === "number" && !Number.isNaN(v)); return vals.length ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)) : null; };
-        aggMap.set(k, { hrv: avgKey("hrv"), sleep: avgKey("sleep"), stress: avgKey("stress"), steps: avgKey("steps"), calories: avgKey("calories"), rhr: avgKey("rhr"), bbMax: avgKey("bbMax"), vo2: avgKey("vo2") });
+        aggMap.set(k, {
+          hrv: avgKey("hrv"), hrvBaseLow: avgKey("hrvBaseLow"), hrvBaseHigh: avgKey("hrvBaseHigh"),
+          sleep: avgKey("sleep"), stress: avgKey("stress"), steps: avgKey("steps"),
+          calories: avgKey("calories"), rhr: avgKey("rhr"), bbMax: avgKey("bbMax"), vo2: avgKey("vo2"),
+        });
       }
       return { keys, map: aggMap };
     }
@@ -731,17 +710,49 @@
 
     function buildDailyHealthMap(healthRows) {
       const byDate = new Map();
-      const ensure = (d) => { if (!d || typeof d !== "string") return null; const k = d.slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return null; if (!byDate.has(k)) byDate.set(k, { hrv: null, hrvBaseLow: null, hrvBaseHigh: null, sleep: null, stress: null, steps: null, calories: null, rhr: null, bbMax: null, vo2: null }); return byDate.get(k); };
+      const ensure = (d) => {
+        if (!d || typeof d !== "string") return null;
+        const k = d.slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return null;
+        if (!byDate.has(k)) {
+          byDate.set(k, {
+            hrv: null, hrvBaseLow: null, hrvBaseHigh: null, hrvStatus: null,
+            sleep: null, stress: null, steps: null, calories: null, rhr: null, bbMax: null, vo2: null,
+          });
+        }
+        return byDate.get(k);
+      };
+
       for (const row of healthRows) {
         const raw = row.raw_data; if (!raw) continue;
         const ep = String(row.endpoint_type || "");
-        const items = Array.isArray(raw) ? raw : Array.isArray(raw.data) ? raw.data : Array.isArray(raw.hrvSummaries) ? raw.hrvSummaries : Array.isArray(raw.dailySleepDTOs) ? raw.dailySleepDTOs : [raw];
+
+        if (raw.hrvSummary && typeof raw.hrvSummary === "object") {
+          const s = raw.hrvSummary;
+          const item = ensure(s.calendarDate || row.metric_date);
+          if (item) {
+            const hrv = pickNum(s, ["lastNightAvg", "weeklyAvg"]);
+            const low = pickNum(s, ["baseline.balancedLow", "baseline.lower"]);
+            const high = pickNum(s, ["baseline.balancedUpper", "baseline.upper"]);
+            if (hrv !== null) item.hrv = hrv;
+            if (low !== null) item.hrvBaseLow = low;
+            if (high !== null) item.hrvBaseHigh = high;
+            if (s.status) item.hrvStatus = s.status;
+          }
+        }
+
+        const items = Array.isArray(raw) ? raw
+          : Array.isArray(raw.hrvSummaries) ? raw.hrvSummaries
+          : Array.isArray(raw.data) ? raw.data
+          : Array.isArray(raw.dailySleepDTOs) ? raw.dailySleepDTOs
+          : [raw];
+
         for (const obj of items) {
           if (!obj || typeof obj !== "object") continue;
           const item = ensure(obj.calendarDate || obj.date || obj.generic?.calendarDate || row.metric_date); if (!item) continue;
           const hrv = pickNum(obj, ["lastNightAvg", "weeklyAvg", "hrvSummary.lastNightAvg", "avgOvernightHrv"]);
-          const baseLow = pickNum(obj, ["baseline.balancedLow", "baseline.lower", "hrvSummary.baseline.balancedLow", "hrvSummary.baseline.lower"]);
-          const baseHigh = pickNum(obj, ["baseline.balancedUpper", "baseline.upper", "hrvSummary.baseline.balancedUpper", "hrvSummary.baseline.upper"]);
+          const low = pickNum(obj, ["baseline.balancedLow", "baseline.lower", "hrvSummary.baseline.balancedLow", "hrvSummary.baseline.lower"]);
+          const high = pickNum(obj, ["baseline.balancedUpper", "baseline.upper", "hrvSummary.baseline.balancedUpper", "hrvSummary.baseline.upper"]);
           const sleep = pickNum(obj, ["sleepScore", "overallScore", "sleepScores.overall.value", "dailySleepDTO.sleepScores.overall.value", "value"]);
           const stress = pickNum(obj, ["stress.avgLevel", "averageStressLevel", "avgStressLevel", "overallStressLevel"]);
           const steps = pickNum(obj, ["movement.steps.value", "totalSteps", "steps"]);
@@ -750,8 +761,9 @@
           const bbMax = pickNum(obj, ["bodyBattery.maxValue", "charged"]);
           const vo2 = pickNum(obj, ["generic.vo2MaxPreciseValue", "generic.vo2MaxValue", "vo2MaxValue", "vo2Max"]);
           if (hrv !== null) item.hrv = hrv;
-          if (baseLow !== null) item.hrvBaseLow = baseLow;
-          if (baseHigh !== null) item.hrvBaseHigh = baseHigh;
+          if (low !== null) item.hrvBaseLow = low;
+          if (high !== null) item.hrvBaseHigh = high;
+          if (obj.status) item.hrvStatus = obj.status;
           if (sleep !== null && ep.includes("sleep")) item.sleep = sleep;
           if (stress !== null) item.stress = stress;
           if (steps !== null) item.steps = steps;
@@ -789,25 +801,22 @@
     }
 
     function extractBest1kSec(runs) {
-      let bestSec = null, bestRun = null;
+      let best = null;
       for (const r of runs) {
-        const splits = Array.isArray(r.raw_data?.splits) ? r.raw_data.splits : Array.isArray(r.raw_data?.lapDTOs) ? r.raw_data.lapDTOs : [];
+        const raw = r.raw_data || {};
+        const f1k = pickNum(raw, ["fastestSplit_1000", "bestSplit_1000"]);
+        if (f1k && f1k > 0 && (!best || f1k < best.sec)) best = { sec: f1k, run: r, tag: "Garmin PR 1K" };
+        const splits = Array.isArray(raw.splits) ? raw.splits : Array.isArray(raw.lapDTOs) ? raw.lapDTOs : [];
         for (const s of splits) {
           const d = pickNum(s, ["distance", "distanceInMeters"]) || 0;
           const t = pickNum(s, ["duration", "elapsedDuration"]) || 0;
           if (d >= 900 && d <= 1200 && t > 120) {
             const norm = t * (1000 / d);
-            if (!bestSec || norm < bestSec) { bestSec = norm; bestRun = r; }
+            if (!best || norm < best.sec) best = { sec: norm, run: r, tag: "split 1K" };
           }
         }
       }
-      if (bestSec) return { sec: bestSec, run: bestRun, tag: "split 1K" };
-      // Respaldo real: mejor velocidad promedio de carrera en 1 km equivalente
-      const fastRun = runs.reduce((b, r) => ((r.raw_data.averageSpeed || 0) > (b?.raw_data?.averageSpeed || 0) ? r : b), null);
-      if (fastRun?.raw_data?.averageSpeed > 0) {
-        return { sec: 1000 / fastRun.raw_data.averageSpeed, run: fastRun, tag: "ritmo máx" };
-      }
-      return null;
+      return best;
     }
 
     function computeRaceMetrics(acts) {
@@ -971,9 +980,13 @@
         top.querySelector("[data-split]")?.addEventListener("click", (e) => { e.stopPropagation(); const i = healthGroups.findIndex(g => g.id === group.id); if (i === -1) return; healthGroups.splice(i, 1, ...healthGroups[i].metrics.map((m, k) => ({ id: `g-${m}-${Date.now()}-${k}`, metrics: [m], gran: "auto" }))); saveGroups(); renderFilteredView(); });
 
         const datasets = group.metrics.map((mKey, mIdx) => { const meta = METRIC_META[mKey]; return { label: meta.unit ? `${meta.label} (${meta.unit})` : meta.label, data: keys.map(k => aggMap.get(k)[mKey]), borderColor: meta.color, backgroundColor: meta.color, tension: 0.3, spanGaps: true, yAxisID: group.metrics.length > 1 && mIdx > 0 ? "y1" : "y" }; });
-        if (group.metrics.includes("hrv") && hrvBand) {
-          datasets.push({ label: `Baseline Upper (${Math.round(hrvBand.high)} ms)`, data: keys.map(() => Number(hrvBand.high.toFixed(1))), borderColor: "rgba(56, 189, 248, 0.55)", backgroundColor: "rgba(56, 189, 248, 0.14)", borderDash: [4, 4], pointRadius: 0, fill: "+1", yAxisID: "y" });
-          datasets.push({ label: `Baseline Lower (${Math.round(hrvBand.low)} ms)`, data: keys.map(() => Number(hrvBand.low.toFixed(1))), borderColor: "rgba(56, 189, 248, 0.55)", borderDash: [4, 4], pointRadius: 0, fill: false, yAxisID: "y" });
+        if (group.metrics.includes("hrv")) {
+          const upperSeries = keys.map(k => aggMap.get(k).hrvBaseHigh ?? (hrvBand ? Number(hrvBand.high.toFixed(1)) : null));
+          const lowerSeries = keys.map(k => aggMap.get(k).hrvBaseLow ?? (hrvBand ? Number(hrvBand.low.toFixed(1)) : null));
+          if (upperSeries.some(v => v !== null) && lowerSeries.some(v => v !== null)) {
+            datasets.push({ label: "Baseline Upper (ms)", data: upperSeries, borderColor: "rgba(56, 189, 248, 0.55)", backgroundColor: "rgba(56, 189, 248, 0.14)", borderDash: [4, 4], pointRadius: 0, spanGaps: true, fill: "+1", yAxisID: "y" });
+            datasets.push({ label: "Baseline Lower (ms)", data: lowerSeries, borderColor: "rgba(56, 189, 248, 0.55)", backgroundColor: "rgba(56, 189, 248, 0.14)", borderDash: [4, 4], pointRadius: 0, spanGaps: true, fill: false, yAxisID: "y" });
+          }
         }
         const scales = { x: { ticks: { color: tick, maxTicksLimit: 7 }, grid: { color: grid } }, y: { type: "linear", position: "left", ticks: { color: tick }, grid: { color: grid } } };
         if (group.metrics.length > 1) scales.y1 = { type: "linear", position: "right", ticks: { color: tick }, grid: { drawOnChartArea: false } };
@@ -996,7 +1009,6 @@
         top.querySelector("[data-expand]").addEventListener("click", () => { const c = chartConfigsCache.get(group.id); if (c) openFullscreen(c.title, c.cfg); });
       });
 
-      // Pie + simbología HTML de alto contraste
       const typeCounts = {};
       for (const a of actRows) { const t = normalizeActivityType(a.activity_type); typeCounts[t] = (typeCounts[t] || 0) + 1; }
       const typeLabels = Object.keys(typeCounts).sort((a, b) => typeCounts[b] - typeCounts[a]);
@@ -1026,7 +1038,6 @@
       els.pieLegend.querySelectorAll("[data-pie-type]").forEach(el => el.addEventListener("click", () => jumpToTableFilter({ type: el.dataset.pieType, query: "" })));
       els.summaryPie.innerHTML = `<div class="summary-line">${typeLabels[0] ? `<strong>#1</strong>: ${typeLabels[0]} (${((typeCounts[typeLabels[0]]/totalActs)*100).toFixed(1)}%)` : "Sin actividades"}</div>`;
 
-      // Predicción de carrera (click → Running)
       const race = computeRaceMetrics(allActs);
       const keysPred = ["5K", "10K", "21K", "42K"];
       els.predCardsRow.innerHTML = keysPred.map(k => `<div class="pred-stat ${activePred === k ? "active" : ""}" data-pred-card="${k}"><div class="kpi-label">${k}</div><div style="font-size:1rem;font-weight:700;">${race.preds[k].timeStr}</div><div class="kpi-sub">${race.preds[k].paceStr}</div></div>`).join("");
@@ -1048,7 +1059,6 @@
       const selP = race.preds[activePred];
       els.summaryPred.innerHTML = `<div class="summary-line"><strong>${activePred}</strong>: ${selP.timeStr} (${selP.paceStr}) · ${race.source}</div>`;
 
-      // Distancia vs Pulsaciones (click → fecha en tabla)
       const actSorted = [...actRows].reverse();
       const shortDates = actSorted.map(a => (a.start_time || "").slice(5, 10));
       const realKmVals = actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2)));
