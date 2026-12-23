@@ -177,6 +177,10 @@
     th:hover { color: var(--accent); }
     td.col-name, th.col-name { max-width: 155px; overflow: hidden; text-overflow: ellipsis; }
 
+    .race-toggle { min-width: 30px; text-align: center; padding: 2px 6px; font-size: 0.82rem; border-radius: 8px; }
+    .race-toggle.on { border-color: color-mix(in srgb, var(--gold) 65%, transparent); }
+    .race-toggle.manual { box-shadow: 0 0 0 1px var(--accent) inset; }
+
     .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
     pre { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow: auto; max-height: 280px; font-size: 0.75rem; color: var(--text); }
     .status-ok { color: var(--ok); } .status-warn { color: var(--warn); } .status-err { color: var(--danger); }
@@ -268,7 +272,7 @@
           <circle cx="164" cy="356" r="102" fill="none" stroke="#0f172a" stroke-width="18"/>
         </svg>
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.17.0</span>
+        <span id="versionBadge" class="badge">v2.18.0</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión · Actualizar</button>
       </div>
       <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Toca el ícono para tema · Configura Supabase para cargar.</div>
@@ -438,6 +442,7 @@
             <th data-sort="distance">Km ↕</th>
             <th data-sort="hr">FC prom ↕</th>
             <th data-sort="pace">Ritmo ↕</th>
+            <th title="Marcar / desmarcar carrera oficial">🏆</th>
           </tr>
         </thead>
         <tbody id="actsBody"></tbody>
@@ -484,7 +489,7 @@
   <div id="pdfFallbackModal" aria-modal="true"><div class="fs-head" style="color:#fff;"><h3>Vista imprimible (respaldo móvil)</h3><button id="pdfFallbackClose" class="primary">Cerrar</button></div><div id="pdfFallbackBox"></div></div>
 
   <script>
-    const APP_VERSION = "2.17.0";
+    const APP_VERSION = "2.18.0";
 
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
@@ -500,22 +505,32 @@
       "Cycling": "#f59e0b", "Walking": "#14b8a6", "Yoga": "#f97316",
     };
 
+    const RACE_OVERRIDES_KEY = "garmin_race_overrides_v1";
+    let raceOverrides = {};
+    try { raceOverrides = JSON.parse(localStorage.getItem(RACE_OVERRIDES_KEY) || "{}"); } catch {}
+
+    function saveRaceOverrides() {
+      localStorage.setItem(RACE_OVERRIDES_KEY, JSON.stringify(raceOverrides));
+    }
+
+    function toggleRaceOverride(activityId) {
+      if (!activityId) return;
+      const id = String(activityId);
+      const current = raceOverrides[id];
+      if (current === true) raceOverrides[id] = false;
+      else if (current === false) delete raceOverrides[id];
+      else raceOverrides[id] = true;
+      saveRaceOverrides();
+      renderFilteredView();
+    }
+    window.toggleRaceOverride = toggleRaceOverride;
+
     function isRealRaceActivity(act) {
       const raw = act?.raw_data || {};
-      const km = (raw.distance || 0) / 1000;
-      if (km < 4.5) return false;
+      const id = String(raw.activityId || act?.id || "");
+      if (id && id in raceOverrides) return raceOverrides[id];
       const evType = String(raw.eventType?.typeKey || "").toLowerCase();
-      if (evType && evType !== "uncategorized" && evType !== "training") return true;
-      const name = String(raw.activityName || "").trim().toLowerCase();
-      if (!name) return false;
-      const trainingKeywords = [
-        "base", "fondo", "tempo", "series", "interval", "rodaje", "treadmill",
-        "caminadora", "recuperación", "recuperacion", "descarga", "fácil", "facil",
-        "easy", "long run", "workout", "entrenamiento", "benito juárez - base"
-      ];
-      if (trainingKeywords.some(k => name.includes(k))) return false;
-      const raceKeywords = ["carrera", "maratón", "maraton", "medio", "half", "10k", "21k", "42k", "5k", "tour", "race", "cup", "open", "ulta", "go&run", "nike"];
-      return raceKeywords.some(k => name.includes(k)) || name.includes(" - ") === false;
+      return evType === "race";
     }
 
     const raceTrophyPlugin = {
@@ -663,7 +678,7 @@
     function getActivityColor(type) { if (ACTIVITY_COLORS[type]) return ACTIVITY_COLORS[type]; let h = 0; for (let i = 0; i < type.length; i++) h = type.charCodeAt(i) + ((h << 5) - h); return `hsl(${Math.abs(h) % 360}, 70%, 55%)`; }
 
     function jumpToTableFilter({ type = "", query = "" }) {
-      if (type) els.filterActType.value = type;
+      els.filterActType.value = type;
       if (query !== undefined) els.searchAct.value = query;
       currentPage = 1; renderFilteredView(); els.activitiesSection.scrollIntoView({ behavior: "smooth" });
     }
@@ -1003,21 +1018,13 @@
               data: upperSeries,
               borderColor: "rgba(56, 189, 248, 0.55)",
               backgroundColor: "rgba(56, 189, 248, 0.14)",
-              borderDash: [4, 4],
-              pointRadius: 0,
-              spanGaps: true,
-              fill: "+1",
-              yAxisID: "y",
+              borderDash: [4, 4], pointRadius: 0, spanGaps: true, fill: "+1", yAxisID: "y",
             });
             datasets.push({
               label: "_base_low",
               data: lowerSeries,
               borderColor: "rgba(56, 189, 248, 0.45)",
-              borderDash: [4, 4],
-              pointRadius: 0,
-              spanGaps: true,
-              fill: false,
-              yAxisID: "y",
+              borderDash: [4, 4], pointRadius: 0, spanGaps: true, fill: false, yAxisID: "y",
             });
           }
         }
@@ -1027,14 +1034,7 @@
           type: "line", data: { labels: keys, datasets },
           options: {
             responsive: true, maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                labels: {
-                  color: tick,
-                  filter: (item) => item.text !== "_base_low",
-                }
-              }
-            },
+            plugins: { legend: { labels: { color: tick, filter: (item) => item.text !== "_base_low" } } },
             scales,
             onClick: (_e, elements) => {
               const idx = elements?.[0]?.index;
@@ -1058,14 +1058,8 @@
         data: { labels: typeLabels, datasets: [{ data: typeLabels.map(t => typeCounts[t]), backgroundColor: typeLabels.map(t => getActivityColor(t)), borderWidth: 1, borderColor: "rgba(15,23,42,0.35)" }] },
         options: {
           responsive: true, maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.parsed || 0} (${(((ctx.parsed||0)/totalActs)*100).toFixed(1)}%)` } }
-          },
-          onClick: (_e, elements) => {
-            const idx = elements?.[0]?.index;
-            if (idx !== undefined && typeLabels[idx]) jumpToTableFilter({ type: typeLabels[idx], query: "" });
-          }
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.parsed || 0} (${(((ctx.parsed||0)/totalActs)*100).toFixed(1)}%)` } } },
+          onClick: (_e, elements) => { const idx = elements?.[0]?.index; if (idx !== undefined && typeLabels[idx]) jumpToTableFilter({ type: typeLabels[idx], query: "" }); }
         }
       };
       chartConfigsCache.set("pie", { title: "Tipos de Actividad", cfg: pieCfg });
@@ -1089,10 +1083,7 @@
           responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: { x: { ticks: { color: tick }, grid: { display: false } }, y: { ticks: { color: tick }, grid: { color: grid } } },
-          onClick: (_e, elements) => {
-            const idx = elements?.[0]?.index;
-            if (idx !== undefined) jumpToTableFilter({ type: "Running", query: "" });
-          }
+          onClick: (_e, elements) => { if (elements?.[0]?.index !== undefined) jumpToTableFilter({ type: "Running", query: "" }); }
         }
       };
       if (chartPred) chartPred.destroy(); chartPred = new Chart(document.getElementById("chartPred"), predCfg);
@@ -1154,7 +1145,21 @@
       const size = Number(els.pageSize.value), totalPages = Math.max(1, Math.ceil(rows.length / size));
       if (currentPage > totalPages) currentPage = totalPages;
       const pageRows = rows.slice((currentPage - 1) * size, currentPage * size);
-      els.actsBody.innerHTML = pageRows.map(a => { const raw = a.raw_data || {}, km = raw.distance ? (raw.distance / 1000).toFixed(1) : "0"; return `<tr><td>${(a.start_time || "").slice(0, 10)}</td><td>${normalizeActivityType(a.activity_type)}</td><td class="col-name" title="${escapeHtml(raw.activityName || "")}">${escapeHtml(raw.activityName || "-")}</td><td>${km}</td><td>${raw.averageHR ?? "-"}</td><td>${fmtPace(raw.averageSpeed)}</td></tr>`; }).join("") || `<tr><td colspan="6">Sin actividades.</td></tr>`;
+      els.actsBody.innerHTML = pageRows.map(a => {
+        const raw = a.raw_data || {}, km = raw.distance ? (raw.distance / 1000).toFixed(1) : "0";
+        const aid = String(raw.activityId || a.id || "");
+        const isRace = isRealRaceActivity(a);
+        const isManual = aid && aid in raceOverrides;
+        return `<tr>
+          <td>${(a.start_time || "").slice(0, 10)}</td>
+          <td>${normalizeActivityType(a.activity_type)}</td>
+          <td class="col-name" title="${escapeHtml(raw.activityName || "")}">${escapeHtml(raw.activityName || "-")}</td>
+          <td>${km}</td>
+          <td>${raw.averageHR ?? "-"}</td>
+          <td>${fmtPace(raw.averageSpeed)}</td>
+          <td><button class="race-toggle ${isRace ? "on" : ""} ${isManual ? "manual" : ""}" onclick="toggleRaceOverride('${escapeHtml(aid)}')" title="Marcar/desmarcar carrera oficial">${isRace ? "🏆" : "○"}</button></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="7">Sin actividades.</td></tr>`;
       els.printActsBody.innerHTML = rows.map(a => { const raw = a.raw_data || {}, km = raw.distance ? (raw.distance / 1000).toFixed(2) : "-"; return `<tr><td>${(a.start_time || "").slice(0, 16).replace("T", " ")}</td><td>${normalizeActivityType(a.activity_type)}</td><td>${escapeHtml(raw.activityName || "-")}</td><td>${km}</td><td>${raw.averageHR ?? "-"}</td><td>${fmtPace(raw.averageSpeed)}</td></tr>`; }).join("");
       els.pageInfo.textContent = `Pág ${currentPage}/${totalPages} (${rows.length})`;
       els.prevPage.disabled = currentPage <= 1; els.nextPage.disabled = currentPage >= totalPages;
