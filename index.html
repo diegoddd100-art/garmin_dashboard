@@ -156,6 +156,18 @@
     .pie-legend-item:hover { background: var(--card-hover); }
     .pie-swatch { width: 11px; height: 11px; border-radius: 3px; flex: 0 0 auto; }
 
+    /* Tarjeta Resumen de Sueño */
+    .sleep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-top: 8px; }
+    .sleep-metric { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
+    .sleep-bar-wrap { margin-top: 10px; }
+    .sleep-bar { display: flex; height: 16px; border-radius: 999px; overflow: hidden; background: var(--input-bg); border: 1px solid var(--border); }
+    .sleep-seg-rem { background: #38bdf8; }
+    .sleep-seg-deep { background: #6366f1; }
+    .sleep-seg-light { background: #22c55e; }
+    .sleep-seg-awake { background: #f59e0b; }
+    .sleep-legend-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 7px; font-size: 0.73rem; color: var(--muted); }
+    .sleep-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
     .chart-summary { margin-top: 8px; padding: 7px 10px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); font-size: 0.73rem; line-height: 1.4; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
     .summary-line { white-space: normal; overflow-wrap: anywhere; }
     .summary-line strong { color: var(--text); }
@@ -272,7 +284,7 @@
           <circle cx="164" cy="356" r="102" fill="none" stroke="#0f172a" stroke-width="18"/>
         </svg>
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.18.0</span>
+        <span id="versionBadge" class="badge">v2.19.0</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión · Actualizar</button>
       </div>
       <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Toca el ícono para tema · Configura Supabase para cargar.</div>
@@ -353,6 +365,25 @@
   </section>
 
   <section class="grid-charts" id="healthChartsGrid"></section>
+
+  <!-- Nueva tarjeta Resumen de Sueño -->
+  <section class="card" id="sleepSummarySection" style="margin-bottom:12px;">
+    <div class="card-top">
+      <div class="title-row" style="gap:8px;">
+        <h3>Resumen de Sueño · Fases y Biometría</h3>
+        <span class="badge" id="sleepQualifierBadge">—</span>
+      </div>
+      <div class="controls">
+        <select id="sleepDateSelect" class="mini" title="Seleccionar noche"></select>
+      </div>
+    </div>
+    <div class="sleep-grid" id="sleepMetricsGrid"></div>
+    <div class="sleep-bar-wrap">
+      <div class="sleep-bar" id="sleepStagesBar"></div>
+      <div class="sleep-legend-row" id="sleepStagesLegend"></div>
+    </div>
+    <div class="chart-summary" id="sleepInsightBox">Sin datos de sueño en el rango.</div>
+  </section>
 
   <section class="grid-charts two-col-full">
     <div class="card">
@@ -489,7 +520,7 @@
   <div id="pdfFallbackModal" aria-modal="true"><div class="fs-head" style="color:#fff;"><h3>Vista imprimible (respaldo móvil)</h3><button id="pdfFallbackClose" class="primary">Cerrar</button></div><div id="pdfFallbackBox"></div></div>
 
   <script>
-    const APP_VERSION = "2.18.0";
+    const APP_VERSION = "2.19.0";
 
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
@@ -509,28 +540,21 @@
     let raceOverrides = {};
     try { raceOverrides = JSON.parse(localStorage.getItem(RACE_OVERRIDES_KEY) || "{}"); } catch {}
 
-    function saveRaceOverrides() {
-      localStorage.setItem(RACE_OVERRIDES_KEY, JSON.stringify(raceOverrides));
-    }
-
+    function saveRaceOverrides() { localStorage.setItem(RACE_OVERRIDES_KEY, JSON.stringify(raceOverrides)); }
     function toggleRaceOverride(activityId) {
       if (!activityId) return;
-      const id = String(activityId);
-      const current = raceOverrides[id];
+      const id = String(activityId), current = raceOverrides[id];
       if (current === true) raceOverrides[id] = false;
       else if (current === false) delete raceOverrides[id];
       else raceOverrides[id] = true;
-      saveRaceOverrides();
-      renderFilteredView();
+      saveRaceOverrides(); renderFilteredView();
     }
     window.toggleRaceOverride = toggleRaceOverride;
 
     function isRealRaceActivity(act) {
-      const raw = act?.raw_data || {};
-      const id = String(raw.activityId || act?.id || "");
+      const raw = act?.raw_data || {}, id = String(raw.activityId || act?.id || "");
       if (id && id in raceOverrides) return raceOverrides[id];
-      const evType = String(raw.eventType?.typeKey || "").toLowerCase();
-      return evType === "race";
+      return String(raw.eventType?.typeKey || "").toLowerCase() === "race";
     }
 
     const raceTrophyPlugin = {
@@ -541,18 +565,11 @@
         const meta = chart.getDatasetMeta(0);
         if (!meta?.data?.length) return;
         const ctx = chart.ctx;
-        ctx.save();
-        ctx.font = "700 13px system-ui, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "bottom";
-        meta.data.forEach((bar, i) => {
-          if (flags[i]) {
-            ctx.fillText("🏆", bar.x, Math.max(14, bar.y - 4));
-          }
-        });
+        ctx.save(); ctx.font = "700 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+        meta.data.forEach((bar, i) => { if (flags[i]) ctx.fillText("🏆", bar.x, Math.max(14, bar.y - 4)); });
         ctx.restore();
       }
     };
-
     Chart.register(raceTrophyPlugin);
 
     window.addEventListener("error", (ev) => { const st = document.getElementById("statusText"); if (st) st.innerHTML = `<span class="status-err">Error JS: ${ev.message}</span>`; });
@@ -595,6 +612,9 @@
       healthGrid: document.getElementById("healthChartsGrid"), summaryActs: document.getElementById("summaryActs"), summaryPie: document.getElementById("summaryPie"), summaryPred: document.getElementById("summaryPred"),
       badgeGrandTotalKm: document.getElementById("badgeGrandTotalKm"), predToggleGroup: document.getElementById("predToggleGroup"), predCardsRow: document.getElementById("predCardsRow"),
       pieLegend: document.getElementById("pieLegend"), recordsStrip: document.getElementById("recordsStrip"), btnClearTableFilter: document.getElementById("btnClearTableFilter"),
+      sleepQualifierBadge: document.getElementById("sleepQualifierBadge"), sleepDateSelect: document.getElementById("sleepDateSelect"),
+      sleepMetricsGrid: document.getElementById("sleepMetricsGrid"), sleepStagesBar: document.getElementById("sleepStagesBar"),
+      sleepStagesLegend: document.getElementById("sleepStagesLegend"), sleepInsightBox: document.getElementById("sleepInsightBox"),
       versionBadge: document.getElementById("versionBadge"), updateBadge: document.getElementById("updateBadge"), statusText: document.getElementById("statusText"),
       presetButtons: [...document.querySelectorAll(".preset[data-preset]")], filterYear: document.getElementById("filterYear"),
       customStart: document.getElementById("customStart"), customEnd: document.getElementById("customEnd"), rangeLabel: document.getElementById("rangeLabel"),
@@ -621,7 +641,7 @@
     let healthChartInstances = [];
     let chartConfigsCache = new Map();
     let allHealth = [], allActs = [];
-    let selectedMonths = new Set();
+    let selectedMonths = new Set(), selectedSleepDate = "";
     let currentPreset = "ytd", activePred = "42K", sortKey = "start_time", sortDir = "desc", currentPage = 1;
     let draggedGroupId = null;
 
@@ -730,12 +750,99 @@
     const pickNum = (obj, paths) => { for (const p of paths) { const val = p.split(".").reduce((a, k) => (a && a[k] !== undefined ? a[k] : undefined), obj); if (typeof val === "number" && !Number.isNaN(val)) return val; } return null; };
     const fmtPace = (s) => { if (!s || s <= 0) return "-"; const sp = 1000 / s; return `${Math.floor(sp / 60)}:${Math.round(sp % 60).toString().padStart(2, "0")}`; };
     const fmtDurationFromSec = (sec) => { if (!sec || sec <= 0) return "-"; const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60); return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${m}:${String(s).padStart(2,"0")}`; };
+    const fmtHmFromSec = (sec) => { if (!sec || sec <= 0) return "—"; const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60); return h ? `${h}h ${m}m` : `${m}m`; };
     const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
     const getChartColors = () => {
       const d = document.documentElement.getAttribute("data-theme") === "dark";
       return { grid: d ? "rgba(148,163,184,0.14)" : "rgba(15,23,42,0.1)", tick: d ? "#cbd5e1" : "#334155", hrLine: d ? "#f8fafc" : "#0f172a" };
     };
     const escapeHtml = (str) => String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+    function extractSleepDetailsMap(healthRows) {
+      const sleepMap = new Map();
+      for (const row of healthRows) {
+        const raw = row.raw_data; if (!raw) continue;
+        const ep = String(row.endpoint_type || "");
+        if (!ep.includes("sleep")) continue;
+        const list = Array.isArray(raw) ? raw : [raw];
+        for (const s of list) {
+          if (!s || typeof s !== "object") continue;
+          const date = (s.calendarDate || row.metric_date || "").slice(0, 10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+          sleepMap.set(date, {
+            date,
+            score: pickNum(s, ["sleepScores.overall.value"]),
+            qualifier: s.sleepScores?.overall?.qualifierKey || "",
+            sleepSec: pickNum(s, ["sleepTimeSeconds"]) || 0,
+            remSec: pickNum(s, ["remSleepSeconds"]) || 0,
+            deepSec: pickNum(s, ["deepSleepSeconds"]) || 0,
+            lightSec: pickNum(s, ["lightSleepSeconds"]) || 0,
+            awakeSec: pickNum(s, ["awakeSleepSeconds"]) || 0,
+            awakeCount: pickNum(s, ["awakeCount"]) ?? 0,
+            remPct: pickNum(s, ["sleepScores.remPercentage.value"]),
+            deepPct: pickNum(s, ["sleepScores.deepPercentage.value"]),
+            lightPct: pickNum(s, ["sleepScores.lightPercentage.value"]),
+            avgHr: pickNum(s, ["avgHeartRate"]),
+            avgStress: pickNum(s, ["avgSleepStress"]),
+            respAvg: pickNum(s, ["averageRespirationValue"]),
+            respMin: pickNum(s, ["lowestRespirationValue"]),
+            respMax: pickNum(s, ["highestRespirationValue"]),
+            needActual: pickNum(s, ["sleepNeed.actual"]),
+            needBase: pickNum(s, ["sleepNeed.baseline"]),
+            needFeedback: s.sleepNeed?.feedback || "",
+            feedback: s.sleepScoreFeedback || "",
+            insight: s.sleepScorePersonalizedInsight || "",
+          });
+        }
+      }
+      return sleepMap;
+    }
+
+    function renderSleepSummary(sleepMap, bounds) {
+      const dates = [...sleepMap.keys()].filter(d => dateInFilter(d, bounds)).sort().reverse();
+      if (!dates.length) {
+        els.sleepDateSelect.innerHTML = "";
+        els.sleepQualifierBadge.textContent = "Sin datos";
+        els.sleepMetricsGrid.innerHTML = "";
+        els.sleepStagesBar.innerHTML = "";
+        els.sleepStagesLegend.innerHTML = "";
+        els.sleepInsightBox.textContent = "No hay registros de sueño en el periodo seleccionado.";
+        return;
+      }
+      if (!selectedSleepDate || !dates.includes(selectedSleepDate)) selectedSleepDate = dates[0];
+      els.sleepDateSelect.innerHTML = dates.map(d => `<option value="${d}" ${d === selectedSleepDate ? "selected" : ""}>${d}</option>`).join("");
+      const s = sleepMap.get(selectedSleepDate);
+      els.sleepQualifierBadge.textContent = s.qualifier ? `${s.score ?? "—"} · ${s.qualifier}` : `${s.score ?? "—"} pts`;
+
+      const metrics = [
+        { label: "Score", val: s.score !== null ? `${s.score}` : "—", sub: s.qualifier || "—" },
+        { label: "Duración", val: fmtHmFromSec(s.sleepSec), sub: `Despertares: ${s.awakeCount}` },
+        { label: "Necesidad", val: s.needActual ? `${Math.round(s.needActual/60)}h ${s.needActual%60}m` : "—", sub: s.needBase ? `Base ${Math.round(s.needBase/60)}h` : "—" },
+        { label: "FC Sueño", val: s.avgHr ? `${s.avgHr} bpm` : "—", sub: `Estrés: ${s.avgStress ?? "—"}` },
+        { label: "Respiración", val: s.respAvg ? `${s.respAvg} rpm` : "—", sub: `${s.respMin ?? "—"}–${s.respMax ?? "—"} rpm` },
+      ];
+      els.sleepMetricsGrid.innerHTML = metrics.map(m => `<div class="sleep-metric"><div class="kpi-label">${m.label}</div><div style="font-size:1.05rem;font-weight:700;margin-top:2px;">${m.val}</div><div class="kpi-sub">${escapeHtml(m.sub)}</div></div>`).join("");
+
+      const total = Math.max(1, s.remSec + s.deepSec + s.lightSec + s.awakeSec);
+      const pct = (v) => ((v / total) * 100).toFixed(1);
+      els.sleepStagesBar.innerHTML = `
+        <div class="sleep-seg-rem" style="width:${pct(s.remSec)}%" title="REM ${fmtHmFromSec(s.remSec)}"></div>
+        <div class="sleep-seg-deep" style="width:${pct(s.deepSec)}%" title="Profundo ${fmtHmFromSec(s.deepSec)}"></div>
+        <div class="sleep-seg-light" style="width:${pct(s.lightSec)}%" title="Ligero ${fmtHmFromSec(s.lightSec)}"></div>
+        <div class="sleep-seg-awake" style="width:${pct(s.awakeSec)}%" title="Despierto ${fmtHmFromSec(s.awakeSec)}"></div>
+      `;
+      els.sleepStagesLegend.innerHTML = `
+        <span><i class="sleep-dot" style="background:#38bdf8"></i>REM ${s.remPct ?? pct(s.remSec)}% (${fmtHmFromSec(s.remSec)})</span>
+        <span><i class="sleep-dot" style="background:#6366f1"></i>Profundo ${s.deepPct ?? pct(s.deepSec)}% (${fmtHmFromSec(s.deepSec)})</span>
+        <span><i class="sleep-dot" style="background:#22c55e"></i>Ligero ${s.lightPct ?? pct(s.lightSec)}% (${fmtHmFromSec(s.lightSec)})</span>
+        <span><i class="sleep-dot" style="background:#f59e0b"></i>Despierto ${pct(s.awakeSec)}% (${fmtHmFromSec(s.awakeSec)})</span>
+      `;
+      els.sleepInsightBox.innerHTML = `
+        <div class="summary-line"><strong>Feedback</strong>: ${escapeHtml(s.feedback || "—")} · <strong>Necesidad</strong>: ${escapeHtml(s.needFeedback || "—")}</div>
+        <div class="summary-line"><strong>Insight</strong>: ${escapeHtml(s.insight || "—")}</div>
+      `;
+    }
+    els.sleepDateSelect.addEventListener("change", (e) => { selectedSleepDate = e.target.value; renderFilteredView(); });
 
     function buildDailyHealthMap(healthRows) {
       const byDate = new Map();
@@ -744,62 +851,38 @@
         const k = d.slice(0, 10);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return null;
         if (!byDate.has(k)) {
-          byDate.set(k, {
-            hrv: null, hrvBaseLow: null, hrvBaseHigh: null, hrvStatus: null,
-            sleep: null, stress: null, steps: null, calories: null, rhr: null, bbMax: null, vo2: null,
-          });
+          byDate.set(k, { hrv: null, hrvBaseLow: null, hrvBaseHigh: null, hrvStatus: null, sleep: null, stress: null, steps: null, calories: null, rhr: null, bbMax: null, vo2: null });
         }
         return byDate.get(k);
       };
-
       for (const row of healthRows) {
         const raw = row.raw_data; if (!raw) continue;
         const ep = String(row.endpoint_type || "");
-
         if (raw.hrvSummary && typeof raw.hrvSummary === "object") {
-          const s = raw.hrvSummary;
-          const item = ensure(s.calendarDate || row.metric_date);
+          const s = raw.hrvSummary, item = ensure(s.calendarDate || row.metric_date);
           if (item) {
-            const hrv = pickNum(s, ["lastNightAvg", "weeklyAvg"]);
-            const low = pickNum(s, ["baseline.balancedLow", "baseline.lower"]);
-            const high = pickNum(s, ["baseline.balancedUpper", "baseline.upper"]);
-            if (hrv !== null) item.hrv = hrv;
-            if (low !== null) item.hrvBaseLow = low;
-            if (high !== null) item.hrvBaseHigh = high;
-            if (s.status) item.hrvStatus = s.status;
+            const hrv = pickNum(s, ["lastNightAvg", "weeklyAvg"]), low = pickNum(s, ["baseline.balancedLow", "baseline.lower"]), high = pickNum(s, ["baseline.balancedUpper", "baseline.upper"]);
+            if (hrv !== null) item.hrv = hrv; if (low !== null) item.hrvBaseLow = low; if (high !== null) item.hrvBaseHigh = high; if (s.status) item.hrvStatus = s.status;
           }
         }
-
-        const items = Array.isArray(raw) ? raw
-          : Array.isArray(raw.hrvSummaries) ? raw.hrvSummaries
-          : Array.isArray(raw.data) ? raw.data
-          : Array.isArray(raw.dailySleepDTOs) ? raw.dailySleepDTOs
-          : [raw];
-
+        const items = Array.isArray(raw) ? raw : Array.isArray(raw.hrvSummaries) ? raw.hrvSummaries : Array.isArray(raw.data) ? raw.data : Array.isArray(raw.dailySleepDTOs) ? raw.dailySleepDTOs : [raw];
         for (const obj of items) {
           if (!obj || typeof obj !== "object") continue;
           const item = ensure(obj.calendarDate || obj.date || obj.generic?.calendarDate || row.metric_date); if (!item) continue;
           const hrv = pickNum(obj, ["lastNightAvg", "weeklyAvg", "hrvSummary.lastNightAvg", "avgOvernightHrv"]);
           const low = pickNum(obj, ["baseline.balancedLow", "baseline.lower", "hrvSummary.baseline.balancedLow", "hrvSummary.baseline.lower"]);
           const high = pickNum(obj, ["baseline.balancedUpper", "baseline.upper", "hrvSummary.baseline.balancedUpper", "hrvSummary.baseline.upper"]);
-          const sleep = pickNum(obj, ["sleepScore", "overallScore", "sleepScores.overall.value", "dailySleepDTO.sleepScores.overall.value", "value"]);
+          const sleep = pickNum(obj, ["sleepScores.overall.value", "sleepScore", "overallScore", "dailySleepDTO.sleepScores.overall.value", "value"]);
           const stress = pickNum(obj, ["stress.avgLevel", "averageStressLevel", "avgStressLevel", "overallStressLevel"]);
           const steps = pickNum(obj, ["movement.steps.value", "totalSteps", "steps"]);
           const cals = pickNum(obj, ["calories.burnedTotal", "totalKilocalories"]);
           const rhr = pickNum(obj, ["heartRate.restingValue", "restingHeartRate"]);
           const bbMax = pickNum(obj, ["bodyBattery.maxValue", "charged"]);
           const vo2 = pickNum(obj, ["generic.vo2MaxPreciseValue", "generic.vo2MaxValue", "vo2MaxValue", "vo2Max"]);
-          if (hrv !== null) item.hrv = hrv;
-          if (low !== null) item.hrvBaseLow = low;
-          if (high !== null) item.hrvBaseHigh = high;
-          if (obj.status) item.hrvStatus = obj.status;
+          if (hrv !== null) item.hrv = hrv; if (low !== null) item.hrvBaseLow = low; if (high !== null) item.hrvBaseHigh = high; if (obj.status) item.hrvStatus = obj.status;
           if (sleep !== null && ep.includes("sleep")) item.sleep = sleep;
-          if (stress !== null) item.stress = stress;
-          if (steps !== null) item.steps = steps;
-          if (cals !== null) item.calories = cals;
-          if (rhr !== null) item.rhr = rhr;
-          if (bbMax !== null) item.bbMax = bbMax;
-          if (vo2 !== null && vo2 > 20 && vo2 < 95) item.vo2 = vo2;
+          if (stress !== null) item.stress = stress; if (steps !== null) item.steps = steps; if (cals !== null) item.calories = cals;
+          if (rhr !== null) item.rhr = rhr; if (bbMax !== null) item.bbMax = bbMax; if (vo2 !== null && vo2 > 20 && vo2 < 95) item.vo2 = vo2;
         }
       }
       return byDate;
@@ -820,30 +903,17 @@
       if (direct && direct > 0) return direct;
       const splits = Array.isArray(raw.splits) ? raw.splits : Array.isArray(raw.lapDTOs) ? raw.lapDTOs : [];
       let accDist = 0, accTime = 0;
-      for (const s of splits) {
-        const d = pickNum(s, ["distance", "distanceInMeters"]) || 0;
-        const t = pickNum(s, ["duration", "elapsedDuration", "movingDuration"]) || 0;
-        accDist += d; accTime += t;
-        if (accDist >= 21097) return accTime;
-      }
+      for (const s of splits) { accDist += pickNum(s, ["distance", "distanceInMeters"]) || 0; accTime += pickNum(s, ["duration", "elapsedDuration", "movingDuration"]) || 0; if (accDist >= 21097) return accTime; }
       return null;
     }
 
     function extractBest1kSec(runs) {
       let best = null;
       for (const r of runs) {
-        const raw = r.raw_data || {};
-        const f1k = pickNum(raw, ["fastestSplit_1000", "bestSplit_1000"]);
+        const raw = r.raw_data || {}, f1k = pickNum(raw, ["fastestSplit_1000", "bestSplit_1000"]);
         if (f1k && f1k > 0 && (!best || f1k < best.sec)) best = { sec: f1k, run: r, tag: "Garmin PR 1K" };
         const splits = Array.isArray(raw.splits) ? raw.splits : Array.isArray(raw.lapDTOs) ? raw.lapDTOs : [];
-        for (const s of splits) {
-          const d = pickNum(s, ["distance", "distanceInMeters"]) || 0;
-          const t = pickNum(s, ["duration", "elapsedDuration"]) || 0;
-          if (d >= 900 && d <= 1200 && t > 120) {
-            const norm = t * (1000 / d);
-            if (!best || norm < best.sec) best = { sec: norm, run: r, tag: "split 1K" };
-          }
-        }
+        for (const s of splits) { const d = pickNum(s, ["distance", "distanceInMeters"]) || 0, t = pickNum(s, ["duration", "elapsedDuration"]) || 0; if (d >= 900 && d <= 1200 && t > 120) { const norm = t * (1000 / d); if (!best || norm < best.sec) best = { sec: norm, run: r, tag: "split 1K" }; } }
       }
       return best;
     }
@@ -855,8 +925,7 @@
         const raw = a.raw_data || {};
         const s = pickNum(raw, ["lactateThresholdSpeed", "ltSpeed", "anaerobicThresholdSpeed"]);
         const h = pickNum(raw, ["lactateThresholdHeartRate", "ltHeartRate", "anaerobicThresholdHeartRate"]);
-        if (s && s > 0 && !ltPaceSecKm) ltPaceSecKm = 1000 / s;
-        if (h && h > 0 && !ltHr) ltHr = h;
+        if (s && s > 0 && !ltPaceSecKm) ltPaceSecKm = 1000 / s; if (h && h > 0 && !ltHr) ltHr = h;
       }
       const marathonRefSec = 3 * 3600 + 43 * 60 + 50;
       const predSecMap = { "5K": Math.round(marathonRefSec * 0.095), "10K": Math.round(marathonRefSec * 0.198), "21K": Math.round(marathonRefSec * 0.455), "42K": marathonRefSec };
@@ -869,10 +938,8 @@
       }
       const findBestRun = (minKm, maxKm) => { const matches = runs.filter(r => { const km = (r.raw_data.distance || 0) / 1000; return km >= minKm && km <= maxKm; }); return matches.length ? matches.reduce((a, b) => a.raw_data.duration < b.raw_data.duration ? a : b) : null; };
       const marathonRun = findBestRun(40, 45), halfRun = findBestRun(20, 22.5), tenKRun = findBestRun(9.5, 11), fiveKRun = findBestRun(4.7, 5.5);
-      const best1k = extractBest1kSec(runs);
-      const halfSplitSec = !halfRun && marathonRun ? extractHalfSplitSec(marathonRun) : null;
+      const best1k = extractBest1kSec(runs), halfSplitSec = !halfRun && marathonRun ? extractHalfSplitSec(marathonRun) : null;
       const longestRun = runs.reduce((b, r) => (!b || (r.raw_data.distance||0) > (b.raw_data.distance||0)) ? r : b, null);
-
       const records = [
         { key: "1K", label: "1K", value: best1k ? fmtDurationFromSec(best1k.sec) : "Sin registro", meta: best1k ? `${(best1k.run.start_time||"").slice(0,10)} · ${best1k.tag}` : "—", query: best1k?.run?.raw_data?.activityName || "" },
         { key: "5K", label: "5K", value: fiveKRun ? fmtDurationFromSec(fiveKRun.raw_data.duration) : "Sin registro", meta: fiveKRun ? (fiveKRun.start_time||"").slice(0,10) : "—", query: fiveKRun?.raw_data?.activityName || "" },
@@ -1013,19 +1080,8 @@
           const upperSeries = keys.map(k => aggMap.get(k).hrvBaseHigh ?? (hrvBand ? Number(hrvBand.high.toFixed(1)) : null));
           const lowerSeries = keys.map(k => aggMap.get(k).hrvBaseLow ?? (hrvBand ? Number(hrvBand.low.toFixed(1)) : null));
           if (upperSeries.some(v => v !== null) && lowerSeries.some(v => v !== null)) {
-            datasets.push({
-              label: "Baseline HRV",
-              data: upperSeries,
-              borderColor: "rgba(56, 189, 248, 0.55)",
-              backgroundColor: "rgba(56, 189, 248, 0.14)",
-              borderDash: [4, 4], pointRadius: 0, spanGaps: true, fill: "+1", yAxisID: "y",
-            });
-            datasets.push({
-              label: "_base_low",
-              data: lowerSeries,
-              borderColor: "rgba(56, 189, 248, 0.45)",
-              borderDash: [4, 4], pointRadius: 0, spanGaps: true, fill: false, yAxisID: "y",
-            });
+            datasets.push({ label: "Baseline HRV", data: upperSeries, borderColor: "rgba(56, 189, 248, 0.55)", backgroundColor: "rgba(56, 189, 248, 0.14)", borderDash: [4, 4], pointRadius: 0, spanGaps: true, fill: "+1", yAxisID: "y" });
+            datasets.push({ label: "_base_low", data: lowerSeries, borderColor: "rgba(56, 189, 248, 0.45)", borderDash: [4, 4], pointRadius: 0, spanGaps: true, fill: false, yAxisID: "y" });
           }
         }
         const scales = { x: { ticks: { color: tick, maxTicksLimit: 7 }, grid: { color: grid } }, y: { type: "linear", position: "left", ticks: { color: tick }, grid: { color: grid } } };
@@ -1036,12 +1092,7 @@
             responsive: true, maintainAspectRatio: false,
             plugins: { legend: { labels: { color: tick, filter: (item) => item.text !== "_base_low" } } },
             scales,
-            onClick: (_e, elements) => {
-              const idx = elements?.[0]?.index;
-              if (idx === undefined) return;
-              const k = keys[idx] || "";
-              jumpToTableFilter({ query: k.slice(0, 7) });
-            }
+            onClick: (_e, elements) => { const idx = elements?.[0]?.index; if (idx === undefined) return; jumpToTableFilter({ query: (keys[idx] || "").slice(0, 7) }); }
           }
         };
         chartConfigsCache.set(group.id, { title: `${titles} (${gMode})`, cfg });
@@ -1109,12 +1160,7 @@
           responsive: true, maintainAspectRatio: false,
           plugins: { legend: { labels: { color: tick } }, tooltip: { callbacks: { label: (ctx) => ctx.datasetIndex === 0 ? (realKmVals[ctx.dataIndex] > 0 ? `Distancia: ${realKmVals[ctx.dataIndex]} km` : "Distancia: 0 km (sin km · trackeada)") : `FC prom: ${ctx.parsed.y ?? "-"} bpm`, afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Fecha: ${(a.start_time || "").slice(0,10)} · ${normalizeActivityType(a.activity_type)}` : ""; } } } },
           scales: { x: { ticks: { color: tick, maxTicksLimit: 14 }, grid: { color: grid } }, y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } }, y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } } },
-          onClick: (_e, elements) => {
-            const idx = elements?.[0]?.index;
-            if (idx === undefined) return;
-            const d = (actSorted[idx]?.start_time || "").slice(0, 10);
-            if (d) jumpToTableFilter({ type: "", query: d });
-          }
+          onClick: (_e, elements) => { const idx = elements?.[0]?.index; if (idx === undefined) return; const d = (actSorted[idx]?.start_time || "").slice(0, 10); if (d) jumpToTableFilter({ type: "", query: d }); }
         }
       };
       chartConfigsCache.set("acts", { title: "Distancia vs Pulsaciones", cfg: actsCfg });
@@ -1147,16 +1193,12 @@
       const pageRows = rows.slice((currentPage - 1) * size, currentPage * size);
       els.actsBody.innerHTML = pageRows.map(a => {
         const raw = a.raw_data || {}, km = raw.distance ? (raw.distance / 1000).toFixed(1) : "0";
-        const aid = String(raw.activityId || a.id || "");
-        const isRace = isRealRaceActivity(a);
-        const isManual = aid && aid in raceOverrides;
+        const aid = String(raw.activityId || a.id || ""), isRace = isRealRaceActivity(a), isManual = aid && aid in raceOverrides;
         return `<tr>
           <td>${(a.start_time || "").slice(0, 10)}</td>
           <td>${normalizeActivityType(a.activity_type)}</td>
           <td class="col-name" title="${escapeHtml(raw.activityName || "")}">${escapeHtml(raw.activityName || "-")}</td>
-          <td>${km}</td>
-          <td>${raw.averageHR ?? "-"}</td>
-          <td>${fmtPace(raw.averageSpeed)}</td>
+          <td>${km}</td><td>${raw.averageHR ?? "-"}</td><td>${fmtPace(raw.averageSpeed)}</td>
           <td><button class="race-toggle ${isRace ? "on" : ""} ${isManual ? "manual" : ""}" onclick="toggleRaceOverride('${escapeHtml(aid)}')" title="Marcar/desmarcar carrera oficial">${isRace ? "🏆" : "○"}</button></td>
         </tr>`;
       }).join("") || `<tr><td colspan="7">Sin actividades.</td></tr>`;
@@ -1168,7 +1210,7 @@
     function renderFilteredView() {
       const bounds = getDateBounds(), gMode = resolveGranularity(bounds, "auto");
       els.kpiGranLabel.textContent = gMode.toUpperCase();
-      const dailyMap = buildDailyHealthMap(allHealth), hrvBand = computeHrvBand(dailyMap);
+      const dailyMap = buildDailyHealthMap(allHealth), hrvBand = computeHrvBand(dailyMap), sleepMap = extractSleepDetailsMap(allHealth);
       const dates = [...dailyMap.keys()].filter(d => dateInFilter(d, bounds)).sort();
       const { keys, map: aggMap } = aggregateDailyMap(dailyMap, dates, gMode);
       const filteredActs = allActs.filter(a => dateInFilter((a.start_time || "").slice(0, 10), bounds));
@@ -1192,6 +1234,7 @@
       else { els.kpiHrvAvg.textContent = "HRV: - vs base"; }
 
       renderCharts(dailyMap, dates, bounds, filteredActs, hrvBand);
+      renderSleepSummary(sleepMap, bounds);
       renderActivitiesTable(filteredActs);
       renderPersonalRecords(dailyMap, allActs);
       renderTrainingPlanSection();
@@ -1240,13 +1283,13 @@
     }
 
     function buildAiContextSummary() {
-      const bounds = getDateBounds(), gMode = resolveGranularity(bounds, "auto"), dailyMap = buildDailyHealthMap(allHealth);
+      const bounds = getDateBounds(), gMode = resolveGranularity(bounds, "auto"), dailyMap = buildDailyHealthMap(allHealth), sleepMap = extractSleepDetailsMap(allHealth);
       const dates = [...dailyMap.keys()].filter(d => dateInFilter(d, bounds)).sort();
       const { keys, map: aggMap } = aggregateDailyMap(dailyMap, dates, gMode);
       const pickArr = (prop) => keys.map(k => aggMap.get(k)[prop]).filter(v => v !== null);
       const avgVal = (arr) => arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1)) : null;
       const filteredActs = allActs.filter(a => dateInFilter((a.start_time || "").slice(0, 10), bounds)).slice(0, 20).map(a => ({ date: (a.start_time || "").slice(0, 10), type: normalizeActivityType(a.activity_type), km: a.raw_data?.distance ? Number((a.raw_data.distance / 1000).toFixed(2)) : 0, avgHR: a.raw_data?.averageHR ?? null, pace: fmtPace(a.raw_data?.averageSpeed) }));
-      return { range: bounds, selectedMonths: [...selectedMonths], granularity: gMode, healthPoints: keys.length, hrvBand: computeHrvBand(dailyMap), raceMetrics: computeRaceMetrics(allActs), averages: { hrv: avgVal(pickArr("hrv")), sleepScore: avgVal(pickArr("sleep")), stress: avgVal(pickArr("stress")), restingHR: avgVal(pickArr("rhr")), bodyBatteryMax: avgVal(pickArr("bbMax")), steps: avgVal(pickArr("steps")), vo2Max: avgVal(pickArr("vo2").slice(-3)) }, recentActivities: filteredActs };
+      return { range: bounds, selectedMonths: [...selectedMonths], granularity: gMode, healthPoints: keys.length, hrvBand: computeHrvBand(dailyMap), raceMetrics: computeRaceMetrics(allActs), latestSleep: sleepMap.get(selectedSleepDate) || null, averages: { hrv: avgVal(pickArr("hrv")), sleepScore: avgVal(pickArr("sleep")), stress: avgVal(pickArr("stress")), restingHR: avgVal(pickArr("rhr")), bodyBatteryMax: avgVal(pickArr("bbMax")), steps: avgVal(pickArr("steps")), vo2Max: avgVal(pickArr("vo2").slice(-3)) }, recentActivities: filteredActs };
     }
 
     async function askAiCoach(customQuestion) {
