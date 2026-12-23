@@ -65,91 +65,52 @@
     }
 
     #ptrOrb {
-      position: fixed;
-      top: calc(10px + env(safe-area-inset-top));
-      left: 50%;
-      transform: translate(-50%, -80px);
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--card);
-      backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--border);
-      box-shadow: 0 10px 26px rgba(0,0,0,0.35);
-      display: grid;
-      place-items: center;
-      z-index: 999;
-      transition: transform 0.2s var(--ease);
-      pointer-events: none;
+      position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%;
+      transform: translate(-50%, -80px); width: 44px; height: 44px; border-radius: 50%;
+      background: var(--card); backdrop-filter: var(--glass-blur); border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.35); display: grid; place-items: center; z-index: 999;
+      transition: transform 0.2s var(--ease); pointer-events: none;
     }
     #ptrOrb.active { transform: translate(-50%, 0); }
     #ptrOrb.spinning svg { animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     header {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding: 12px 14px;
-      border-radius: 18px;
-      background: var(--card);
-      backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; padding: 12px 14px; border-radius: 18px;
+      background: var(--card); backdrop-filter: var(--glass-blur); border: 1px solid var(--border);
       box-shadow: 0 12px 32px rgba(0,0,0,0.18);
     }
     .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .app-icon {
-      width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto;
-      cursor: pointer; transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+      width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto; cursor: pointer;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
       box-shadow: 0 6px 18px rgba(0,0,0,0.28);
     }
     .app-icon:hover { transform: scale(1.07) rotate(-2deg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
     h1 { margin: 0; font-size: 1.24rem; letter-spacing: -0.01em; }
     h3 { margin: 0; font-size: 0.94rem; letter-spacing: -0.01em; }
-    .badge {
-      font-size: 0.7rem;
-      padding: 2px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--input-bg);
-      color: var(--muted);
-    }
+    .badge { font-size: 0.7rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); }
     .badge.km-pill {
       background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent-2) 18%, transparent));
-      color: var(--text);
-      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-      font-weight: 700;
+      color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, transparent); font-weight: 700;
     }
-    .badge.update-available {
-      background: var(--warn); color: #0f172a; border-color: var(--warn); font-weight: 700; cursor: pointer;
-    }
+    .badge.update-available { background: var(--warn); color: #0f172a; border-color: var(--warn); font-weight: 700; cursor: pointer; }
     .meta { color: var(--muted); font-size: 0.8rem; }
     .controls, .presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     input, button, select {
-      background: var(--input-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 11px;
-      font-size: 0.82rem;
-      transition: all 0.2s var(--ease);
+      background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 11px; font-size: 0.82rem; transition: all 0.2s var(--ease);
     }
     button { cursor: pointer; background: var(--card); }
     button:hover { background: var(--card-hover); transform: translateY(-1px); }
     button:active { transform: scale(0.97); }
     button.primary {
-      background: linear-gradient(135deg, var(--accent), #0284c7);
-      color: #ffffff; font-weight: 600; border: none;
+      background: linear-gradient(135deg, var(--accent), #0284c7); color: #ffffff; font-weight: 600; border: none;
       box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
     }
     [data-theme="dark"] button.primary { color: #061018; }
-    button.preset.active {
-      background: linear-gradient(135deg, var(--accent), #0284c7);
-      color: #061018; border-color: transparent; font-weight: 600;
-    }
+    button.preset.active { background: linear-gradient(135deg, var(--accent), #0284c7); color: #061018; border-color: transparent; font-weight: 600; }
     [data-theme="light"] button.preset.active { color: #ffffff; }
     button.mini, select.mini { padding: 4px 8px; font-size: 0.72rem; border-radius: 8px; }
 
@@ -165,61 +126,49 @@
     .multi-item:hover { background: var(--card-hover); }
     .multi-actions { display: flex; justify-content: space-between; gap: 6px; padding-top: 6px; margin-top: 4px; border-top: 1px solid var(--border); }
 
-    .panel {
-      background: var(--card); backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--border); border-radius: 16px; padding: 10px 13px; margin-bottom: 12px;
-    }
+    .panel { background: var(--card); backdrop-filter: var(--glass-blur); border: 1px solid var(--border); border-radius: 16px; padding: 10px 13px; margin-bottom: 12px; }
     .filter-compact { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .filter-advanced { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    .grid-kpis {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 9px; margin-bottom: 12px;
-    }
+    .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; margin-bottom: 12px; }
     .card {
-      background: var(--card); backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--border); border-radius: 18px; padding: 13px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.14);
+      background: var(--card); backdrop-filter: var(--glass-blur); border: 1px solid var(--border);
+      border-radius: 18px; padding: 13px; box-shadow: 0 10px 28px rgba(0,0,0,0.14);
       transition: transform 0.25s var(--ease), border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
     }
-    .kpi-card {
-      cursor: pointer;
-      background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 8%, transparent), var(--card));
-    }
-    .kpi-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 14px 30px rgba(0,0,0,0.22); }
+    .card.span-full { grid-column: 1 / -1; }
+    .kpi-card { cursor: pointer; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 8%, transparent), var(--card)); }
+    .kpi-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
     .kpi-label { color: var(--muted); font-size: 0.69rem; text-transform: uppercase; letter-spacing: .05em; }
     .kpi-val { font-size: 1.28rem; font-weight: 700; margin-top: 4px; }
     .kpi-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
-    .grid-charts {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(315px, 1fr));
-      gap: 12px; margin-bottom: 12px;
-    }
+    .grid-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(315px, 1fr)); gap: 12px; margin-bottom: 12px; }
     .draggable-card.dragging { opacity: 0.55; transform: scale(0.985); z-index: 20; }
     .draggable-card.drag-over { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
-    .handle {
-      touch-action: none; user-select: none; cursor: grab; padding: 3px 8px;
-      border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-size: 0.72rem;
-    }
+    .handle { touch-action: none; user-select: none; cursor: grab; padding: 3px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-size: 0.72rem; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-    .drag-hint { color: var(--muted); font-size: 0.7rem; }
     .chart-box { position: relative; height: 225px; }
+    .chart-box.tall { height: 280px; }
 
     .chart-summary {
-      margin-top: 8px; padding: 7px 10px; border-radius: 12px;
-      background: var(--input-bg); border: 1px solid var(--border);
-      font-size: 0.73rem; line-height: 1.4; color: var(--muted);
+      margin-top: 8px; padding: 7px 10px; border-radius: 12px; background: var(--input-bg);
+      border: 1px solid var(--border); font-size: 0.73rem; line-height: 1.4; color: var(--muted);
       display: flex; flex-direction: column; gap: 3px;
     }
     .summary-line { white-space: normal; overflow-wrap: anywhere; }
     .summary-line strong { color: var(--text); }
 
     .pred-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .pred-stat {
-      flex: 1 1 120px; padding: 7px 10px; border-radius: 12px;
-      background: var(--input-bg); border: 1px solid var(--border);
-    }
+    .pred-stat { flex: 1 1 115px; padding: 7px 10px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); cursor: pointer; }
     .pred-stat.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--input-bg)); }
+
+    /* Récords personales */
+    .records-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .record-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin-top: 8px; }
+    .record-item { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; }
+    .record-val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .record-meta { font-size: 0.69rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 8px; }
     .plan-session { background: var(--input-bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; font-size: 0.8rem; }
@@ -236,11 +185,8 @@
 
     .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
     pre { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow: auto; max-height: 280px; font-size: 0.75rem; color: var(--text); }
-    .status-ok { color: var(--ok); }
-    .status-warn { color: var(--warn); }
-    .status-err { color: var(--danger); }
+    .status-ok { color: var(--ok); } .status-warn { color: var(--warn); } .status-err { color: var(--danger); }
 
-    /* Botón flotante y drawer orgánico */
     #aiFab {
       position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 1000;
       border: none; border-radius: 999px; padding: 12px 19px; font-weight: 700; font-size: 0.9rem;
@@ -283,7 +229,6 @@
     #pdfFallbackModal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92); z-index: 1300; display: none; flex-direction: column; padding: calc(14px + env(safe-area-inset-top)) 14px; }
     #pdfFallbackModal.open { display: flex; }
     #pdfFallbackBox { flex: 1; overflow: auto; background: #fff; color: #0f172a; border-radius: 14px; padding: 16px; }
-
     #printTableSection { display: none; }
 
     @media (max-width: 640px) {
@@ -293,14 +238,13 @@
       .chart-summary { font-size: 0.69rem; }
       #aiDrawer { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
     }
-
     @media print {
       @page { size: landscape; margin: 8mm; }
       body { background: #fff !important; color: #000 !important; padding: 0 !important; overflow: visible !important; }
       #ptrOrb, #fsModal, #pdfFallbackModal, #aiFab, #aiDrawer, #aiBackdrop, header .controls, .panel, details, .pagination, .table-controls, .no-print, .mini, .handle, .drag-hint, #activitiesSection { display: none !important; }
-      .grid-charts { display: block !important; }
+      .grid-charts, .records-grid { display: block !important; }
       .card { background: #fff !important; color: #000 !important; border: 1px solid #cbd5e1 !important; break-inside: avoid !important; margin-bottom: 10px !important; }
-      .chart-box { height: 210px !important; width: 100% !important; }
+      .chart-box, .chart-box.tall { height: 210px !important; width: 100% !important; }
       .summary-line { white-space: normal !important; color: #0f172a !important; }
       #printTableSection { display: block !important; }
       #printTableSection table { font-size: 0.72rem; width: 100%; border-collapse: collapse; }
@@ -323,8 +267,7 @@
         <svg class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" viewBox="0 0 512 512" aria-label="Cambiar tema Claro/Oscuro">
           <rect width="512" height="512" rx="112" fill="#0b0f17"/>
           <rect x="128" y="92" width="320" height="236" rx="28" fill="#f8fafc" stroke="#0f172a" stroke-width="18"/>
-          <polyline fill="none" stroke="#0f172a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"
-            points="126,256 196,174 276,238 352,158"/>
+          <polyline fill="none" stroke="#0f172a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" points="126,256 196,174 276,238 352,158"/>
           <circle cx="126" cy="256" r="24" fill="#ef4444" stroke="#0f172a" stroke-width="12"/>
           <circle cx="196" cy="174" r="24" fill="#f59e0b" stroke="#0f172a" stroke-width="12"/>
           <circle cx="276" cy="238" r="24" fill="#84cc16" stroke="#0f172a" stroke-width="12"/>
@@ -339,7 +282,7 @@
           <circle cx="164" cy="356" r="102" fill="none" stroke="#0f172a" stroke-width="18"/>
         </svg>
         <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.11.0</span>
+        <span id="versionBadge" class="badge">v2.12.0</span>
         <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión · Actualizar</button>
       </div>
       <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Toca el ícono para tema · Configura Supabase para cargar.</div>
@@ -407,27 +350,12 @@
 
   <section class="grid-charts" id="healthChartsGrid"></section>
 
+  <!-- Fila 1: Tipos de Actividad + Predicción de Carrera | Fila 2: Distancia vs FC ancho completo -->
   <section class="grid-charts">
     <div class="card">
       <div class="card-top">
-        <div class="title-row" style="gap:6px;">
-          <h3>Distancia vs Pulsaciones</h3>
-          <span class="badge km-pill" id="badgeGrandTotalKm">0.0 km</span>
-        </div>
-        <div class="controls">
-          <button class="mini" data-expand="acts">⛶</button>
-        </div>
-      </div>
-      <div class="chart-box"><canvas id="chartActs"></canvas></div>
-      <div class="chart-summary" id="summaryActs">-</div>
-    </div>
-
-    <div class="card">
-      <div class="card-top">
         <h3>Tipos de Actividad</h3>
-        <div class="controls">
-          <button class="mini" data-expand="pie">⛶</button>
-        </div>
+        <div class="controls"><button class="mini" data-expand="pie">⛶</button></div>
       </div>
       <div class="chart-box"><canvas id="chartPie"></canvas></div>
       <div class="chart-summary" id="summaryPie">-</div>
@@ -444,8 +372,32 @@
         </div>
       </div>
       <div class="pred-pill-row" id="predCardsRow"></div>
-      <div class="chart-box" style="height:165px;"><canvas id="chartPred"></canvas></div>
+      <div class="chart-box" style="height:160px;"><canvas id="chartPred"></canvas></div>
       <div class="chart-summary" id="summaryPred">-</div>
+    </div>
+
+    <div class="card span-full">
+      <div class="card-top">
+        <div class="title-row" style="gap:6px;">
+          <h3>Distancia vs Pulsaciones (Histórico completo)</h3>
+          <span class="badge km-pill" id="badgeGrandTotalKm">0.0 km</span>
+        </div>
+        <div class="controls"><button class="mini" data-expand="acts">⛶</button></div>
+      </div>
+      <div class="chart-box tall"><canvas id="chartActs"></canvas></div>
+      <div class="chart-summary" id="summaryActs">-</div>
+    </div>
+  </section>
+
+  <!-- Récords Personales: Pasos y Carreras -->
+  <section class="records-grid" id="personalRecordsSection">
+    <div class="card">
+      <div class="card-top"><h3>Récords Personales · Pasos</h3><span class="badge">Histórico</span></div>
+      <div class="record-list" id="stepRecordsGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-top"><h3>Récords Personales · Carreras</h3><span class="badge">Mejor marca / estimada</span></div>
+      <div class="record-list" id="runRecordsGrid"></div>
     </div>
   </section>
 
@@ -501,21 +453,13 @@
     </div>
     <div class="pagination">
       <span id="pageInfo">-</span>
-      <div class="controls">
-        <button id="prevPage">←</button>
-        <button id="nextPage">→</button>
-      </div>
+      <div class="controls"><button id="prevPage">←</button><button id="nextPage">→</button></div>
     </div>
   </section>
 
   <section class="card" id="printTableSection">
     <h3>Actividades completas (rango filtrado)</h3>
-    <table>
-      <thead>
-        <tr><th>Fecha</th><th>Tipo</th><th>Nombre</th><th>Km</th><th>FC prom</th><th>Ritmo</th></tr>
-      </thead>
-      <tbody id="printActsBody"></tbody>
-    </table>
+    <table><thead><tr><th>Fecha</th><th>Tipo</th><th>Nombre</th><th>Km</th><th>FC prom</th><th>Ritmo</th></tr></thead><tbody id="printActsBody"></tbody></table>
   </section>
 
   <details class="card no-print" style="cursor:pointer;">
@@ -529,14 +473,9 @@
   <aside id="aiDrawer" class="no-print" aria-label="Chat Coach IA">
     <div class="ai-drawer-head">
       <div class="ai-drawer-title"><span class="ai-dot"></span> Coach IA</div>
-      <div class="controls">
-        <button id="btnAiRefresh" class="mini" title="Recargar historial">↻</button>
-        <button id="btnAiClose" class="mini">Cerrar</button>
-      </div>
+      <div class="controls"><button id="btnAiRefresh" class="mini" title="Recargar historial">↻</button><button id="btnAiClose" class="mini">Cerrar</button></div>
     </div>
-    <div class="ai-messages" id="aiMessages">
-      <div class="ai-bubble meta-note">Orientación basada en tus métricas filtradas (no diagnóstico médico).</div>
-    </div>
+    <div class="ai-messages" id="aiMessages"><div class="ai-bubble meta-note">Orientación basada en tus métricas filtradas (no diagnóstico médico).</div></div>
     <div class="ai-chips">
       <button class="ai-chip" data-ai-q="Analiza mi recuperación y fatiga en este periodo.">Fatiga / recup.</button>
       <button class="ai-chip" data-ai-q="¿Qué entrenamiento me sugieres para mañana según mi carga reciente?">Sesión mañana</button>
@@ -549,26 +488,11 @@
     </div>
   </aside>
 
-  <div id="fsModal" aria-modal="true">
-    <div class="fs-stage">
-      <div class="fs-head">
-        <h3 id="fsTitle">Gráfica</h3>
-        <button id="fsClose" class="primary">Cerrar (ESC)</button>
-      </div>
-      <div class="fs-body"><canvas id="fsCanvas"></canvas></div>
-    </div>
-  </div>
-
-  <div id="pdfFallbackModal" aria-modal="true">
-    <div class="fs-head" style="color:#fff;">
-      <h3>Vista imprimible (respaldo móvil)</h3>
-      <button id="pdfFallbackClose" class="primary">Cerrar</button>
-    </div>
-    <div id="pdfFallbackBox"></div>
-  </div>
+  <div id="fsModal" aria-modal="true"><div class="fs-stage"><div class="fs-head"><h3 id="fsTitle">Gráfica</h3><button id="fsClose" class="primary">Cerrar (ESC)</button></div><div class="fs-body"><canvas id="fsCanvas"></canvas></div></div></div>
+  <div id="pdfFallbackModal" aria-modal="true"><div class="fs-head" style="color:#fff;"><h3>Vista imprimible (respaldo móvil)</h3><button id="pdfFallbackClose" class="primary">Cerrar</button></div><div id="pdfFallbackBox"></div></div>
 
   <script>
-    const APP_VERSION = "2.11.0";
+    const APP_VERSION = "2.12.0";
 
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
@@ -584,28 +508,47 @@
       "Cycling": "#f59e0b", "Walking": "#14b8a6", "Yoga": "#f97316",
     };
 
-    window.addEventListener("error", (ev) => {
-      const st = document.getElementById("statusText");
-      if (st) st.innerHTML = `<span class="status-err">Error JS: ${ev.message}</span>`;
-    });
+    // Plugin para imprimir % dentro de segmentos grandes del Pie/Doughnut
+    const piePctPlugin = {
+      id: "piePctPlugin",
+      afterDatasetsDraw(chart) {
+        if (chart.config.type !== "doughnut") return;
+        const ds = chart.data.datasets?.[0];
+        if (!ds) return;
+        const total = ds.data.reduce((a, b) => a + (Number(b) || 0), 0);
+        if (!total) return;
+        const meta = chart.getDatasetMeta(0);
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        meta.data.forEach((arc, i) => {
+          const val = Number(ds.data[i]) || 0;
+          const pct = (val / total) * 100;
+          if (pct >= 8) {
+            const pos = arc.tooltipPosition();
+            ctx.fillText(`${pct.toFixed(0)}%`, pos.x, pos.y);
+          }
+        });
+        ctx.restore();
+      }
+    };
+    Chart.register(piePctPlugin);
+
+    window.addEventListener("error", (ev) => { const st = document.getElementById("statusText"); if (st) st.innerHTML = `<span class="status-err">Error JS: ${ev.message}</span>`; });
 
     (function setupAppIcons() {
-      const svgEl = document.querySelector(".app-icon");
-      if (!svgEl) return;
+      const svgEl = document.querySelector(".app-icon"); if (!svgEl) return;
       const xml = new XMLSerializer().serializeToString(svgEl);
       const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
       const img = new Image();
       img.onload = () => {
         const makePng = (size) => { const c = document.createElement("canvas"); c.width = size; c.height = size; c.getContext("2d").drawImage(img, 0, 0, size, size); return c.toDataURL("image/png"); };
         const png180 = makePng(180), png512 = makePng(512);
-        document.getElementById("favIcon").href = png180;
-        document.getElementById("appleIcon").href = png180;
-        const manifest = {
-          name: "Garmin Connect Dashboard", short_name: "Garmin DB",
-          start_url: new URL("./index.html", location.href).href, scope: new URL("./", location.href).href,
-          display: "standalone", background_color: "#0b0f17", theme_color: "#0b0f17",
-          icons: [{ src: png180, sizes: "180x180", type: "image/png", purpose: "any" }, { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
-        };
+        document.getElementById("favIcon").href = png180; document.getElementById("appleIcon").href = png180;
+        const manifest = { name: "Garmin Connect Dashboard", short_name: "Garmin DB", start_url: new URL("./index.html", location.href).href, scope: new URL("./", location.href).href, display: "standalone", background_color: "#0b0f17", theme_color: "#0b0f17", icons: [{ src: png180, sizes: "180x180", type: "image/png", purpose: "any" }, { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" }] };
         document.getElementById("manifestLink").href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
         URL.revokeObjectURL(url);
       };
@@ -613,23 +556,14 @@
     })();
 
     function bindClearTooltipOnBlank(chart) {
-      const canvas = chart?.canvas;
-      if (!canvas) return;
+      const canvas = chart?.canvas; if (!canvas) return;
       const clearIfEmpty = (clientX, clientY) => {
         const rect = canvas.getBoundingClientRect();
-        const fakeEv = { type: "click", x: clientX - rect.left, y: clientY - rect.top, native: null };
-        const hit = chart.getElementsAtEventForMode(fakeEv, "nearest", { intersect: true }, true);
-        if (!hit.length) {
-          chart.setActiveElements([]);
-          chart.tooltip.setActiveElements([], { x: 0, y: 0 });
-          chart.update("none");
-        }
+        const hit = chart.getElementsAtEventForMode({ type: "click", x: clientX - rect.left, y: clientY - rect.top, native: null }, "nearest", { intersect: true }, true);
+        if (!hit.length) { chart.setActiveElements([]); chart.tooltip.setActiveElements([], { x: 0, y: 0 }); chart.update("none"); }
       };
       canvas.addEventListener("click", (e) => clearIfEmpty(e.clientX, e.clientY));
-      canvas.addEventListener("touchend", (e) => {
-        const t = e.changedTouches?.[0];
-        if (t) setTimeout(() => clearIfEmpty(t.clientX, t.clientY), 60);
-      }, { passive: true });
+      canvas.addEventListener("touchend", (e) => { const t = e.changedTouches?.[0]; if (t) setTimeout(() => clearIfEmpty(t.clientX, t.clientY), 60); }, { passive: true });
     }
 
     const els = {
@@ -642,6 +576,7 @@
       granularitySelect: document.getElementById("granularitySelect"), kpiGranLabel: document.getElementById("kpiGranLabel"),
       healthGrid: document.getElementById("healthChartsGrid"), summaryActs: document.getElementById("summaryActs"), summaryPie: document.getElementById("summaryPie"), summaryPred: document.getElementById("summaryPred"),
       badgeGrandTotalKm: document.getElementById("badgeGrandTotalKm"), predToggleGroup: document.getElementById("predToggleGroup"), predCardsRow: document.getElementById("predCardsRow"),
+      stepRecordsGrid: document.getElementById("stepRecordsGrid"), runRecordsGrid: document.getElementById("runRecordsGrid"),
       versionBadge: document.getElementById("versionBadge"), updateBadge: document.getElementById("updateBadge"), statusText: document.getElementById("statusText"),
       presetButtons: [...document.querySelectorAll(".preset[data-preset]")], filterYear: document.getElementById("filterYear"),
       customStart: document.getElementById("customStart"), customEnd: document.getElementById("customEnd"), rangeLabel: document.getElementById("rangeLabel"),
@@ -673,20 +608,19 @@
     let draggedGroupId = null;
 
     let trainingPlan = loadTrainingPlan();
-    function loadTrainingPlan() {
-      try { const saved = JSON.parse(localStorage.getItem("garmin_ai_training_plan_v1") || "null"); if (saved?.sessions?.length) return saved; } catch {}
-      return buildDefaultPlan("21K", "");
-    }
+    function loadTrainingPlan() { try { const saved = JSON.parse(localStorage.getItem("garmin_ai_training_plan_v1") || "null"); if (saved?.sessions?.length) return saved; } catch {} return buildDefaultPlan("21K", ""); }
     function saveTrainingPlan() { localStorage.setItem("garmin_ai_training_plan_v1", JSON.stringify(trainingPlan)); }
     function buildDefaultPlan(goal, raceDate) {
-      const sessions = [
-        { id: "s1", day: "Día 1", title: "Rodaje base Z2", sport: "Running", target: "8 km · FC 135-148 bpm", detail: "Ritmo conversacional.", done: false },
-        { id: "s2", day: "Día 2", title: "Fuerza + core", sport: "Strength Training", target: "40 min", detail: "Sentadilla, cadera y estabilidad.", done: false },
-        { id: "s3", day: "Día 3", title: "Umbral / Lactato", sport: "Running", target: goal === "42K" ? "12 km" : "8 km", detail: "Intervalos controlados cerca de LT.", done: false },
-        { id: "s4", day: "Día 4", title: "Pilates movilidad", sport: "Pilates", target: "35 min", detail: "Recuperación articular.", done: false },
-        { id: "s5", day: "Día 5", title: "Fondo largo", sport: "Running", target: goal === "42K" ? "24 km" : goal === "21K" ? "15 km" : "10 km", detail: "Simulación de carrera.", done: false },
-      ];
-      return { goal, raceDate: raceDate || "", updatedAt: new Date().toISOString(), sessions };
+      return {
+        goal, raceDate: raceDate || "", updatedAt: new Date().toISOString(),
+        sessions: [
+          { id: "s1", day: "Día 1", title: "Rodaje base Z2", sport: "Running", target: "8 km · FC 135-148 bpm", detail: "Ritmo conversacional.", done: false },
+          { id: "s2", day: "Día 2", title: "Fuerza + core", sport: "Strength Training", target: "40 min", detail: "Sentadilla, cadera y estabilidad.", done: false },
+          { id: "s3", day: "Día 3", title: "Umbral / Lactato", sport: "Running", target: goal === "42K" ? "12 km" : "8 km", detail: "Intervalos controlados cerca de LT.", done: false },
+          { id: "s4", day: "Día 4", title: "Pilates movilidad", sport: "Pilates", target: "35 min", detail: "Recuperación articular.", done: false },
+          { id: "s5", day: "Día 5", title: "Fondo largo", sport: "Running", target: goal === "42K" ? "24 km" : goal === "21K" ? "15 km" : "10 km", detail: "Simulación de carrera.", done: false },
+        ]
+      };
     }
 
     let healthGroups = loadGroups() || [
@@ -702,33 +636,23 @@
       const s = healthGroups.findIndex(g => g.id === srcId), d = healthGroups.findIndex(g => g.id === dstId);
       if (s === -1 || d === -1) return;
       healthGroups[d] = { ...healthGroups[d], metrics: [...new Set([...healthGroups[d].metrics, ...healthGroups[s].metrics])] };
-      healthGroups.splice(s, 1);
-      saveGroups(); renderFilteredView();
+      healthGroups.splice(s, 1); saveGroups(); renderFilteredView();
     }
 
     els.sbUrl.value = localStorage.getItem("garmin_sb_url") || "";
     els.sbKey.value = localStorage.getItem("garmin_sb_key") || "";
     els.versionBadge.textContent = `v${APP_VERSION}`;
 
-    function applyTheme(theme) {
-      document.documentElement.setAttribute("data-theme", theme);
-      localStorage.setItem("garmin_theme", theme);
-      if (allHealth.length || allActs.length) renderFilteredView();
-    }
+    function applyTheme(theme) { document.documentElement.setAttribute("data-theme", theme); localStorage.setItem("garmin_theme", theme); if (allHealth.length || allActs.length) renderFilteredView(); }
     applyTheme(localStorage.getItem("garmin_theme") || "dark");
     els.btnThemeIcon.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
     els.btnToggleFilters.addEventListener("click", () => { els.advancedFilters.style.display = els.advancedFilters.style.display === "none" ? "flex" : "none"; });
 
     (async function checkForUpdate() {
       try {
-        const res = await fetch(`./index.html?ts=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
+        const res = await fetch(`./index.html?ts=${Date.now()}`, { cache: "no-store" }); if (!res.ok) return;
         const m = (await res.text()).match(/const APP_VERSION = "([^"]+)"/);
-        if (m && m[1] !== APP_VERSION) {
-          els.updateBadge.textContent = `v${m[1]} · Actualizar`;
-          els.updateBadge.style.display = "inline-block";
-          els.updateBadge.onclick = () => location.reload();
-        }
+        if (m && m[1] !== APP_VERSION) { els.updateBadge.textContent = `v${m[1]} · Actualizar`; els.updateBadge.style.display = "inline-block"; els.updateBadge.onclick = () => location.reload(); }
       } catch {}
     })();
 
@@ -754,10 +678,7 @@
       if (override && override !== "auto") return override;
       if (els.granularitySelect.value !== "auto") return els.granularitySelect.value;
       const days = Math.max(1, (new Date(bounds.end) - new Date(bounds.start)) / 86400000);
-      if (days > 240) return "month";
-      if (days > 120) return "biweek";
-      if (days > 45) return "week";
-      return "day";
+      if (days > 240) return "month"; if (days > 120) return "biweek"; if (days > 45) return "week"; return "day";
     }
     function aggregateDailyMap(dailyMap, dates, mode) {
       if (mode === "day") return { keys: dates, map: dailyMap };
@@ -789,96 +710,14 @@
     const toIsoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const pickNum = (obj, paths) => { for (const p of paths) { const val = p.split(".").reduce((a, k) => (a && a[k] !== undefined ? a[k] : undefined), obj); if (typeof val === "number" && !Number.isNaN(val)) return val; } return null; };
     const fmtPace = (s) => { if (!s || s <= 0) return "-"; const sp = 1000 / s; return `${Math.floor(sp / 60)}:${Math.round(sp % 60).toString().padStart(2, "0")}`; };
-    const fmtDurationFromSec = (sec) => {
-      if (!sec || sec <= 0) return "-";
-      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60);
-      return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${m}:${String(s).padStart(2,"0")}`;
-    };
+    const fmtDurationFromSec = (sec) => { if (!sec || sec <= 0) return "-"; const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60); return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${m}:${String(s).padStart(2,"0")}`; };
     const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
     const getChartColors = () => { const d = document.documentElement.getAttribute("data-theme") === "dark"; return { grid: d ? "rgba(148,163,184,0.14)" : "rgba(15,23,42,0.1)", tick: d ? "#94a8c4" : "#475569" }; };
     const escapeHtml = (str) => String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
-    function computeLactateAndPredictions(acts) {
-      const runs = acts.filter(a => {
-        const t = normalizeActivityType(a.activity_type);
-        return (t === "Running" || t === "Trail Running" || t === "Treadmill") && (a.raw_data?.distance || 0) >= 3000 && (a.raw_data?.averageSpeed || 0) > 0;
-      });
-      // Buscar LT explícito si viene en raw_data
-      let ltPaceSecKm = null, ltHr = null;
-      for (const a of acts) {
-        const dLtSpeed = pickNum(a.raw_data || {}, ["lactateThresholdSpeed", "ltSpeed", "anaerobicThresholdSpeed"]);
-        const dLtHr = pickNum(a.raw_data || {}, ["lactateThresholdHeartRate", "ltHeartRate", "anaerobicThresholdHeartRate"]);
-        if (dLtSpeed && dLtSpeed > 0 && !ltPaceSecKm) ltPaceSecKm = 1000 / dLtSpeed;
-        if (dLtHr && dLtHr > 0 && !ltHr) ltHr = dLtHr;
-      }
-      if (!ltPaceSecKm && runs.length) {
-        const bestSpeed = Math.max(...runs.map(r => r.raw_data.averageSpeed));
-        // Aproximación conservadora de umbral de lactato (~92% de mejor velocidad sostenida)
-        ltPaceSecKm = 1000 / (bestSpeed * 0.92);
-      }
-      if (!ltHr && runs.length) {
-        const hrs = runs.map(r => r.raw_data.averageHR).filter(v => typeof v === "number" && v > 0);
-        if (hrs.length) ltHr = Math.round(Math.max(...hrs) * 0.96);
-      }
-      const baseSecPerKm = ltPaceSecKm ? ltPaceSecKm * 0.96 : 300; // ~5:00/km fallback si no hay carreras
-      const distances = { "5K": 5, "10K": 10, "21K": 21.0975, "42K": 42.195 };
-      const preds = {};
-      for (const [k, km] of Object.entries(distances)) {
-        const factor = k === "5K" ? 0.97 : k === "10K" ? 1.0 : k === "21K" ? 1.05 : 1.11;
-        const secPerKm = baseSecPerKm * factor;
-        preds[k] = { km, secPerKm, paceStr: `${Math.floor(secPerKm/60)}:${String(Math.round(secPerKm%60)).padStart(2,"0")}/km`, totalSec: secPerKm * km, timeStr: fmtDurationFromSec(secPerKm * km) };
-      }
-      return {
-        ltPaceStr: ltPaceSecKm ? `${Math.floor(ltPaceSecKm/60)}:${String(Math.round(ltPaceSecKm%60)).padStart(2,"0")}/km` : "-",
-        ltHr: ltHr ? `${Math.round(ltHr)} bpm` : "FC: - bpm",
-        preds,
-        estimated: !acts.some(a => a.raw_data?.lactateThresholdHeartRate),
-      };
-    }
-
-    function renderTrainingPlanSection() {
-      els.raceGoalSelect.value = trainingPlan.goal || "21K";
-      els.raceDateInput.value = trainingPlan.raceDate || "";
-      const detected = [...new Set(allActs.map(a => a.raw_data?.workoutName || a.raw_data?.trainingPlanName || a.raw_data?.planName).filter(Boolean))].slice(0, 4);
-      els.garminDetectedPlan.innerHTML = detected.length
-        ? `<strong>Plan detectado en Garmin:</strong> ${escapeHtml(detected.join(" · "))}`
-        : `<strong>Plan activo:</strong> Objetivo <strong>${escapeHtml(trainingPlan.goal)}</strong>${trainingPlan.raceDate ? ` · Carrera: ${escapeHtml(trainingPlan.raceDate)}` : ""}`;
-      const doneCount = trainingPlan.sessions.filter(s => s.done).length;
-      els.planProgressBar.textContent = `Progreso: ${doneCount} / ${trainingPlan.sessions.length} sesiones completadas.`;
-      els.planSessionsGrid.innerHTML = trainingPlan.sessions.map(s => `
-        <div class="plan-session ${s.done ? "done" : ""}">
-          <div class="plan-session-head"><span>${escapeHtml(s.day)} · ${escapeHtml(s.title)}</span><span class="plan-pill">${escapeHtml(s.sport)}</span></div>
-          <div class="meta" style="margin-bottom:4px;">${escapeHtml(s.target)}</div>
-          <div style="font-size:0.77rem; margin-bottom:6px;">${escapeHtml(s.detail)}</div>
-          <label class="multi-item" style="padding:0;"><input type="checkbox" data-plan-check="${escapeHtml(s.id)}" ${s.done ? "checked" : ""}/><span>Marcar completada</span></label>
-        </div>
-      `).join("");
-      els.planSessionsGrid.querySelectorAll("[data-plan-check]").forEach(cb => {
-        cb.addEventListener("change", () => {
-          const item = trainingPlan.sessions.find(x => x.id === cb.dataset.planCheck);
-          if (item) { item.done = cb.checked; saveTrainingPlan(); renderTrainingPlanSection(); }
-        });
-      });
-    }
-
-    function downloadFile(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); URL.revokeObjectURL(a.href);
-    }
-    els.btnGenPlan.addEventListener("click", async () => {
-      trainingPlan = buildDefaultPlan(els.raceGoalSelect.value, els.raceDateInput.value);
-      saveTrainingPlan(); renderTrainingPlanSection(); openAiDrawer();
-      await askAiCoach(`Ajusta este plan ${trainingPlan.goal} según mi HRV, baseline, umbral de lactato y carga reciente.`);
-    });
-    els.btnExportJson.addEventListener("click", () => downloadFile(`garmin-plan-${trainingPlan.goal.toLowerCase()}.json`, JSON.stringify({ format: "garmin-workout-draft-v1", plan: trainingPlan }, null, 2), "application/json"));
-    els.btnExportCsv.addEventListener("click", () => {
-      const lines = trainingPlan.sessions.map(s => [s.day, s.title, s.sport, s.target, s.detail, s.done ? "si" : "no"].map(v => `"${String(v).replace(/"/g,'""')}"`).join(","));
-      downloadFile(`garmin-plan-${trainingPlan.goal.toLowerCase()}.csv`, "dia,titulo,deporte,objetivo,detalle,completada\n" + lines.join("\n"), "text/csv;charset=utf-8");
-    });
-
     function buildDailyHealthMap(healthRows) {
       const byDate = new Map();
-      const ensure = (d) => { if (!d || typeof d !== "string") return null; const k = d.slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return null; if (!byDate.has(k)) byDate.set(k, { hrv: null, sleep: null, stress: null, steps: null, calories: null, rhr: null, bbMax: null, vo2: null }); return byDate.get(k); };
+      const ensure = (d) => { if (!d || typeof d !== "string") return null; const k = d.slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return null; if (!byDate.has(k)) byDate.set(k, { hrv: null, hrvBaseLow: null, hrvBaseHigh: null, sleep: null, stress: null, steps: null, calories: null, rhr: null, bbMax: null, vo2: null }); return byDate.get(k); };
       for (const row of healthRows) {
         const raw = row.raw_data; if (!raw) continue;
         const ep = String(row.endpoint_type || "");
@@ -888,6 +727,8 @@
           const item = ensure(obj.calendarDate || obj.date || obj.generic?.calendarDate || row.metric_date);
           if (!item) continue;
           const hrv = pickNum(obj, ["lastNightAvg", "weeklyAvg", "hrvSummary.lastNightAvg", "avgOvernightHrv"]);
+          const baseLow = pickNum(obj, ["baseline.balancedLow", "baseline.lower", "hrvSummary.baseline.balancedLow", "hrvSummary.baseline.lower"]);
+          const baseHigh = pickNum(obj, ["baseline.balancedUpper", "baseline.upper", "hrvSummary.baseline.balancedUpper", "hrvSummary.baseline.upper"]);
           const sleep = pickNum(obj, ["sleepScore", "overallScore", "sleepScores.overall.value", "dailySleepDTO.sleepScores.overall.value", "value"]);
           const stress = pickNum(obj, ["stress.avgLevel", "averageStressLevel", "avgStressLevel", "overallStressLevel"]);
           const steps = pickNum(obj, ["movement.steps.value", "totalSteps", "steps"]);
@@ -896,6 +737,8 @@
           const bbMax = pickNum(obj, ["bodyBattery.maxValue", "charged"]);
           const vo2 = pickNum(obj, ["generic.vo2MaxPreciseValue", "generic.vo2MaxValue", "vo2MaxValue", "vo2Max"]);
           if (hrv !== null) item.hrv = hrv;
+          if (baseLow !== null) item.hrvBaseLow = baseLow;
+          if (baseHigh !== null) item.hrvBaseHigh = baseHigh;
           if (sleep !== null && ep.includes("sleep")) item.sleep = sleep;
           if (stress !== null) item.stress = stress;
           if (steps !== null) item.steps = steps;
@@ -907,6 +750,124 @@
       }
       return byDate;
     }
+
+    function computeHrvBand(dailyMap) {
+      const lows = [], highs = [], hrvs = [];
+      for (const v of dailyMap.values()) {
+        if (typeof v.hrv === "number") hrvs.push(v.hrv);
+        if (typeof v.hrvBaseLow === "number") lows.push(v.hrvBaseLow);
+        if (typeof v.hrvBaseHigh === "number") highs.push(v.hrvBaseHigh);
+      }
+      if (lows.length && highs.length) return { low: avg(lows), high: avg(highs), source: "Garmin API" };
+      if (!hrvs.length) return null;
+      const mean = avg(hrvs);
+      const sd = Math.sqrt(hrvs.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / hrvs.length);
+      return { low: Math.max(10, mean - sd), high: mean + sd, source: "Estimado ±1σ" };
+    }
+
+    function computeRaceMetrics(acts) {
+      const runs = acts.filter(a => {
+        const t = normalizeActivityType(a.activity_type);
+        return (t === "Running" || t === "Trail Running" || t === "Treadmill") && (a.raw_data?.distance || 0) > 0 && (a.raw_data?.duration || 0) > 0;
+      });
+      // LT desde raw_data si existe
+      let ltPaceSecKm = null, ltHr = null;
+      for (const a of acts) {
+        const raw = a.raw_data || {};
+        const s = pickNum(raw, ["lactateThresholdSpeed", "ltSpeed", "anaerobicThresholdSpeed"]);
+        const h = pickNum(raw, ["lactateThresholdHeartRate", "ltHeartRate", "anaerobicThresholdHeartRate"]);
+        if (s && s > 0 && !ltPaceSecKm) ltPaceSecKm = 1000 / s;
+        if (h && h > 0 && !ltHr) ltHr = h;
+      }
+      if (!ltPaceSecKm && runs.length) {
+        const bestRun = runs.reduce((best, r) => (r.raw_data.averageSpeed || 0) > (best.raw_data.averageSpeed || 0) ? r : best, runs[0]);
+        ltPaceSecKm = (bestRun.raw_data.duration / (bestRun.raw_data.distance / 1000)) * 0.98;
+      }
+      if (!ltHr && runs.length) {
+        const hrs = runs.map(r => r.raw_data.averageHR).filter(v => typeof v === "number" && v > 0);
+        if (hrs.length) ltHr = Math.round(Math.max(...hrs) * 0.95);
+      }
+
+      // Mejor marca real de referencia (Riegel)
+      const bestRef = runs.reduce((best, r) => {
+        const km = (r.raw_data.distance || 0) / 1000, sec = r.raw_data.duration || 0;
+        if (km < 1) return best;
+        const est42 = sec * Math.pow(42.195 / km, 1.06);
+        return (!best || est42 < best.est42) ? { km, sec, est42 } : best;
+      }, null);
+
+      const distances = { "5K": 5, "10K": 10, "21K": 21.0975, "42K": 42.195 };
+      const preds = {};
+      for (const [k, km] of Object.entries(distances)) {
+        const rawPred = pickNum(acts[0]?.raw_data || {}, [`racePredictions.${k.toLowerCase()}`, `pred${k.toLowerCase()}`]);
+        const totalSec = rawPred || (bestRef ? bestRef.sec * Math.pow(km / bestRef.km, 1.06) : km * 330);
+        const secPerKm = totalSec / km;
+        preds[k] = { km, secPerKm, paceStr: `${Math.floor(secPerKm/60)}:${String(Math.round(secPerKm%60)).padStart(2,"0")}/km`, totalSec, timeStr: fmtDurationFromSec(totalSec) };
+      }
+
+      // Récords de carrera
+      const runDists = { "1K": 1, "5K": 5, "10K": 10, "21K": 21.0975, "42K": 42.195 };
+      const runRecords = Object.entries(runDists).map(([label, km]) => {
+        const exact = runs.filter(r => Math.abs((r.raw_data.distance / 1000) - km) <= km * 0.08);
+        if (exact.length) {
+          const best = exact.reduce((a, b) => a.raw_data.duration < b.raw_data.duration ? a : b);
+          return { label, value: fmtDurationFromSec(best.raw_data.duration), meta: `${(best.start_time||"").slice(0,10)} · real` };
+        }
+        if (preds[label]) return { label, value: preds[label].timeStr, meta: "estimado (Riegel)" };
+        return { label, value: "-", meta: "sin datos" };
+      });
+      const longest = runs.reduce((best, r) => (!best || (r.raw_data.distance||0) > (best.raw_data.distance||0)) ? r : best, null);
+      runRecords.push({
+        label: "Más larga",
+        value: longest ? `${(longest.raw_data.distance/1000).toFixed(2)} km` : "-",
+        meta: longest ? `${(longest.start_time||"").slice(0,10)} · ${fmtDurationFromSec(longest.raw_data.duration)}` : "sin datos",
+      });
+
+      return {
+        ltPaceStr: ltPaceSecKm ? `${Math.floor(ltPaceSecKm/60)}:${String(Math.round(ltPaceSecKm%60)).padStart(2,"0")}/km` : "-",
+        ltHr: ltHr ? `${Math.round(ltHr)} bpm` : "FC: - bpm",
+        preds, runRecords, source: bestRef ? "Riegel / Garmin" : "Referencia",
+      };
+    }
+
+    function renderPersonalRecords(dailyMap, acts) {
+      const dayEntries = [...dailyMap.entries()].filter(([, v]) => typeof v.steps === "number");
+      const bestDay = dayEntries.reduce((b, cur) => (!b || cur[1].steps > b[1].steps) ? cur : b, null);
+
+      const weekMap = new Map(), monthMap = new Map();
+      for (const [d, v] of dayEntries) {
+        const w = bucketDate(d, "week"), m = d.slice(0, 7);
+        weekMap.set(w, (weekMap.get(w) || 0) + v.steps);
+        monthMap.set(m, (monthMap.get(m) || 0) + v.steps);
+      }
+      const bestWeek = [...weekMap.entries()].reduce((b, cur) => (!b || cur[1] > b[1]) ? cur : b, null);
+      const bestMonth = [...monthMap.entries()].reduce((b, cur) => (!b || cur[1] > b[1]) ? cur : b, null);
+
+      const stepRecs = [
+        { label: "Día", value: bestDay ? Math.round(bestDay[1].steps).toLocaleString() : "-", meta: bestDay ? bestDay[0] : "-" },
+        { label: "Semana", value: bestWeek ? Math.round(bestWeek[1]).toLocaleString() : "-", meta: bestWeek ? `Sem ${bestWeek[0]}` : "-" },
+        { label: "Mes", value: bestMonth ? Math.round(bestMonth[1]).toLocaleString() : "-", meta: bestMonth ? bestMonth[0] : "-" },
+      ];
+      els.stepRecordsGrid.innerHTML = stepRecs.map(r => `<div class="record-item"><div class="kpi-label">${r.label}</div><div class="record-val">${r.value}</div><div class="record-meta">${escapeHtml(r.meta)}</div></div>`).join("");
+
+      const race = computeRaceMetrics(acts);
+      els.runRecordsGrid.innerHTML = race.runRecords.map(r => `<div class="record-item"><div class="kpi-label">${r.label}</div><div class="record-val">${r.value}</div><div class="record-meta">${escapeHtml(r.meta)}</div></div>`).join("");
+    }
+
+    function renderTrainingPlanSection() {
+      els.raceGoalSelect.value = trainingPlan.goal || "21K"; els.raceDateInput.value = trainingPlan.raceDate || "";
+      const detected = [...new Set(allActs.map(a => a.raw_data?.workoutName || a.raw_data?.trainingPlanName || a.raw_data?.planName).filter(Boolean))].slice(0, 4);
+      els.garminDetectedPlan.innerHTML = detected.length ? `<strong>Plan detectado en Garmin:</strong> ${escapeHtml(detected.join(" · "))}` : `<strong>Plan activo:</strong> Objetivo <strong>${escapeHtml(trainingPlan.goal)}</strong>${trainingPlan.raceDate ? ` · Carrera: ${escapeHtml(trainingPlan.raceDate)}` : ""}`;
+      const doneCount = trainingPlan.sessions.filter(s => s.done).length;
+      els.planProgressBar.textContent = `Progreso: ${doneCount} / ${trainingPlan.sessions.length} sesiones completadas.`;
+      els.planSessionsGrid.innerHTML = trainingPlan.sessions.map(s => `<div class="plan-session ${s.done ? "done" : ""}"><div class="plan-session-head"><span>${escapeHtml(s.day)} · ${escapeHtml(s.title)}</span><span class="plan-pill">${escapeHtml(s.sport)}</span></div><div class="meta" style="margin-bottom:4px;">${escapeHtml(s.target)}</div><div style="font-size:0.77rem;margin-bottom:6px;">${escapeHtml(s.detail)}</div><label class="multi-item" style="padding:0;"><input type="checkbox" data-plan-check="${escapeHtml(s.id)}" ${s.done ? "checked" : ""}/><span>Marcar completada</span></label></div>`).join("");
+      els.planSessionsGrid.querySelectorAll("[data-plan-check]").forEach(cb => cb.addEventListener("change", () => { const item = trainingPlan.sessions.find(x => x.id === cb.dataset.planCheck); if (item) { item.done = cb.checked; saveTrainingPlan(); renderTrainingPlanSection(); } }));
+    }
+
+    function downloadFile(filename, content, mime) { const blob = new Blob([content], { type: mime }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); URL.revokeObjectURL(a.href); }
+    els.btnGenPlan.addEventListener("click", async () => { trainingPlan = buildDefaultPlan(els.raceGoalSelect.value, els.raceDateInput.value); saveTrainingPlan(); renderTrainingPlanSection(); openAiDrawer(); await askAiCoach(`Ajusta este plan ${trainingPlan.goal} según mi HRV, baseline, umbral de lactato y carga reciente.`); });
+    els.btnExportJson.addEventListener("click", () => downloadFile(`garmin-plan-${trainingPlan.goal.toLowerCase()}.json`, JSON.stringify({ format: "garmin-workout-draft-v1", plan: trainingPlan }, null, 2), "application/json"));
+    els.btnExportCsv.addEventListener("click", () => { const lines = trainingPlan.sessions.map(s => [s.day, s.title, s.sport, s.target, s.detail, s.done ? "si" : "no"].map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")); downloadFile(`garmin-plan-${trainingPlan.goal.toLowerCase()}.csv`, "dia,titulo,deporte,objetivo,detalle,completada\n" + lines.join("\n"), "text/csv;charset=utf-8"); });
 
     function dateInFilter(iso, bounds) { return selectedMonths.size ? selectedMonths.has(iso.slice(0, 7)) : (iso >= bounds.start && iso <= bounds.end); }
     function getDateBounds() {
@@ -964,59 +925,31 @@
       fsChartInstance = new Chart(els.fsCanvas, { ...cfg, options: { ...cfg.options, maintainAspectRatio: false } });
       bindClearTooltipOnBlank(fsChartInstance);
     }
-    function closeFullscreen() {
-      els.fsModal.classList.remove("open", "force-landscape");
-      if (screen.orientation?.unlock) { try { screen.orientation.unlock(); } catch {} }
-      if (fsChartInstance) { fsChartInstance.destroy(); fsChartInstance = null; }
-    }
+    function closeFullscreen() { els.fsModal.classList.remove("open", "force-landscape"); if (screen.orientation?.unlock) { try { screen.orientation.unlock(); } catch {} } if (fsChartInstance) { fsChartInstance.destroy(); fsChartInstance = null; } }
     els.fsClose.addEventListener("click", closeFullscreen);
     window.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeFullscreen(); closeAiDrawer(); } });
 
-    function renderCharts(dailyMap, allDates, bounds, actRows, hrvBaseline) {
+    function renderCharts(dailyMap, allDates, bounds, actRows, hrvBand) {
       for (const ch of healthChartInstances) ch.destroy();
-      healthChartInstances = [];
-      chartConfigsCache.clear();
-      els.healthGrid.innerHTML = "";
+      healthChartInstances = []; chartConfigsCache.clear(); els.healthGrid.innerHTML = "";
       const { grid, tick } = getChartColors();
 
       healthGroups.forEach((group) => {
         const gMode = resolveGranularity(bounds, group.gran || "auto");
         const { keys, map: aggMap } = aggregateDailyMap(dailyMap, allDates, gMode);
-
-        const card = document.createElement("div");
-        card.className = "card draggable-card";
-        card.dataset.groupId = group.id;
-
+        const card = document.createElement("div"); card.className = "card draggable-card"; card.dataset.groupId = group.id;
         const titles = group.metrics.map(m => METRIC_META[m]?.label || m).join(" / ");
         const otherGroups = healthGroups.filter(g => g.id !== group.id);
         const mergeOpts = otherGroups.map(g => `<option value="${g.id}">Unir: ${g.metrics.map(m => METRIC_META[m]?.label || m).join("/")}</option>`).join("");
         const trendLines = group.metrics.map(m => `<div class="summary-line">${summarizeTrend(METRIC_META[m].label, keys.map(k => aggMap.get(k)[m]), keys)}</div>`).join("");
 
-        const top = document.createElement("div");
-        top.className = "card-top";
-        top.innerHTML = `
-          <h3>${titles}</h3>
-          <div class="controls">
-            <select class="mini" data-gran="${group.id}" title="Granularidad de esta gráfica">
-              ${["auto","day","week","biweek","month"].map(v => `<option value="${v}" ${(group.gran||"auto")===v?"selected":""}>${v.toUpperCase()}</option>`).join("")}
-            </select>
-            <span class="handle" data-handle="${group.id}">⋮⋮ Unir</span>
-            ${otherGroups.length ? `<select class="mini" data-merge-select="${group.id}"><option value="">Unir…</option>${mergeOpts}</select>` : ""}
-            ${group.metrics.length > 1 ? `<button class="mini" data-split="${group.id}">Separar</button>` : ""}
-            <button class="mini" data-expand="${group.id}">⛶</button>
-          </div>
-        `;
-        const box = document.createElement("div"); box.className = "chart-box";
-        const canvas = document.createElement("canvas"); box.appendChild(canvas);
+        const top = document.createElement("div"); top.className = "card-top";
+        top.innerHTML = `<h3>${titles}</h3><div class="controls"><select class="mini" data-gran="${group.id}">${["auto","day","week","biweek","month"].map(v => `<option value="${v}" ${(group.gran||"auto")===v?"selected":""}>${v.toUpperCase()}</option>`).join("")}</select><span class="handle" data-handle="${group.id}">⋮⋮ Unir</span>${otherGroups.length ? `<select class="mini" data-merge-select="${group.id}"><option value="">Unir…</option>${mergeOpts}</select>` : ""}${group.metrics.length > 1 ? `<button class="mini" data-split="${group.id}">Separar</button>` : ""}<button class="mini" data-expand="${group.id}">⛶</button></div>`;
+        const box = document.createElement("div"); box.className = "chart-box"; const canvas = document.createElement("canvas"); box.appendChild(canvas);
         const summary = document.createElement("div"); summary.className = "chart-summary"; summary.innerHTML = trendLines;
-        card.append(top, box, summary);
-        els.healthGrid.appendChild(card);
+        card.append(top, box, summary); els.healthGrid.appendChild(card);
 
-        top.querySelector("[data-gran]")?.addEventListener("change", (e) => {
-          const g = healthGroups.find(x => x.id === group.id);
-          if (g) { g.gran = e.target.value; saveGroups(); renderFilteredView(); }
-        });
-
+        top.querySelector("[data-gran]")?.addEventListener("change", (e) => { const g = healthGroups.find(x => x.id === group.id); if (g) { g.gran = e.target.value; saveGroups(); renderFilteredView(); } });
         card.draggable = true;
         card.addEventListener("dragstart", () => { draggedGroupId = group.id; card.classList.add("dragging"); });
         card.addEventListener("dragend", () => { draggedGroupId = null; card.classList.remove("dragging"); document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over")); });
@@ -1028,192 +961,147 @@
         handle.addEventListener("pointerdown", (e) => {
           e.preventDefault(); draggedGroupId = group.id; card.classList.add("dragging"); handle.setPointerCapture(e.pointerId);
           const onMove = (ev) => { document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over")); const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".draggable-card"); if (t && t.dataset.groupId !== group.id) t.classList.add("drag-over"); };
-          const onUp = (ev) => {
-            handle.releasePointerCapture(ev.pointerId); handle.removeEventListener("pointermove", onMove); handle.removeEventListener("pointerup", onUp); handle.removeEventListener("pointercancel", onUp);
-            card.classList.remove("dragging");
-            const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".draggable-card");
-            document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over"));
-            const dst = t?.dataset.groupId, src = draggedGroupId; draggedGroupId = null;
-            if (dst && dst !== src) mergeGroups(src, dst);
-          };
+          const onUp = (ev) => { handle.releasePointerCapture(ev.pointerId); handle.removeEventListener("pointermove", onMove); handle.removeEventListener("pointerup", onUp); handle.removeEventListener("pointercancel", onUp); card.classList.remove("dragging"); const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".draggable-card"); document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over")); const dst = t?.dataset.groupId, src = draggedGroupId; draggedGroupId = null; if (dst && dst !== src) mergeGroups(src, dst); };
           handle.addEventListener("pointermove", onMove); handle.addEventListener("pointerup", onUp); handle.addEventListener("pointercancel", onUp);
         });
-
         top.querySelector("[data-merge-select]")?.addEventListener("change", (e) => { if (e.target.value) mergeGroups(group.id, e.target.value); });
-        top.querySelector("[data-split]")?.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const i = healthGroups.findIndex(g => g.id === group.id); if (i === -1) return;
-          healthGroups.splice(i, 1, ...healthGroups[i].metrics.map((m, k) => ({ id: `g-${m}-${Date.now()}-${k}`, metrics: [m], gran: "auto" })));
-          saveGroups(); renderFilteredView();
-        });
+        top.querySelector("[data-split]")?.addEventListener("click", (e) => { e.stopPropagation(); const i = healthGroups.findIndex(g => g.id === group.id); if (i === -1) return; healthGroups.splice(i, 1, ...healthGroups[i].metrics.map((m, k) => ({ id: `g-${m}-${Date.now()}-${k}`, metrics: [m], gran: "auto" }))); saveGroups(); renderFilteredView(); });
 
         const datasets = group.metrics.map((mKey, mIdx) => {
           const meta = METRIC_META[mKey];
           return { label: meta.unit ? `${meta.label} (${meta.unit})` : meta.label, data: keys.map(k => aggMap.get(k)[mKey]), borderColor: meta.color, backgroundColor: meta.color, tension: 0.3, spanGaps: true, yAxisID: group.metrics.length > 1 && mIdx > 0 ? "y1" : "y" };
         });
 
-        // Baseline en HRV si el grupo incluye hrv
-        if (group.metrics.includes("hrv") && hrvBaseline !== null) {
+        // Banda Upper / Lower baseline en HRV
+        if (group.metrics.includes("hrv") && hrvBand) {
           datasets.push({
-            label: `Baseline HRV (${Math.round(hrvBaseline)} ms)`,
-            data: keys.map(() => Number(hrvBaseline.toFixed(1))),
-            borderColor: "rgba(148, 163, 184, 0.75)",
-            borderDash: [6, 6],
-            pointRadius: 0,
-            fill: false,
-            yAxisID: "y",
+            label: `Baseline Upper (${Math.round(hrvBand.high)} ms)`,
+            data: keys.map(() => Number(hrvBand.high.toFixed(1))),
+            borderColor: "rgba(56, 189, 248, 0.55)",
+            backgroundColor: "rgba(56, 189, 248, 0.14)",
+            borderDash: [4, 4], pointRadius: 0, fill: "+1", yAxisID: "y",
+          });
+          datasets.push({
+            label: `Baseline Lower (${Math.round(hrvBand.low)} ms)`,
+            data: keys.map(() => Number(hrvBand.low.toFixed(1))),
+            borderColor: "rgba(56, 189, 248, 0.55)",
+            borderDash: [4, 4], pointRadius: 0, fill: false, yAxisID: "y",
           });
         }
 
         const scales = { x: { ticks: { color: tick, maxTicksLimit: 7 }, grid: { color: grid } }, y: { type: "linear", position: "left", ticks: { color: tick }, grid: { color: grid } } };
         if (group.metrics.length > 1) scales.y1 = { type: "linear", position: "right", ticks: { color: tick }, grid: { drawOnChartArea: false } };
-
         const cfg = { type: "line", data: { labels: keys, datasets }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tick } } }, scales } };
         chartConfigsCache.set(group.id, { title: `${titles} (${gMode})`, cfg });
-        const ch = new Chart(canvas, cfg);
-        bindClearTooltipOnBlank(ch);
-        healthChartInstances.push(ch);
-
+        const ch = new Chart(canvas, cfg); bindClearTooltipOnBlank(ch); healthChartInstances.push(ch);
         top.querySelector("[data-expand]").addEventListener("click", () => { const c = chartConfigsCache.get(group.id); if (c) openFullscreen(c.title, c.cfg); });
       });
 
-      // Distancia vs Pulsaciones + Gran Total KM
-      const actSorted = [...actRows].reverse();
-      const shortDates = actSorted.map(a => (a.start_time || "").slice(5, 10));
-      const realKmVals = actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2)));
-      const grandTotalKm = realKmVals.reduce((s, v) => s + v, 0);
-      els.badgeGrandTotalKm.textContent = `${grandTotalKm.toFixed(1)} km total`;
-
-      const plotKmVals = realKmVals.map(v => v > 0 ? v : 0.35);
-      const hrVals = actSorted.map(a => a.raw_data?.averageHR || null);
-      const barColors = actSorted.map((a, i) => { const c = getActivityColor(normalizeActivityType(a.activity_type)); return realKmVals[i] > 0 ? c : `${c}88`; });
-      const barBorders = realKmVals.map(v => v > 0 ? "transparent" : "#f8fafc");
-      const actsCfg = {
-        type: "bar",
-        data: { labels: shortDates, datasets: [
-          { type: "bar", label: "Distancia (km)", data: plotKmVals, backgroundColor: barColors, borderColor: barBorders, borderWidth: 1, yAxisID: "y", order: 2 },
-          { type: "line", label: "FC prom (bpm)", data: hrVals, borderColor: "#f8fafc", backgroundColor: "#f8fafc", tension: 0.2, pointRadius: actSorted.length > 40 ? 1.5 : 3, yAxisID: "y1", order: 1 },
-        ]},
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: {
-            legend: { labels: { color: tick } },
-            tooltip: { callbacks: {
-              label: (ctx) => ctx.datasetIndex === 0 ? (realKmVals[ctx.dataIndex] > 0 ? `Distancia: ${realKmVals[ctx.dataIndex]} km` : "Distancia: 0 km (sin km · trackeada)") : `FC prom: ${ctx.parsed.y ?? "-"} bpm`,
-              afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Fecha: ${(a.start_time || "").slice(0,10)} · ${normalizeActivityType(a.activity_type)}` : ""; }
-            }}
-          },
-          scales: { x: { ticks: { color: tick, maxTicksLimit: 10 }, grid: { color: grid } }, y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } }, y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } } }
-        }
-      };
-      chartConfigsCache.set("acts", { title: "Distancia vs Pulsaciones", cfg: actsCfg });
-      if (chartActs) chartActs.destroy();
-      chartActs = new Chart(document.getElementById("chartActs"), actsCfg);
-      bindClearTooltipOnBlank(chartActs);
-
-      const zeroKm = realKmVals.filter(v => !v).length;
-      const hrs = hrVals.filter(v => typeof v === "number");
-      els.summaryActs.innerHTML = `
-        <div class="summary-line"><strong>Gran Total</strong>: ${grandTotalKm.toFixed(1)} km en ${actSorted.length} sesiones</div>
-        <div class="summary-line"><strong>FC prom</strong>: ${hrs.length ? (hrs.reduce((a,b)=>a+b,0)/hrs.length).toFixed(0) : "-"} bpm · ${zeroKm} sin km (piso 0.35)</div>
-      `;
-
-      // Pie
+      // Pie con leyenda porcentual
       const typeCounts = {};
       for (const a of actRows) { const t = normalizeActivityType(a.activity_type); typeCounts[t] = (typeCounts[t] || 0) + 1; }
       const typeLabels = Object.keys(typeCounts).sort((a, b) => typeCounts[b] - typeCounts[a]);
       const totalActs = actRows.length || 1;
       const pieCfg = {
         type: "doughnut",
-        data: { labels: typeLabels, datasets: [{ data: typeLabels.map(t => typeCounts[t]), backgroundColor: typeLabels.map(t => getActivityColor(t)), borderWidth: 0 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "right", labels: { color: tick } }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.parsed || 0} (${(((ctx.parsed||0)/totalActs)*100).toFixed(1)}%)` } } } }
+        data: { labels: typeLabels, datasets: [{ data: typeLabels.map(t => typeCounts[t]), backgroundColor: typeLabels.map(t => getActivityColor(t)), borderWidth: 1, borderColor: "rgba(15,23,42,0.35)" }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "right",
+              labels: {
+                color: tick, boxWidth: 11, font: { size: 11 },
+                generateLabels: (chart) => {
+                  const d = chart.data;
+                  return d.labels.map((lbl, i) => {
+                    const v = d.datasets[0].data[i] || 0;
+                    const pct = ((v / totalActs) * 100).toFixed(1);
+                    return { text: `${lbl} · ${pct}%`, fillStyle: d.datasets[0].backgroundColor[i], strokeStyle: "transparent", index: i, hidden: !chart.getDataVisibility(i) };
+                  });
+                }
+              }
+            },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.parsed || 0} (${(((ctx.parsed||0)/totalActs)*100).toFixed(1)}%)` } }
+          }
+        }
       };
       chartConfigsCache.set("pie", { title: "Tipos de Actividad", cfg: pieCfg });
-      if (chartPie) chartPie.destroy();
-      chartPie = new Chart(document.getElementById("chartPie"), pieCfg);
-      bindClearTooltipOnBlank(chartPie);
+      if (chartPie) chartPie.destroy(); chartPie = new Chart(document.getElementById("chartPie"), pieCfg); bindClearTooltipOnBlank(chartPie);
       els.summaryPie.innerHTML = `<div class="summary-line">${typeLabels[0] ? `<strong>#1</strong>: ${typeLabels[0]} (${((typeCounts[typeLabels[0]]/totalActs)*100).toFixed(1)}%)` : "Sin actividades"}</div>`;
 
-      // Predicciones 5K / 10K / 21K / 42K
-      const predData = computeLactateAndPredictions(allActs);
+      // Predicciones alineadas con reloj / Riegel
+      const race = computeRaceMetrics(allActs);
       const keysPred = ["5K", "10K", "21K", "42K"];
-      els.predCardsRow.innerHTML = keysPred.map(k => {
-        const p = predData.preds[k];
-        return `<div class="pred-stat ${activePred === k ? "active" : ""}" data-pred-card="${k}">
-          <div class="kpi-label">${k}</div>
-          <div style="font-size:1.05rem;font-weight:700;">${p.timeStr}</div>
-          <div class="kpi-sub">${p.paceStr}</div>
-        </div>`;
-      }).join("");
+      els.predCardsRow.innerHTML = keysPred.map(k => `<div class="pred-stat ${activePred === k ? "active" : ""}" data-pred-card="${k}"><div class="kpi-label">${k}</div><div style="font-size:1.02rem;font-weight:700;">${race.preds[k].timeStr}</div><div class="kpi-sub">${race.preds[k].paceStr}</div></div>`).join("");
       els.predCardsRow.querySelectorAll("[data-pred-card]").forEach(el => el.addEventListener("click", () => { activePred = el.dataset.predCard; syncPredToggle(); renderFilteredView(); }));
-
       const predCfg = {
         type: "bar",
-        data: {
-          labels: keysPred,
-          datasets: [{
-            label: "Ritmo estimado (min/km)",
-            data: keysPred.map(k => Number((predData.preds[k].secPerKm / 60).toFixed(2))),
-            backgroundColor: keysPred.map(k => k === activePred ? "#38bdf8" : "rgba(148,163,184,0.35)"),
-            borderRadius: 6,
-          }]
-        },
+        data: { labels: keysPred, datasets: [{ label: "Ritmo (min/km)", data: keysPred.map(k => Number((race.preds[k].secPerKm / 60).toFixed(2))), backgroundColor: keysPred.map(k => k === activePred ? "#38bdf8" : "rgba(148,163,184,0.35)"), borderRadius: 6 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tick }, grid: { display: false } }, y: { ticks: { color: tick }, grid: { color: grid } } } }
       };
-      if (chartPred) chartPred.destroy();
-      chartPred = new Chart(document.getElementById("chartPred"), predCfg);
-      const selP = predData.preds[activePred];
-      els.summaryPred.innerHTML = `<div class="summary-line"><strong>${activePred}</strong>: ${selP.timeStr} (${selP.paceStr}) · ${predData.estimated ? "estimado por ritmo/FC" : "Garmin LT"}</div>`;
+      if (chartPred) chartPred.destroy(); chartPred = new Chart(document.getElementById("chartPred"), predCfg);
+      const selP = race.preds[activePred];
+      els.summaryPred.innerHTML = `<div class="summary-line"><strong>${activePred}</strong>: ${selP.timeStr} (${selP.paceStr}) · ${race.source}</div>`;
+
+      // Distancia vs Pulsaciones (ancho completo abajo)
+      const actSorted = [...actRows].reverse();
+      const shortDates = actSorted.map(a => (a.start_time || "").slice(5, 10));
+      const realKmVals = actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2)));
+      const grandTotalKm = realKmVals.reduce((s, v) => s + v, 0);
+      els.badgeGrandTotalKm.textContent = `${grandTotalKm.toFixed(1)} km total`;
+      const plotKmVals = realKmVals.map(v => v > 0 ? v : 0.35);
+      const hrVals = actSorted.map(a => a.raw_data?.averageHR || null);
+      const barColors = actSorted.map((a, i) => { const c = getActivityColor(normalizeActivityType(a.activity_type)); return realKmVals[i] > 0 ? c : `${c}88`; });
+      const actsCfg = {
+        type: "bar",
+        data: { labels: shortDates, datasets: [
+          { type: "bar", label: "Distancia (km)", data: plotKmVals, backgroundColor: barColors, borderColor: realKmVals.map(v => v > 0 ? "transparent" : "#f8fafc"), borderWidth: 1, yAxisID: "y", order: 2 },
+          { type: "line", label: "FC prom (bpm)", data: hrVals, borderColor: "#f8fafc", backgroundColor: "#f8fafc", tension: 0.2, pointRadius: actSorted.length > 50 ? 1.2 : 3, yAxisID: "y1", order: 1 },
+        ]},
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tick } }, tooltip: { callbacks: { label: (ctx) => ctx.datasetIndex === 0 ? (realKmVals[ctx.dataIndex] > 0 ? `Distancia: ${realKmVals[ctx.dataIndex]} km` : "Distancia: 0 km (sin km · trackeada)") : `FC prom: ${ctx.parsed.y ?? "-"} bpm`, afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Fecha: ${(a.start_time || "").slice(0,10)} · ${normalizeActivityType(a.activity_type)}` : ""; } } } },
+          scales: { x: { ticks: { color: tick, maxTicksLimit: 14 }, grid: { color: grid } }, y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } }, y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } } }
+        }
+      };
+      chartConfigsCache.set("acts", { title: "Distancia vs Pulsaciones", cfg: actsCfg });
+      if (chartActs) chartActs.destroy(); chartActs = new Chart(document.getElementById("chartActs"), actsCfg); bindClearTooltipOnBlank(chartActs);
+      const zeroKm = realKmVals.filter(v => !v).length, hrs = hrVals.filter(v => typeof v === "number");
+      els.summaryActs.innerHTML = `<div class="summary-line"><strong>Gran Total</strong>: ${grandTotalKm.toFixed(1)} km en ${actSorted.length} sesiones</div><div class="summary-line"><strong>FC prom</strong>: ${hrs.length ? (hrs.reduce((a,b)=>a+b,0)/hrs.length).toFixed(0) : "-"} bpm · ${zeroKm} sin km (piso 0.35)</div>`;
     }
 
-    function syncPredToggle() {
-      els.predToggleGroup.querySelectorAll("[data-pred]").forEach(b => b.classList.toggle("active", b.dataset.pred === activePred));
-    }
-    els.predToggleGroup.querySelectorAll("[data-pred]").forEach(b => {
-      b.addEventListener("click", () => { activePred = b.dataset.pred; syncPredToggle(); renderFilteredView(); });
-    });
+    function syncPredToggle() { els.predToggleGroup.querySelectorAll("[data-pred]").forEach(b => b.classList.toggle("active", b.dataset.pred === activePred)); }
+    els.predToggleGroup.querySelectorAll("[data-pred]").forEach(b => b.addEventListener("click", () => { activePred = b.dataset.pred; syncPredToggle(); renderFilteredView(); }));
 
     function renderActivitiesTable(filteredActs) {
       const q = els.searchAct.value.trim().toLowerCase(), tFilter = els.filterActType.value;
-      const rows = filteredActs.filter(a => {
-        const nt = normalizeActivityType(a.activity_type);
-        if (tFilter && nt !== tFilter) return false;
-        if (q && !String(a.raw_data?.activityName || "").toLowerCase().includes(q) && !nt.toLowerCase().includes(q)) return false;
-        return true;
-      }).sort((a, b) => {
-        let va, vb;
-        if (sortKey === "activity_type") { va = normalizeActivityType(a.activity_type); vb = normalizeActivityType(b.activity_type); }
-        else if (sortKey === "name") { va = a.raw_data?.activityName || ""; vb = b.raw_data?.activityName || ""; }
-        else if (sortKey === "distance") { va = a.raw_data?.distance || 0; vb = b.raw_data?.distance || 0; }
-        else if (sortKey === "hr") { va = a.raw_data?.averageHR || 0; vb = b.raw_data?.averageHR || 0; }
-        else if (sortKey === "pace") { va = a.raw_data?.averageSpeed || 0; vb = b.raw_data?.averageSpeed || 0; }
-        else { va = a.start_time || ""; vb = b.start_time || ""; }
-        return va < vb ? (sortDir === "asc" ? -1 : 1) : va > vb ? (sortDir === "asc" ? 1 : -1) : 0;
-      });
+      const rows = filteredActs.filter(a => { const nt = normalizeActivityType(a.activity_type); if (tFilter && nt !== tFilter) return false; if (q && !String(a.raw_data?.activityName || "").toLowerCase().includes(q) && !nt.toLowerCase().includes(q)) return false; return true; })
+        .sort((a, b) => {
+          let va, vb;
+          if (sortKey === "activity_type") { va = normalizeActivityType(a.activity_type); vb = normalizeActivityType(b.activity_type); }
+          else if (sortKey === "name") { va = a.raw_data?.activityName || ""; vb = b.raw_data?.activityName || ""; }
+          else if (sortKey === "distance") { va = a.raw_data?.distance || 0; vb = b.raw_data?.distance || 0; }
+          else if (sortKey === "hr") { va = a.raw_data?.averageHR || 0; vb = b.raw_data?.averageHR || 0; }
+          else if (sortKey === "pace") { va = a.raw_data?.averageSpeed || 0; vb = b.raw_data?.averageSpeed || 0; }
+          else { va = a.start_time || ""; vb = b.start_time || ""; }
+          return va < vb ? (sortDir === "asc" ? -1 : 1) : va > vb ? (sortDir === "asc" ? 1 : -1) : 0;
+        });
       const size = Number(els.pageSize.value), totalPages = Math.max(1, Math.ceil(rows.length / size));
       if (currentPage > totalPages) currentPage = totalPages;
       const pageRows = rows.slice((currentPage - 1) * size, currentPage * size);
-      els.actsBody.innerHTML = pageRows.map(a => {
-        const raw = a.raw_data || {}, km = raw.distance ? (raw.distance / 1000).toFixed(1) : "0";
-        return `<tr><td>${(a.start_time || "").slice(0, 10)}</td><td>${normalizeActivityType(a.activity_type)}</td><td class="col-name" title="${escapeHtml(raw.activityName || "")}">${escapeHtml(raw.activityName || "-")}</td><td>${km}</td><td>${raw.averageHR ?? "-"}</td><td>${fmtPace(raw.averageSpeed)}</td></tr>`;
-      }).join("") || `<tr><td colspan="6">Sin actividades.</td></tr>`;
-      els.printActsBody.innerHTML = rows.map(a => {
-        const raw = a.raw_data || {}, km = raw.distance ? (raw.distance / 1000).toFixed(2) : "-";
-        return `<tr><td>${(a.start_time || "").slice(0, 16).replace("T", " ")}</td><td>${normalizeActivityType(a.activity_type)}</td><td>${escapeHtml(raw.activityName || "-")}</td><td>${km}</td><td>${raw.averageHR ?? "-"}</td><td>${fmtPace(raw.averageSpeed)}</td></tr>`;
-      }).join("");
+      els.actsBody.innerHTML = pageRows.map(a => { const raw = a.raw_data || {}, km = raw.distance ? (raw.distance / 1000).toFixed(1) : "0"; return `<tr><td>${(a.start_time || "").slice(0, 10)}</td><td>${normalizeActivityType(a.activity_type)}</td><td class="col-name" title="${escapeHtml(raw.activityName || "")}">${escapeHtml(raw.activityName || "-")}</td><td>${km}</td><td>${raw.averageHR ?? "-"}</td><td>${fmtPace(raw.averageSpeed)}</td></tr>`; }).join("") || `<tr><td colspan="6">Sin actividades.</td></tr>`;
+      els.printActsBody.innerHTML = rows.map(a => { const raw = a.raw_data || {}, km = raw.distance ? (raw.distance / 1000).toFixed(2) : "-"; return `<tr><td>${(a.start_time || "").slice(0, 16).replace("T", " ")}</td><td>${normalizeActivityType(a.activity_type)}</td><td>${escapeHtml(raw.activityName || "-")}</td><td>${km}</td><td>${raw.averageHR ?? "-"}</td><td>${fmtPace(raw.averageSpeed)}</td></tr>`; }).join("");
       els.pageInfo.textContent = `Pág ${currentPage}/${totalPages} (${rows.length})`;
       els.prevPage.disabled = currentPage <= 1; els.nextPage.disabled = currentPage >= totalPages;
     }
 
     function renderFilteredView() {
-      const bounds = getDateBounds();
-      const gMode = resolveGranularity(bounds, "auto");
+      const bounds = getDateBounds(), gMode = resolveGranularity(bounds, "auto");
       els.kpiGranLabel.textContent = gMode.toUpperCase();
 
       const dailyMap = buildDailyHealthMap(allHealth);
-      const allHrvVals = [...dailyMap.values()].map(v => v.hrv).filter(v => typeof v === "number");
-      const hrvBaseline = avg(allHrvVals);
-
+      const hrvBand = computeHrvBand(dailyMap);
       const dates = [...dailyMap.keys()].filter(d => dateInFilter(d, bounds)).sort();
       const { keys, map: aggMap } = aggregateDailyMap(dailyMap, dates, gMode);
       const filteredActs = allActs.filter(a => dateInFilter((a.start_time || "").slice(0, 10), bounds));
@@ -1221,15 +1109,11 @@
       els.kpiHealth.textContent = keys.length;
       els.kpiActs.textContent = filteredActs.length;
       els.kpiDistTotal.textContent = `${filteredActs.reduce((s, a) => s + ((a.raw_data?.distance || 0) / 1000), 0).toFixed(1)} km`;
+      if (filteredActs.length) { els.kpiLastAct.textContent = (filteredActs[0].start_time || "").slice(5, 10); els.kpiPace.textContent = `Ritmo: ${fmtPace(filteredActs[0].raw_data?.averageSpeed)}`; }
+      else { els.kpiLastAct.textContent = "-"; els.kpiPace.textContent = "Ritmo: -"; }
 
-      if (filteredActs.length) {
-        els.kpiLastAct.textContent = (filteredActs[0].start_time || "").slice(5, 10);
-        els.kpiPace.textContent = `Ritmo: ${fmtPace(filteredActs[0].raw_data?.averageSpeed)}`;
-      } else { els.kpiLastAct.textContent = "-"; els.kpiPace.textContent = "Ritmo: -"; }
-
-      const lt = computeLactateAndPredictions(allActs);
-      els.kpiLtPace.textContent = lt.ltPaceStr;
-      els.kpiLtHr.textContent = lt.ltHr;
+      const race = computeRaceMetrics(allActs);
+      els.kpiLtPace.textContent = race.ltPaceStr; els.kpiLtHr.textContent = race.ltHr;
 
       const pickArr = (prop) => keys.map(k => aggMap.get(k)[prop]).filter(v => v !== null);
       const steps = pickArr("steps"), cals = pickArr("calories"), rhr = pickArr("rhr"), bb = pickArr("bbMax"), hrv = pickArr("hrv"), vo2 = pickArr("vo2");
@@ -1238,14 +1122,15 @@
       els.kpiRhr.textContent = rhr.length ? `${Math.round(avg(rhr))} bpm` : "-";
       els.kpiBb.textContent = bb.length ? `BB: ${Math.round(avg(bb))}` : "BB: -";
       els.kpiVo2.textContent = vo2.length ? avg(vo2.slice(-3)).toFixed(1) : "-";
-      if (hrv.length) {
-        const hAvg = avg(hrv);
-        const diff = hrvBaseline ? Math.round(((hAvg - hrvBaseline) / hrvBaseline) * 100) : 0;
-        els.kpiHrvAvg.textContent = `HRV: ${Math.round(hAvg)} (${diff >= 0 ? "+" : ""}${diff}% vs base)`;
+      if (hrv.length && hrvBand) {
+        const hAvg = avg(hrv), mid = (hrvBand.low + hrvBand.high) / 2;
+        const status = hAvg < hrvBand.low ? "bajo" : hAvg > hrvBand.high ? "alto" : "equilibrado";
+        els.kpiHrvAvg.textContent = `HRV: ${Math.round(hAvg)} · ${status} (${Math.round(hrvBand.low)}-${Math.round(hrvBand.high)})`;
       } else { els.kpiHrvAvg.textContent = "HRV: - vs base"; }
 
-      renderCharts(dailyMap, dates, bounds, filteredActs, hrvBaseline);
+      renderCharts(dailyMap, dates, bounds, filteredActs, hrvBand);
       renderActivitiesTable(filteredActs);
+      renderPersonalRecords(dailyMap, allActs);
       renderTrainingPlanSection();
 
       const options = [
@@ -1255,8 +1140,7 @@
       const compact = (data) => JSON.stringify(data, (k, v) => Array.isArray(v) && v.length > 5 ? [...v.slice(0, 3), `... (+${v.length - 3})`] : v, 2);
       els.rawSelector.innerHTML = options.map((o, i) => `<option value="${i}">${o.label}</option>`).join("");
       const showRaw = (i) => { els.rawPreview.textContent = options[i] ? compact(options[i].data) : "Sin datos."; };
-      els.rawSelector.onchange = (e) => showRaw(Number(e.target.value));
-      showRaw(0);
+      els.rawSelector.onchange = (e) => showRaw(Number(e.target.value)); showRaw(0);
     }
 
     function openAiDrawer() { els.aiBackdrop.classList.add("open"); els.aiDrawer.classList.add("open"); els.aiMessages.scrollTop = els.aiMessages.scrollHeight; setTimeout(() => els.aiQuestion.focus(), 100); }
@@ -1270,12 +1154,9 @@
     }
 
     async function loadAiHistory() {
-      const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
-      const key = els.sbKey.value.trim();
-      if (!baseUrl || !key) return;
+      const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, ""); const key = els.sbKey.value.trim(); if (!baseUrl || !key) return;
       try {
-        const res = await fetch(`${baseUrl}/rest/v1/garmin_ai_chats?select=*&order=created_at.asc&limit=30`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
-        if (!res.ok) return;
+        const res = await fetch(`${baseUrl}/rest/v1/garmin_ai_chats?select=*&order=created_at.asc&limit=30`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }); if (!res.ok) return;
         const rows = await res.json();
         els.aiMessages.innerHTML = `<div class="ai-bubble meta-note">Orientación basada en tus métricas filtradas (no diagnóstico médico).</div>`;
         for (const r of rows) {
@@ -1287,81 +1168,51 @@
     }
 
     async function loadDashboard() {
-      const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
-      const key = els.sbKey.value.trim();
+      const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, ""); const key = els.sbKey.value.trim();
       if (!baseUrl || !key) { els.statusText.innerHTML = '<span class="status-warn">Abre "Más / Conexión" y pega URL y Key.</span>'; return; }
       els.sbUrl.value = baseUrl; localStorage.setItem("garmin_sb_url", baseUrl); localStorage.setItem("garmin_sb_key", key);
-      els.statusText.textContent = "Cargando...";
-      const errors = [];
-      const [hRes, aRes] = await Promise.allSettled([
-        fetchTable(baseUrl, key, "garmin_daily_health", "metric_date.desc"),
-        fetchTable(baseUrl, key, "garmin_activities", "start_time.desc"),
-      ]);
+      els.statusText.textContent = "Cargando..."; const errors = [];
+      const [hRes, aRes] = await Promise.allSettled([fetchTable(baseUrl, key, "garmin_daily_health", "metric_date.desc"), fetchTable(baseUrl, key, "garmin_activities", "start_time.desc")]);
       allHealth = hRes.status === "fulfilled" ? hRes.value : (errors.push(hRes.reason.message), []);
       allActs = aRes.status === "fulfilled" ? aRes.value : (errors.push(aRes.reason.message), []);
-      populateSelectors(buildDailyHealthMap(allHealth));
-      renderFilteredView(); loadAiHistory();
+      populateSelectors(buildDailyHealthMap(allHealth)); renderFilteredView(); loadAiHistory();
       els.statusText.innerHTML = errors.length ? `<span class="status-warn">${errors.join(" | ")}</span>` : `<span class="status-ok">OK ${new Date().toLocaleTimeString()}</span>`;
     }
 
     function buildAiContextSummary() {
-      const bounds = getDateBounds(); const gMode = resolveGranularity(bounds, "auto");
-      const dailyMap = buildDailyHealthMap(allHealth);
+      const bounds = getDateBounds(), gMode = resolveGranularity(bounds, "auto"), dailyMap = buildDailyHealthMap(allHealth);
       const dates = [...dailyMap.keys()].filter(d => dateInFilter(d, bounds)).sort();
       const { keys, map: aggMap } = aggregateDailyMap(dailyMap, dates, gMode);
       const pickArr = (prop) => keys.map(k => aggMap.get(k)[prop]).filter(v => v !== null);
       const avgVal = (arr) => arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1)) : null;
-      const filteredActs = allActs.filter(a => dateInFilter((a.start_time || "").slice(0, 10), bounds)).slice(0, 20).map(a => ({
-        date: (a.start_time || "").slice(0, 10), type: normalizeActivityType(a.activity_type),
-        km: a.raw_data?.distance ? Number((a.raw_data.distance / 1000).toFixed(2)) : 0,
-        avgHR: a.raw_data?.averageHR ?? null, pace: fmtPace(a.raw_data?.averageSpeed),
-      }));
-      return {
-        range: bounds, selectedMonths: [...selectedMonths], granularity: gMode, healthPoints: keys.length,
-        lactateThreshold: computeLactateAndPredictions(allActs),
-        averages: { hrv: avgVal(pickArr("hrv")), sleepScore: avgVal(pickArr("sleep")), stress: avgVal(pickArr("stress")), restingHR: avgVal(pickArr("rhr")), bodyBatteryMax: avgVal(pickArr("bbMax")), steps: avgVal(pickArr("steps")), vo2Max: avgVal(pickArr("vo2").slice(-3)) },
-        recentActivities: filteredActs,
-      };
+      const filteredActs = allActs.filter(a => dateInFilter((a.start_time || "").slice(0, 10), bounds)).slice(0, 20).map(a => ({ date: (a.start_time || "").slice(0, 10), type: normalizeActivityType(a.activity_type), km: a.raw_data?.distance ? Number((a.raw_data.distance / 1000).toFixed(2)) : 0, avgHR: a.raw_data?.averageHR ?? null, pace: fmtPace(a.raw_data?.averageSpeed) }));
+      return { range: bounds, selectedMonths: [...selectedMonths], granularity: gMode, healthPoints: keys.length, hrvBand: computeHrvBand(dailyMap), raceMetrics: computeRaceMetrics(allActs), averages: { hrv: avgVal(pickArr("hrv")), sleepScore: avgVal(pickArr("sleep")), stress: avgVal(pickArr("stress")), restingHR: avgVal(pickArr("rhr")), bodyBatteryMax: avgVal(pickArr("bbMax")), steps: avgVal(pickArr("steps")), vo2Max: avgVal(pickArr("vo2").slice(-3)) }, recentActivities: filteredActs };
     }
 
     async function askAiCoach(customQuestion) {
       const question = (customQuestion || els.aiQuestion.value).trim();
-      const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
-      const key = els.sbKey.value.trim();
+      const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, ""); const key = els.sbKey.value.trim();
       if (!baseUrl || !key) { appendChatBubble("bot", "Configura tu URL y Key de Supabase en 'Más / Conexión' primero.", ""); return; }
       if (!question) return;
       els.aiQuestion.value = ""; els.btnAskAi.disabled = true;
       appendChatBubble("user", question, new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       const thinkingEl = appendChatBubble("bot", "Analizando tus métricas...", "");
       try {
-        const res = await fetch(`${baseUrl}/functions/v1/garmin-coach`, {
-          method: "POST", headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
-          body: JSON.stringify({ question, contextSummary: buildAiContextSummary() }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const res = await fetch(`${baseUrl}/functions/v1/garmin-coach`, { method: "POST", headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` }, body: JSON.stringify({ question, contextSummary: buildAiContextSummary() }) });
+        const data = await res.json(); if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         thinkingEl.textContent = data.answer;
       } catch (err) { thinkingEl.innerHTML = `<span class="status-err">Error IA: ${escapeHtml(err.message)}</span>`; }
       finally { els.btnAskAi.disabled = false; els.aiMessages.scrollTop = els.aiMessages.scrollHeight; }
     }
 
-    els.btnAskAi.addEventListener("click", () => askAiCoach());
-    els.aiQuestion.addEventListener("keydown", (e) => { if (e.key === "Enter") askAiCoach(); });
+    els.btnAskAi.addEventListener("click", () => askAiCoach()); els.aiQuestion.addEventListener("keydown", (e) => { if (e.key === "Enter") askAiCoach(); });
     els.btnAiRefresh.addEventListener("click", loadAiHistory);
     document.querySelectorAll("[data-ai-q]").forEach(b => b.addEventListener("click", () => askAiCoach(b.dataset.aiQ)));
 
     function exportPdf() {
-      let printed = false;
-      const onAfterPrint = () => { printed = true; window.removeEventListener("afterprint", onAfterPrint); };
+      let printed = false; const onAfterPrint = () => { printed = true; window.removeEventListener("afterprint", onAfterPrint); };
       window.addEventListener("afterprint", onAfterPrint); window.print();
-      setTimeout(() => {
-        window.removeEventListener("afterprint", onAfterPrint);
-        if (!printed) {
-          const imgs = [...document.querySelectorAll("canvas")].map(c => `<img src="${c.toDataURL("image/png")}" style="width:100%;max-height:240px;object-fit:contain;margin-bottom:10px;" />`).join("");
-          els.pdfFallbackBox.innerHTML = `<h4>Garmin Dashboard (${new Date().toLocaleDateString()})</h4>${imgs}${document.getElementById("printTableSection").innerHTML}`;
-          els.pdfFallbackModal.classList.add("open");
-        }
-      }, 600);
+      setTimeout(() => { window.removeEventListener("afterprint", onAfterPrint); if (!printed) { const imgs = [...document.querySelectorAll("canvas")].map(c => `<img src="${c.toDataURL("image/png")}" style="width:100%;max-height:240px;object-fit:contain;margin-bottom:10px;" />`).join(""); els.pdfFallbackBox.innerHTML = `<h4>Garmin Dashboard (${new Date().toLocaleDateString()})</h4>${imgs}${document.getElementById("printTableSection").innerHTML}`; els.pdfFallbackModal.classList.add("open"); } }, 600);
     }
     els.pdfFallbackClose.addEventListener("click", () => els.pdfFallbackModal.classList.remove("open"));
 
@@ -1385,8 +1236,7 @@
     els.nextPage.addEventListener("click", () => { currentPage++; renderFilteredView(); });
     document.getElementById("kpiCardActs").addEventListener("click", () => els.activitiesSection.scrollIntoView({ behavior: "smooth" }));
     document.getElementById("kpiCardLast").addEventListener("click", () => els.activitiesSection.scrollIntoView({ behavior: "smooth" }));
-    els.btnLoad.addEventListener("click", loadDashboard);
-    els.btnPdf.addEventListener("click", exportPdf);
+    els.btnLoad.addEventListener("click", loadDashboard); els.btnPdf.addEventListener("click", exportPdf);
     renderTrainingPlanSection();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
     if (els.sbUrl.value && els.sbKey.value) loadDashboard();
