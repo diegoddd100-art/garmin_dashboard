@@ -76,7 +76,6 @@
       transition: background 0.35s var(--ease), color 0.25s var(--ease);
     }
 
-    /* Pull-to-refresh Orb (iPhone / PWA) */
     #ptrOrb {
       position: fixed;
       top: calc(10px + env(safe-area-inset-top));
@@ -97,7 +96,6 @@
     #ptrOrb.spinning svg { animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Sidebar OS */
     .sidebar {
       width: 224px; flex: 0 0 224px;
       background: var(--sidebar);
@@ -167,7 +165,6 @@
       border: 1px solid var(--border); background: var(--input-bg); color: var(--muted);
     }
     .badge.km-pill { color: var(--text); border-color: color-mix(in srgb, var(--accent) 40%, transparent); font-weight: 600; }
-    .badge.update-available { background: var(--warn); color: #0f172a; border-color: var(--warn); font-weight: 700; cursor: pointer; }
     .meta { color: var(--muted); font-size: 0.77rem; }
 
     .controls, .presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -193,7 +190,6 @@
     [data-theme="light"] button.preset.active { color: #ffffff; }
     button.mini, select.mini { padding: 4px 8px; font-size: 0.72rem; border-radius: 8px; }
 
-    /* Multi-select Months */
     .multi-wrap { position: relative; }
     .multi-menu {
       position: absolute; top: calc(100% + 6px); right: 0;
@@ -237,7 +233,6 @@
     .card.span-full { grid-column: 1 / -1; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
 
-    /* Hero Readiness */
     .hero-readiness { display: grid; grid-template-columns: 148px 1fr; gap: 18px; align-items: center; }
     .ring-wrap { position: relative; width: 132px; height: 132px; margin: auto; display: grid; place-items: center; }
     .ring-val { position: relative; text-align: center; }
@@ -245,15 +240,11 @@
     .ring-lbl { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px; }
     .hero-diag { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 4px; }
     .hero-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-top: 12px; }
-    .hero-chip {
-      background: var(--input-bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px 11px;
-    }
+    .hero-chip { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 8px 11px; }
     .kpi-label { color: var(--muted); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; }
     .kpi-val { font-size: 1.12rem; font-weight: 700; margin-top: 2px; }
     .kpi-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
 
-    /* PRs */
     .trophy-badge {
       width: 30px; height: 30px; border-radius: 9px;
       display: grid; place-items: center;
@@ -271,7 +262,6 @@
     .record-chip.static:hover { border-color: var(--border); transform: none; }
     .record-chip-val { font-size: 0.96rem; font-weight: 700; margin-top: 2px; }
 
-    /* Heatmap consistencia */
     .heatmap-grid { display: grid; grid-template-columns: repeat(53, minmax(8px, 1fr)); gap: 3px; overflow-x: auto; padding-bottom: 4px; }
     .hm-cell { aspect-ratio: 1; border-radius: 3px; background: var(--input-bg); border: 1px solid rgba(148,163,184,0.08); cursor: pointer; transition: transform 0.12s; }
     .hm-cell:hover { transform: scale(1.25); }
@@ -280,7 +270,6 @@
     .hm-l3 { background: color-mix(in srgb, var(--accent-2) 82%, transparent); }
     .hm-race { outline: 1.5px solid var(--gold); }
 
-    /* Calendario mensual */
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
     .cal-head { font-size: 0.69rem; color: var(--muted); text-align: center; padding: 4px; }
     .cal-day { min-height: 68px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 11px; padding: 6px; font-size: 0.72rem; cursor: pointer; display: flex; flex-direction: column; gap: 3px; transition: border-color 0.15s; }
@@ -288,7 +277,6 @@
     .cal-tag { font-size: 0.63rem; padding: 1px 5px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 18%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cal-tag.race { background: color-mix(in srgb, var(--gold) 25%, transparent); color: var(--gold); font-weight: 700; }
 
-    /* Charts */
     .grid-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; margin-bottom: 12px; }
     .grid-charts.two-col-full { grid-template-columns: repeat(2, minmax(330px, 1fr)); }
     @media (max-width: 760px) { .grid-charts.two-col-full { grid-template-columns: 1fr; } }
@@ -309,7 +297,6 @@
     .pred-stat { flex: 1 1 100px; padding: 7px 10px; border-radius: 11px; background: var(--input-bg); border: 1px solid var(--border); cursor: pointer; transition: all 0.15s; }
     .pred-stat.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--input-bg)); }
 
-    /* Sleep */
     .sleep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 8px; }
     .sleep-metric { background: var(--input-bg); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; }
     .sleep-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--input-bg); border: 1px solid var(--border); margin-top: 10px; }
@@ -317,14 +304,12 @@
     .sleep-legend-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 7px; font-size: 0.72rem; color: var(--muted); }
     .sleep-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
 
-    /* Plan & Sources */
     .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 9px; margin-top: 8px; }
     .plan-session { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 0.79rem; }
     .plan-session.done { border-color: var(--ok); }
     .sources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
     .src-card { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 0.78rem; }
 
-    /* Table */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
     th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -336,7 +321,6 @@
     pre { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow: auto; max-height: 280px; font-size: 0.74rem; }
     .status-ok { color: var(--ok); } .status-warn { color: var(--warn); } .status-err { color: var(--danger); }
 
-    /* Coach IA Drawer */
     #aiFab { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 1000; border: none; border-radius: 999px; padding: 11px 18px; font-weight: 700; background: linear-gradient(135deg, var(--accent), #0284c7); color: #061018; cursor: pointer; box-shadow: 0 10px 26px rgba(0,0,0,0.38); }
     #aiBackdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.55); backdrop-filter: blur(4px); z-index: 1090; display: none; }
     #aiBackdrop.open { display: block; }
@@ -358,7 +342,6 @@
     .fs-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .fs-body { flex: 1; position: relative; background: var(--card-solid); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
 
-    /* Mobile / iPhone PWA */
     @media (max-width: 900px) {
       body { flex-direction: column; }
       .sidebar {
@@ -400,7 +383,7 @@
       </svg>
       <div>
         <div class="brand-title">Garmin OS</div>
-        <div class="brand-sub">Diego · v2.21.0</div>
+        <div class="brand-sub">Diego · v2.21.1</div>
       </div>
     </div>
     <button class="nav-btn active" data-view="today">Hoy</button>
@@ -425,7 +408,7 @@
           </svg>
         </span>
         <h1 id="viewTitle">Hoy · Readiness</h1>
-        <span class="badge" id="versionBadge">v2.21.0</span>
+        <span class="badge" id="versionBadge">v2.21.1</span>
         <span class="meta" id="statusText">Sync diario 9:00 AM CDMX</span>
       </div>
       <div class="controls">
@@ -469,7 +452,6 @@
       </div>
     </section>
 
-    <!-- VISTA 1: HOY / READINESS -->
     <div class="view-section active" id="view-today">
       <section class="card hero-readiness">
         <div class="ring-wrap">
@@ -511,7 +493,6 @@
       </section>
     </div>
 
-    <!-- VISTA 2: RENDIMIENTO & PRS -->
     <div class="view-section" id="view-performance">
       <section class="grid-charts two-col-full">
         <div class="card">
@@ -547,7 +528,6 @@
       </section>
     </div>
 
-    <!-- VISTA 3: CALENDARIO -->
     <div class="view-section" id="view-calendar">
       <section class="card">
         <div class="card-top">
@@ -561,7 +541,6 @@
       </section>
     </div>
 
-    <!-- VISTA 4: SUEÑO & HRV -->
     <div class="view-section" id="view-sleep">
       <section class="panel">
         <div class="filter-compact">
@@ -582,7 +561,6 @@
       </section>
     </div>
 
-    <!-- VISTA 5: PLAN & TABLA -->
     <div class="view-section" id="view-activities">
       <section class="card">
         <div class="card-top">
@@ -637,7 +615,6 @@
       </section>
     </div>
 
-    <!-- VISTA 6: FUENTES & JSON -->
     <div class="view-section" id="view-sources">
       <section class="card">
         <div class="card-top"><h3>Fuentes conectadas · Supabase</h3><span class="badge">LT &amp; Predicciones nativas: no en API</span></div>
@@ -667,7 +644,7 @@
   <div id="fsModal"><div class="fs-head"><h3 id="fsTitle">Gráfica</h3><button id="fsClose" class="primary">Cerrar</button></div><div class="fs-body"><canvas id="fsCanvas"></canvas></div></div>
 
   <script>
-    const APP_VERSION = "2.21.0";
+    const APP_VERSION = "2.21.1";
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
       stress: { key: "stress", label: "Estrés",           unit: "",    color: "#f59e0b" },
@@ -1329,7 +1306,6 @@
       els.statusText.innerHTML = `<span class="status-ok">OK ${new Date().toLocaleTimeString()}</span>`;
     }
 
-    // Pull-to-refresh (iPhone)
     let ptrStartY = 0, ptrPulling = false, ptrReady = false;
     window.addEventListener("touchstart", (e) => {
       if (window.scrollY <= 2 && e.touches.length === 1) {
@@ -1396,6 +1372,51 @@
     els.btnExportJson.addEventListener("click",()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(trainingPlan,null,2)],{type:"application/json"})); a.download="garmin-plan.json"; a.click(); });
     els.btnExportCsv.addEventListener("click",()=>{ const csv="dia,titulo,deporte,objetivo,completada\n"+trainingPlan.sessions.map(s=>[s.day,s.title,s.sport,s.target,s.done].join(",")).join("\n"); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="garmin-plan.csv"; a.click(); });
     els.btnLoad.addEventListener("click",loadDashboard); els.btnPdf.addEventListener("click",()=>window.print());
+
+    (function setupAppIcons() {
+      const svgEl = document.getElementById("btnThemeIcon");
+      if (!svgEl) return;
+      const clone = svgEl.cloneNode(true);
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      clone.setAttribute("width", "512");
+      clone.setAttribute("height", "512");
+      const xml = new XMLSerializer().serializeToString(clone);
+      const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
+      const img = new Image();
+      img.onload = () => {
+        const makePng = (size) => {
+          const c = document.createElement("canvas");
+          c.width = size; c.height = size;
+          c.getContext("2d").drawImage(img, 0, 0, size, size);
+          return c.toDataURL("image/png");
+        };
+        const png180 = makePng(180);
+        const png512 = makePng(512);
+        const v = encodeURIComponent(APP_VERSION);
+        const fav = document.getElementById("favIcon");
+        const apple = document.getElementById("appleIcon");
+        if (fav) { fav.type = "image/png"; fav.href = png180; }
+        if (apple) apple.href = png180;
+        const manifest = {
+          name: "Garmin OS",
+          short_name: "Garmin OS",
+          start_url: new URL(`./index.html?v=${v}`, location.href).href,
+          scope: new URL("./", location.href).href,
+          display: "standalone",
+          background_color: "#06090e",
+          theme_color: "#06090e",
+          icons: [
+            { src: png180, sizes: "180x180", type: "image/png", purpose: "any" },
+            { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" },
+          ],
+        };
+        const link = document.getElementById("manifestLink");
+        if (link) link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    })();
+
     renderTrainingPlan();
     if (els.sbUrl.value && els.sbKey.value) loadDashboard();
   </script>
