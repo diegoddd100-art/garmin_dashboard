@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Garmin OS" />
-  <link id="favIcon" rel="icon" type="image/png" href="" />
-  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="" />
-  <link id="manifestLink" rel="manifest" href="./manifest.json" />
+  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.21.2" />
+  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon.svg?v=2.21.2" />
+  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.21.2" />
   <title>Garmin OS · Diego</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -376,14 +376,10 @@
 
   <aside class="sidebar">
     <div class="brand">
-      <svg class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" viewBox="0 0 512 512">
-        <rect width="512" height="512" rx="112" fill="#0b0f17"/>
-        <circle cx="256" cy="256" r="140" fill="none" stroke="#38bdf8" stroke-width="34"/>
-        <path d="M256 116 A140 140 0 0 1 396 256" fill="none" stroke="#34d399" stroke-width="34" stroke-linecap="round"/>
-      </svg>
+      <img src="./icon.svg?v=2.21.2" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
       <div>
         <div class="brand-title">Garmin OS</div>
-        <div class="brand-sub">Diego · v2.21.1</div>
+        <div class="brand-sub">Diego · v2.21.2</div>
       </div>
     </div>
     <button class="nav-btn active" data-view="today">Hoy</button>
@@ -401,14 +397,10 @@
     <header class="topbar">
       <div class="title-row">
         <span class="mobile-icon-wrap">
-          <svg class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" viewBox="0 0 512 512" style="width:32px;height:32px;border-radius:9px;">
-            <rect width="512" height="512" rx="112" fill="#0b0f17"/>
-            <circle cx="256" cy="256" r="140" fill="none" stroke="#38bdf8" stroke-width="34"/>
-            <path d="M256 116 A140 140 0 0 1 396 256" fill="none" stroke="#34d399" stroke-width="34" stroke-linecap="round"/>
-          </svg>
+          <img src="./icon.svg?v=2.21.2" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
         </span>
         <h1 id="viewTitle">Hoy · Readiness</h1>
-        <span class="badge" id="versionBadge">v2.21.1</span>
+        <span class="badge" id="versionBadge">v2.21.2</span>
         <span class="meta" id="statusText">Sync diario 9:00 AM CDMX</span>
       </div>
       <div class="controls">
@@ -644,7 +636,7 @@
   <div id="fsModal"><div class="fs-head"><h3 id="fsTitle">Gráfica</h3><button id="fsClose" class="primary">Cerrar</button></div><div class="fs-body"><canvas id="fsCanvas"></canvas></div></div>
 
   <script>
-    const APP_VERSION = "2.21.1";
+    const APP_VERSION = "2.21.2";
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
       stress: { key: "stress", label: "Estrés",           unit: "",    color: "#f59e0b" },
@@ -1372,50 +1364,6 @@
     els.btnExportJson.addEventListener("click",()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(trainingPlan,null,2)],{type:"application/json"})); a.download="garmin-plan.json"; a.click(); });
     els.btnExportCsv.addEventListener("click",()=>{ const csv="dia,titulo,deporte,objetivo,completada\n"+trainingPlan.sessions.map(s=>[s.day,s.title,s.sport,s.target,s.done].join(",")).join("\n"); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="garmin-plan.csv"; a.click(); });
     els.btnLoad.addEventListener("click",loadDashboard); els.btnPdf.addEventListener("click",()=>window.print());
-
-    (function setupAppIcons() {
-      const svgEl = document.getElementById("btnThemeIcon");
-      if (!svgEl) return;
-      const clone = svgEl.cloneNode(true);
-      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-      clone.setAttribute("width", "512");
-      clone.setAttribute("height", "512");
-      const xml = new XMLSerializer().serializeToString(clone);
-      const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
-      const img = new Image();
-      img.onload = () => {
-        const makePng = (size) => {
-          const c = document.createElement("canvas");
-          c.width = size; c.height = size;
-          c.getContext("2d").drawImage(img, 0, 0, size, size);
-          return c.toDataURL("image/png");
-        };
-        const png180 = makePng(180);
-        const png512 = makePng(512);
-        const v = encodeURIComponent(APP_VERSION);
-        const fav = document.getElementById("favIcon");
-        const apple = document.getElementById("appleIcon");
-        if (fav) { fav.type = "image/png"; fav.href = png180; }
-        if (apple) apple.href = png180;
-        const manifest = {
-          name: "Garmin OS",
-          short_name: "Garmin OS",
-          start_url: new URL(`./index.html?v=${v}`, location.href).href,
-          scope: new URL("./", location.href).href,
-          display: "standalone",
-          background_color: "#06090e",
-          theme_color: "#06090e",
-          icons: [
-            { src: png180, sizes: "180x180", type: "image/png", purpose: "any" },
-            { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" },
-          ],
-        };
-        const link = document.getElementById("manifestLink");
-        if (link) link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
-        URL.revokeObjectURL(url);
-      };
-      img.src = url;
-    })();
 
     renderTrainingPlan();
     if (els.sbUrl.value && els.sbKey.value) loadDashboard();
