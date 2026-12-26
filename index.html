@@ -7,43 +7,38 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Garmin DB" />
+  <meta name="apple-mobile-web-app-title" content="Garmin OS" />
   <link id="favIcon" rel="icon" type="image/png" href="" />
   <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="" />
   <link id="manifestLink" rel="manifest" href="./manifest.json" />
-  <title>Garmin Dashboard · Diego</title>
+  <title>Garmin OS · Diego</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #070b12;
-      --bg-grad: radial-gradient(circle at 12% 8%, rgba(56,189,248,0.16), transparent 42%),
-                 radial-gradient(circle at 88% 18%, rgba(34,197,94,0.11), transparent 38%),
-                 linear-gradient(180deg, #070b12 0%, #0b111d 100%);
-      --card: rgba(19, 26, 38, 0.78);
-      --card-solid: #131a26;
-      --card-hover: rgba(28, 39, 58, 0.9);
-      --border: rgba(148, 163, 184, 0.18);
-      --text: #eef4fc;
-      --muted: #94a8c4;
+      --bg: #090c11;
+      --sidebar: #0d1219;
+      --card: rgba(17, 23, 33, 0.88);
+      --card-solid: #111721;
+      --card-hover: rgba(27, 36, 51, 0.96);
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #edf2f7;
+      --muted: #8b9bb4;
       --accent: #38bdf8;
       --accent-2: #22c55e;
       --gold: #fbbf24;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --input-bg: rgba(10, 15, 25, 0.75);
-      --glass-blur: blur(14px);
+      --input-bg: rgba(9, 13, 20, 0.8);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     [data-theme="light"] {
-      --bg: #eef3f9;
-      --bg-grad: radial-gradient(circle at 12% 8%, rgba(2,132,199,0.12), transparent 42%),
-                 radial-gradient(circle at 88% 18%, rgba(22,163,74,0.09), transparent 38%),
-                 linear-gradient(180deg, #eef3f9 0%, #f8fafc 100%);
-      --card: rgba(255, 255, 255, 0.82);
+      --bg: #eef2f6;
+      --sidebar: #ffffff;
+      --card: rgba(255, 255, 255, 0.92);
       --card-solid: #ffffff;
-      --card-hover: rgba(255, 255, 255, 0.98);
-      --border: rgba(15, 23, 42, 0.12);
+      --card-hover: #f8fafc;
+      --border: rgba(15, 23, 42, 0.11);
       --text: #0f172a;
       --muted: #475569;
       --accent: #0284c7;
@@ -52,476 +47,471 @@
       --ok: #16a34a;
       --warn: #d97706;
       --danger: #dc2626;
-      --input-bg: rgba(241, 245, 249, 0.85);
+      --input-bg: #f1f5f9;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; font-variant-numeric: tabular-nums; }
     body {
       margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg); background-image: var(--bg-grad); background-attachment: fixed;
-      color: var(--text); padding: calc(14px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom)) 14px;
-      transition: background 0.35s var(--ease), color 0.25s var(--ease);
+      background: var(--bg); color: var(--text); min-height: 100dvh;
+      display: flex; transition: background 0.25s var(--ease), color 0.2s var(--ease);
     }
 
-    #ptrOrb {
-      position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translate(-50%, -80px);
-      width: 44px; height: 44px; border-radius: 50%; background: var(--card); backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--border); box-shadow: 0 10px 26px rgba(0,0,0,0.35); display: grid; place-items: center; z-index: 999;
-      transition: transform 0.2s var(--ease); pointer-events: none;
+    /* Sidebar OS */
+    .sidebar {
+      width: 224px; flex: 0 0 224px; background: var(--sidebar); border-right: 1px solid var(--border);
+      padding: calc(16px + env(safe-area-inset-top)) 12px 20px 12px;
+      display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100dvh;
     }
-    #ptrOrb.active { transform: translate(-50%, 0); }
-    #ptrOrb.spinning svg { animation: spin 0.8s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px 6px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+    .app-icon { width: 36px; height: 36px; border-radius: 10px; cursor: pointer; flex: 0 0 auto; }
+    .brand-title { font-weight: 700; font-size: 0.95rem; line-height: 1.1; }
+    .brand-sub { font-size: 0.68rem; color: var(--muted); }
+    .nav-btn {
+      width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+      color: var(--muted); padding: 9px 11px; border-radius: 10px; font-size: 0.83rem; font-weight: 500;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .nav-btn:hover { background: var(--card-hover); color: var(--text); }
+    .nav-btn.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); border-color: color-mix(in srgb, var(--accent) 35%, transparent); font-weight: 600; }
+    .sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
 
-    header {
+    .main-shell {
+      flex: 1; min-width: 0;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom)) 16px;
+    }
+
+    .topbar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      margin-bottom: 12px; padding: 12px 14px; border-radius: 18px; background: var(--card);
-      backdrop-filter: var(--glass-blur); border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+      margin-bottom: 12px; padding: 10px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--border);
     }
-    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .app-icon { width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto; cursor: pointer; transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease); box-shadow: 0 6px 18px rgba(0,0,0,0.28); }
-    .app-icon:hover { transform: scale(1.07) rotate(-2deg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
-    h1 { margin: 0; font-size: 1.24rem; letter-spacing: -0.01em; }
-    h3 { margin: 0; font-size: 0.94rem; letter-spacing: -0.01em; }
-    .badge { font-size: 0.7rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); }
-    .badge.km-pill { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent-2) 18%, transparent)); color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, transparent); font-weight: 700; }
+    .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.12rem; }
+    h3 { margin: 0; font-size: 0.92rem; }
+    .badge { font-size: 0.69rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); }
+    .badge.km-pill { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, transparent); font-weight: 600; }
     .badge.update-available { background: var(--warn); color: #0f172a; border-color: var(--warn); font-weight: 700; cursor: pointer; }
-    .meta { color: var(--muted); font-size: 0.8rem; }
+    .meta { color: var(--muted); font-size: 0.78rem; }
     .controls, .presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    input, button, select { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px; font-size: 0.82rem; transition: all 0.2s var(--ease); }
+    input, button, select { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px; font-size: 0.8rem; }
     button { cursor: pointer; background: var(--card); }
-    button:hover { background: var(--card-hover); transform: translateY(-1px); }
-    button:active { transform: scale(0.97); }
-    button.primary { background: linear-gradient(135deg, var(--accent), #0284c7); color: #ffffff; font-weight: 600; border: none; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }
-    [data-theme="dark"] button.primary { color: #061018; }
-    button.preset.active { background: linear-gradient(135deg, var(--accent), #0284c7); color: #061018; border-color: transparent; font-weight: 600; }
-    [data-theme="light"] button.preset.active { color: #ffffff; }
+    button:hover { background: var(--card-hover); }
+    button.primary { background: var(--accent); color: #061018; font-weight: 600; border-color: var(--accent); }
+    button.preset.active { background: var(--accent); color: #061018; border-color: var(--accent); font-weight: 600; }
     button.mini, select.mini { padding: 4px 8px; font-size: 0.72rem; border-radius: 8px; }
 
     .multi-wrap { position: relative; }
-    .multi-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 195px; max-height: 240px; overflow-y: auto; background: var(--card-solid); border: 1px solid var(--border); border-radius: 14px; padding: 6px; z-index: 60; box-shadow: 0 16px 36px rgba(0,0,0,0.4); display: none; }
-    .multi-menu.open { display: block; animation: popIn 0.18s var(--ease); }
-    @keyframes popIn { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+    .multi-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 190px; max-height: 230px; overflow-y: auto; background: var(--card-solid); border: 1px solid var(--border); border-radius: 12px; padding: 6px; z-index: 60; display: none; }
+    .multi-menu.open { display: block; }
     .multi-item { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
-    .multi-item:hover { background: var(--card-hover); }
     .multi-actions { display: flex; justify-content: space-between; gap: 6px; padding-top: 6px; margin-top: 4px; border-top: 1px solid var(--border); }
 
-    .panel { background: var(--card); backdrop-filter: var(--glass-blur); border: 1px solid var(--border); border-radius: 16px; padding: 10px 13px; margin-bottom: 12px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 9px 12px; margin-bottom: 12px; }
     .filter-compact { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .filter-advanced { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 9px; margin-bottom: 12px; }
-    .card { background: var(--card); backdrop-filter: var(--glass-blur); border: 1px solid var(--border); border-radius: 18px; padding: 13px; box-shadow: 0 10px 28px rgba(0,0,0,0.14); transition: transform 0.25s var(--ease), border-color 0.25s var(--ease); }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px; margin-bottom: 12px; }
     .card.span-full { grid-column: 1 / -1; }
-    .kpi-card { cursor: pointer; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 8%, transparent), var(--card)); }
-    .kpi-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-    .kpi-label { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: .05em; }
-    .kpi-val { font-size: 1.24rem; font-weight: 700; margin-top: 3px; }
-    .kpi-sub { font-size: 0.69rem; color: var(--muted); margin-top: 2px; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
 
-    .trophy-card { margin-bottom: 12px; }
-    .trophy-badge {
-      width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
-      background: linear-gradient(135deg, #fde047, #f59e0b); color: #1e1b08;
-      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35); flex: 0 0 auto;
-    }
-    .records-strip { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-    .record-chip {
-      flex: 0 0 auto; min-width: 126px; background: var(--input-bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 7px 10px; cursor: pointer; transition: all 0.2s var(--ease);
-    }
-    .record-chip:hover { border-color: var(--gold); transform: translateY(-2px); }
+    /* Hero Readiness */
+    .hero-readiness { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: center; }
+    .ring-wrap { position: relative; width: 132px; height: 132px; margin: auto; display: grid; place-items: center; }
+    .ring-val { position: relative; text-align: center; }
+    .ring-num { font-size: 2rem; font-weight: 800; line-height: 1; }
+    .ring-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; }
+    .hero-diag { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+    .hero-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-top: 10px; }
+    .hero-chip { background: var(--input-bg); border: 1px solid var(--border); border-radius: 11px; padding: 7px 10px; }
+    .kpi-label { color: var(--muted); font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+    /* PRs */
+    .trophy-badge { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: linear-gradient(135deg, #fde047, #f59e0b); color: #1e1b08; flex: 0 0 auto; }
+    .records-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .record-chip { flex: 0 0 auto; min-width: 122px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 11px; padding: 7px 10px; cursor: pointer; }
+    .record-chip:hover { border-color: var(--gold); }
     .record-chip.static { cursor: default; }
-    .record-chip.static:hover { border-color: var(--border); transform: none; }
-    .record-chip-val { font-size: 0.96rem; font-weight: 700; margin-top: 2px; }
-    .record-chip-sub { font-size: 0.66rem; color: var(--muted); }
+    .record-chip-val { font-size: 0.94rem; font-weight: 700; margin-top: 2px; }
 
-    .grid-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    .grid-charts.two-col-full { grid-template-columns: repeat(2, minmax(340px, 1fr)); }
+    /* Heatmap consistencia */
+    .heatmap-grid { display: grid; grid-template-columns: repeat(53, minmax(8px, 1fr)); gap: 3px; overflow-x: auto; padding-bottom: 4px; }
+    .hm-cell { aspect-ratio: 1; border-radius: 2px; background: var(--input-bg); border: 1px solid rgba(148,163,184,0.08); cursor: pointer; }
+    .hm-l1 { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+    .hm-l2 { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+    .hm-l3 { background: color-mix(in srgb, var(--accent-2) 82%, transparent); }
+    .hm-race { outline: 1.5px solid var(--gold); }
+
+    /* Calendario mensual */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .cal-head { font-size: 0.7rem; color: var(--muted); text-align: center; padding: 4px; }
+    .cal-day { min-height: 68px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 6px; font-size: 0.72rem; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+    .cal-day:hover { border-color: var(--accent); }
+    .cal-tag { font-size: 0.64rem; padding: 1px 5px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 18%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cal-tag.race { background: color-mix(in srgb, var(--gold) 25%, transparent); color: var(--gold); font-weight: 700; }
+
+    /* Charts */
+    .grid-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .grid-charts.two-col-full { grid-template-columns: repeat(2, minmax(330px, 1fr)); }
     @media (max-width: 760px) { .grid-charts.two-col-full { grid-template-columns: 1fr; } }
-
-    .draggable-card.dragging { opacity: 0.55; transform: scale(0.985); z-index: 20; }
-    .draggable-card.drag-over { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
-    .handle { touch-action: none; user-select: none; cursor: grab; padding: 3px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-size: 0.72rem; }
-    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-    .chart-box { position: relative; height: 225px; }
-    .chart-box.tall { height: 295px; }
-
-    .pie-layout { display: flex; align-items: center; gap: 12px; height: 225px; }
+    .draggable-card.dragging { opacity: 0.55; }
+    .draggable-card.drag-over { border-color: var(--accent); }
+    .handle { cursor: grab; padding: 3px 7px; border-radius: 7px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-size: 0.7rem; }
+    .chart-box { position: relative; height: 220px; }
+    .chart-box.tall { height: 290px; }
+    .pie-layout { display: flex; align-items: center; gap: 12px; height: 220px; }
     .pie-canvas-wrap { position: relative; flex: 1 1 55%; height: 100%; min-width: 0; }
-    .pie-legend { flex: 0 0 43%; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 100%; }
-    .pie-legend-item {
-      display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--text);
-      padding: 4px 6px; border-radius: 8px; cursor: pointer; transition: background 0.15s;
-    }
+    .pie-legend { flex: 0 0 43%; display: flex; flex-direction: column; gap: 5px; overflow-y: auto; max-height: 100%; }
+    .pie-legend-item { display: flex; align-items: center; gap: 7px; font-size: 0.76rem; padding: 4px 6px; border-radius: 8px; cursor: pointer; }
     .pie-legend-item:hover { background: var(--card-hover); }
-    .pie-swatch { width: 11px; height: 11px; border-radius: 3px; flex: 0 0 auto; }
-
-    /* Tarjeta Resumen de Sueño */
-    .sleep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-top: 8px; }
-    .sleep-metric { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
-    .sleep-bar-wrap { margin-top: 10px; }
-    .sleep-bar { display: flex; height: 16px; border-radius: 999px; overflow: hidden; background: var(--input-bg); border: 1px solid var(--border); }
-    .sleep-seg-rem { background: #38bdf8; }
-    .sleep-seg-deep { background: #6366f1; }
-    .sleep-seg-light { background: #22c55e; }
-    .sleep-seg-awake { background: #f59e0b; }
-    .sleep-legend-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 7px; font-size: 0.73rem; color: var(--muted); }
-    .sleep-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; }
-
-    .chart-summary { margin-top: 8px; padding: 7px 10px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); font-size: 0.73rem; line-height: 1.4; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
-    .summary-line { white-space: normal; overflow-wrap: anywhere; }
+    .pie-swatch { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+    .chart-summary { margin-top: 8px; padding: 7px 10px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--border); font-size: 0.73rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
     .summary-line strong { color: var(--text); }
-
     .pred-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .pred-stat { flex: 1 1 110px; padding: 7px 10px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); cursor: pointer; }
-    .pred-stat.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--input-bg)); }
+    .pred-stat { flex: 1 1 100px; padding: 6px 9px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--border); cursor: pointer; }
+    .pred-stat.active { border-color: var(--accent); }
 
-    .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 8px; }
-    .plan-session { background: var(--input-bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; font-size: 0.8rem; }
-    .plan-session.done { border-color: var(--ok); opacity: 0.9; }
-    .plan-session-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 4px; }
-    .plan-pill { font-size: 0.68rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--accent); }
+    /* Sleep */
+    .sleep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 8px; }
+    .sleep-metric { background: var(--input-bg); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; }
+    .sleep-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--input-bg); border: 1px solid var(--border); margin-top: 10px; }
+    .sleep-seg-rem { background: #38bdf8; } .sleep-seg-deep { background: #6366f1; } .sleep-seg-light { background: #22c55e; } .sleep-seg-awake { background: #f59e0b; }
+    .sleep-legend-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 7px; font-size: 0.72rem; color: var(--muted); }
+    .sleep-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
 
+    /* Plan & Sources */
+    .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 9px; margin-top: 8px; }
+    .plan-session { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 0.79rem; }
+    .plan-session.done { border-color: var(--ok); }
+    .sources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+    .src-card { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 0.78rem; }
+
+    /* Table */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
     th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { color: var(--muted); font-weight: 600; cursor: pointer; user-select: none; }
-    th:hover { color: var(--accent); }
+    th { color: var(--muted); cursor: pointer; }
     td.col-name, th.col-name { max-width: 155px; overflow: hidden; text-overflow: ellipsis; }
-
-    .race-toggle { min-width: 30px; text-align: center; padding: 2px 6px; font-size: 0.82rem; border-radius: 8px; }
+    .race-toggle { min-width: 28px; padding: 2px 6px; border-radius: 7px; }
     .race-toggle.on { border-color: color-mix(in srgb, var(--gold) 65%, transparent); }
-    .race-toggle.manual { box-shadow: 0 0 0 1px var(--accent) inset; }
-
-    .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
-    pre { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow: auto; max-height: 280px; font-size: 0.75rem; color: var(--text); }
+    .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 0.79rem; color: var(--muted); }
+    pre { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow: auto; max-height: 280px; font-size: 0.74rem; }
     .status-ok { color: var(--ok); } .status-warn { color: var(--warn); } .status-err { color: var(--danger); }
 
-    #aiFab { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 1000; border: none; border-radius: 999px; padding: 12px 19px; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; background: linear-gradient(135deg, var(--accent), #0284c7); color: #061018; box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 45%, transparent); cursor: pointer; }
-    #aiBackdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.55); backdrop-filter: blur(4px); z-index: 1090; display: none; }
+    /* Coach IA Drawer */
+    #aiFab { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 1000; border: none; border-radius: 999px; padding: 11px 18px; font-weight: 700; background: var(--accent); color: #061018; cursor: pointer; box-shadow: 0 10px 26px rgba(0,0,0,0.35); }
+    #aiBackdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.55); z-index: 1090; display: none; }
     #aiBackdrop.open { display: block; }
-    #aiDrawer { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: min(420px, calc(100vw - 24px)); height: min(640px, calc(100dvh - 36px - env(safe-area-inset-top))); background: var(--card-solid); border: 1px solid var(--border); border-radius: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); z-index: 1100; display: none; flex-direction: column; overflow: hidden; }
-    #aiDrawer.open { display: flex; animation: popIn 0.22s var(--ease); }
-    .ai-drawer-head { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--input-bg); }
-    .ai-drawer-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.94rem; }
-    .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
-    .ai-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .ai-bubble { max-width: 86%; padding: 9px 13px; border-radius: 16px; font-size: 0.83rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
-    .ai-bubble.user { align-self: flex-end; background: linear-gradient(135deg, var(--accent), #0284c7); color: #061018; border-bottom-right-radius: 5px; font-weight: 500; }
-    [data-theme="light"] .ai-bubble.user { color: #ffffff; }
-    .ai-bubble.bot { align-self: flex-start; background: var(--input-bg); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 5px; }
-    .ai-bubble.meta-note { align-self: center; max-width: 95%; background: transparent; border: 1px dashed var(--border); color: var(--muted); font-size: 0.74rem; text-align: center; }
-    .ai-bubble-time { display: block; font-size: 0.66rem; opacity: 0.7; margin-top: 4px; }
-    .ai-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 0 12px; scrollbar-width: none; }
-    .ai-chips::-webkit-scrollbar { display: none; }
-    .ai-chip { flex: 0 0 auto; font-size: 0.72rem; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); cursor: pointer; }
-    .ai-composer { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; background: var(--input-bg); }
-    .ai-composer input { flex: 1; border-radius: 999px; padding: 9px 14px; font-size: 0.84rem; }
-    .ai-composer button { border-radius: 999px; padding: 9px 14px; }
+    #aiDrawer { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: min(410px, calc(100vw - 24px)); height: min(620px, calc(100dvh - 36px)); background: var(--card-solid); border: 1px solid var(--border); border-radius: 20px; z-index: 1100; display: none; flex-direction: column; overflow: hidden; }
+    #aiDrawer.open { display: flex; }
+    .ai-drawer-head { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .ai-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+    .ai-bubble { max-width: 86%; padding: 9px 12px; border-radius: 14px; font-size: 0.82rem; white-space: pre-wrap; }
+    .ai-bubble.user { align-self: flex-end; background: var(--accent); color: #061018; font-weight: 500; }
+    .ai-bubble.bot { align-self: flex-start; background: var(--input-bg); border: 1px solid var(--border); }
+    .ai-bubble.meta-note { align-self: center; font-size: 0.72rem; color: var(--muted); border: 1px dashed var(--border); }
+    .ai-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 0 12px; }
+    .ai-chip { flex: 0 0 auto; font-size: 0.71rem; padding: 4px 9px; border-radius: 999px; }
+    .ai-composer { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .ai-composer input { flex: 1; border-radius: 999px; padding: 8px 13px; }
 
-    #fsModal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.95); z-index: 1200; display: none; flex-direction: column; padding: calc(12px + env(safe-area-inset-top)) 12px; }
+    #fsModal { position: fixed; inset: 0; background: rgba(2,6,23,0.95); z-index: 1200; display: none; flex-direction: column; padding: 12px; }
     #fsModal.open { display: flex; }
-    #fsModal.force-landscape .fs-stage { position: fixed; top: 50%; left: 50%; width: 100dvh; height: 100dvw; transform: translate(-50%, -50%) rotate(90deg); display: flex; flex-direction: column; padding: 12px; background: var(--bg); }
-    .fs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .fs-body { flex: 1; position: relative; min-height: 0; background: var(--card-solid); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .fs-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .fs-body { flex: 1; position: relative; background: var(--card-solid); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
 
-    #pdfFallbackModal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92); z-index: 1300; display: none; flex-direction: column; padding: calc(14px + env(safe-area-inset-top)) 14px; }
-    #pdfFallbackModal.open { display: flex; }
-    #pdfFallbackBox { flex: 1; overflow: auto; background: #fff; color: #0f172a; border-radius: 14px; padding: 16px; }
-    #printTableSection { display: none; }
-
-    @media (max-width: 640px) {
-      .presets { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
-      .presets button { flex: 0 0 auto; }
-      td.col-name, th.col-name { max-width: 110px; }
-      .chart-summary { font-size: 0.69rem; }
-      .pie-layout { flex-direction: column; height: auto; }
-      .pie-canvas-wrap { width: 100%; height: 185px; }
-      .pie-legend { width: 100%; flex: none; max-height: 110px; }
-      #aiDrawer { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; flex: none; height: auto; position: static; flex-direction: row; overflow-x: auto; padding: 8px 10px; border-right: none; border-bottom: 1px solid var(--border); }
+      .brand, .sidebar-foot { display: none; }
+      .nav-btn { width: auto; flex: 0 0 auto; white-space: nowrap; padding: 7px 10px; }
+      .hero-readiness { grid-template-columns: 1fr; }
     }
     @media print {
-      @page { size: landscape; margin: 8mm; }
-      body { background: #fff !important; color: #000 !important; padding: 0 !important; overflow: visible !important; }
-      #ptrOrb, #fsModal, #pdfFallbackModal, #aiFab, #aiDrawer, #aiBackdrop, header .controls, .panel, details, .pagination, .table-controls, .no-print, .mini, .handle, .drag-hint, #activitiesSection { display: none !important; }
-      .grid-charts, .grid-charts.two-col-full { display: block !important; }
-      .card { background: #fff !important; color: #000 !important; border: 1px solid #cbd5e1 !important; break-inside: avoid !important; margin-bottom: 10px !important; }
-      .chart-box, .chart-box.tall, .pie-layout { height: 210px !important; width: 100% !important; }
-      .summary-line { white-space: normal !important; color: #0f172a !important; }
-      #printTableSection { display: block !important; }
-      #printTableSection table { font-size: 0.72rem; width: 100%; border-collapse: collapse; }
-      #printTableSection th, #printTableSection td { padding: 3px 6px; border-bottom: 1px solid #cbd5e1; color: #000; }
+      .sidebar, #aiFab, #aiDrawer, #aiBackdrop, .topbar .controls, .panel { display: none !important; }
+      .view-section { display: block !important; }
     }
   </style>
 </head>
 <body>
-  <div id="ptrOrb" aria-hidden="true">
-    <svg width="28" height="28" viewBox="0 0 36 36">
-      <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="3.5" />
-      <circle id="ptrArc" cx="18" cy="18" r="14" fill="none" stroke="#38bdf8" stroke-width="3.5"
-        stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="88" transform="rotate(-90 18 18)" />
-    </svg>
-  </div>
-
-  <header>
-    <div>
-      <div class="title-row">
-        <svg class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" viewBox="0 0 512 512" aria-label="Cambiar tema Claro/Oscuro">
-          <rect width="512" height="512" rx="112" fill="#0b0f17"/>
-          <rect x="128" y="92" width="320" height="236" rx="28" fill="#f8fafc" stroke="#0f172a" stroke-width="18"/>
-          <polyline fill="none" stroke="#0f172a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" points="126,256 196,174 276,238 352,158"/>
-          <circle cx="126" cy="256" r="24" fill="#ef4444" stroke="#0f172a" stroke-width="12"/>
-          <circle cx="196" cy="174" r="24" fill="#f59e0b" stroke="#0f172a" stroke-width="12"/>
-          <circle cx="276" cy="238" r="24" fill="#84cc16" stroke="#0f172a" stroke-width="12"/>
-          <circle cx="352" cy="158" r="24" fill="#2563eb" stroke="#0f172a" stroke-width="12"/>
-          <rect x="292" y="218" width="28" height="82" rx="8" fill="#ef4444"/>
-          <rect x="334" y="186" width="28" height="114" rx="8" fill="#f59e0b"/>
-          <rect x="376" y="232" width="28" height="68" rx="8" fill="#84cc16"/>
-          <circle cx="164" cy="356" r="102" fill="#f8fafc" stroke="#0f172a" stroke-width="18"/>
-          <path d="M164,356 L164,254 A102,102 0 0,0 76,406 Z" fill="#f59e0b"/>
-          <path d="M164,356 L76,406 A102,102 0 0,0 258,392 Z" fill="#ef4444"/>
-          <path d="M164,356 L258,392 A102,102 0 0,0 164,254 Z" fill="#84cc16"/>
-          <circle cx="164" cy="356" r="102" fill="none" stroke="#0f172a" stroke-width="18"/>
-        </svg>
-        <h1>Garmin Connect Dashboard</h1>
-        <span id="versionBadge" class="badge">v2.19.0</span>
-        <button id="updateBadge" class="badge update-available" style="display:none;">Nueva versión · Actualizar</button>
-      </div>
-      <div class="meta" id="statusText">Sync diario 9:00 AM CDMX · Toca el ícono para tema · Configura Supabase para cargar.</div>
-    </div>
-    <div class="controls">
-      <button id="btnPdf" class="no-print">PDF</button>
-      <button id="btnLoad" class="primary">Actualizar</button>
-    </div>
-  </header>
-
-  <section class="panel">
-    <div class="filter-compact">
-      <div class="presets" id="presetButtons">
-        <button class="preset" data-preset="7d">7D</button>
-        <button class="preset" data-preset="30d">30D</button>
-        <button class="preset" data-preset="90d">90D</button>
-        <button class="preset active" data-preset="ytd">YTD</button>
-        <button class="preset" data-preset="month">Mes</button>
-        <button class="preset" data-preset="year">Año</button>
-        <button class="preset" data-preset="all">Todo</button>
-      </div>
-      <div class="controls">
-        <div class="multi-wrap">
-          <button id="btnMonthMulti" class="mini">Meses (todos)</button>
-          <div id="monthMenu" class="multi-menu"></div>
-        </div>
-        <select id="granularitySelect" title="Granularidad global">
-          <option value="auto" selected>Granularidad: Auto</option>
-          <option value="day">Día</option>
-          <option value="week">Semana</option>
-          <option value="biweek">Quincena</option>
-          <option value="month">Mes</option>
-        </select>
-        <button id="btnToggleFilters" class="mini">Más / Conexión</button>
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="app-icon" id="btnThemeIcon" title="Cambiar tema" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#0b0f17"/>
+        <circle cx="256" cy="256" r="140" fill="none" stroke="#38bdf8" stroke-width="34"/>
+        <path d="M256 116 A140 140 0 0 1 396 256" fill="none" stroke="#22c55e" stroke-width="34" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="brand-title">Garmin OS</div>
+        <div class="brand-sub">Diego · v2.20.0</div>
       </div>
     </div>
-
-    <div class="filter-advanced" id="advancedFilters" style="display:none;">
-      <select id="filterYear"><option value="">Año: Todos</option></select>
-      <input id="customStart" type="date" />
-      <span class="meta">→</span>
-      <input id="customEnd" type="date" />
-      <input id="sbUrl" placeholder="https://xxx.supabase.co" style="width:200px" />
-      <input id="sbKey" type="password" placeholder="Supabase key" style="width:190px" />
-      <span class="meta" id="rangeLabel">-</span>
-    </div>
-  </section>
-
-  <section class="grid-kpis">
-    <div class="card kpi-card" id="kpiCardHealth"><div class="kpi-label">Puntos Salud</div><div class="kpi-val" id="kpiHealth">-</div><div class="kpi-sub" id="kpiGranLabel">Auto</div></div>
-    <div class="card kpi-card" id="kpiCardActs"><div class="kpi-label">Actividades</div><div class="kpi-val" id="kpiActs">-</div><div class="kpi-sub" id="kpiDistTotal">- km</div></div>
-    <div class="card kpi-card" id="kpiCardLast"><div class="kpi-label">Última Act.</div><div class="kpi-val" id="kpiLastAct">-</div><div class="kpi-sub" id="kpiPace">Ritmo: -</div></div>
-    <div class="card kpi-card"><div class="kpi-label">Umbral Lactato</div><div class="kpi-val" id="kpiLtPace">-</div><div class="kpi-sub" id="kpiLtHr">FC: - bpm</div></div>
-    <div class="card kpi-card"><div class="kpi-label">FC Reposo</div><div class="kpi-val" id="kpiRhr">-</div><div class="kpi-sub" id="kpiBb">BB máx: -</div></div>
-    <div class="card kpi-card"><div class="kpi-label">VO2 Max</div><div class="kpi-val" id="kpiVo2">-</div><div class="kpi-sub" id="kpiHrvAvg">HRV: - vs base</div></div>
-    <div class="card kpi-card"><div class="kpi-label">Pasos Prom.</div><div class="kpi-val" id="kpiSteps">-</div><div class="kpi-sub" id="kpiCals">Cal: -</div></div>
-  </section>
-
-  <section class="card trophy-card" id="personalRecordsSection">
-    <div class="card-top" style="margin-bottom:6px;">
-      <div class="title-row" style="gap:8px;">
-        <span class="trophy-badge" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M18 4h-2V2H8v2H6a2 2 0 0 0-2 2v1a5 5 0 0 0 4.2 4.94A6.01 6.01 0 0 0 11 15.9V19H8v2h8v-2h-3v-3.1a6.01 6.01 0 0 0 2.8-3.96A5 5 0 0 0 20 7V6a2 2 0 0 0-2-2ZM6 7V6h2v4.6A3 3 0 0 1 6 7Zm12 0a3 3 0 0 1-2 3.6V6h2v1Z"/>
-          </svg>
-        </span>
-        <h3>Récords Personales · Pasos y Carreras</h3>
-      </div>
-    </div>
-    <div class="records-strip" id="recordsStrip"></div>
-  </section>
-
-  <section class="panel no-print">
-    <div class="filter-compact">
-      <span class="meta">Arrastra <strong>⋮⋮ Unir</strong> · Toca datos en gráficas para filtrar · <strong>⛶</strong> horizontal</span>
-      <button id="btnSplitAll" class="mini">Separar todas</button>
-    </div>
-  </section>
-
-  <section class="grid-charts" id="healthChartsGrid"></section>
-
-  <!-- Nueva tarjeta Resumen de Sueño -->
-  <section class="card" id="sleepSummarySection" style="margin-bottom:12px;">
-    <div class="card-top">
-      <div class="title-row" style="gap:8px;">
-        <h3>Resumen de Sueño · Fases y Biometría</h3>
-        <span class="badge" id="sleepQualifierBadge">—</span>
-      </div>
-      <div class="controls">
-        <select id="sleepDateSelect" class="mini" title="Seleccionar noche"></select>
-      </div>
-    </div>
-    <div class="sleep-grid" id="sleepMetricsGrid"></div>
-    <div class="sleep-bar-wrap">
-      <div class="sleep-bar" id="sleepStagesBar"></div>
-      <div class="sleep-legend-row" id="sleepStagesLegend"></div>
-    </div>
-    <div class="chart-summary" id="sleepInsightBox">Sin datos de sueño en el rango.</div>
-  </section>
-
-  <section class="grid-charts two-col-full">
-    <div class="card">
-      <div class="card-top">
-        <h3>Tipos de Actividad</h3>
-        <div class="controls"><button class="mini" data-expand="pie">⛶</button></div>
-      </div>
-      <div class="pie-layout">
-        <div class="pie-canvas-wrap"><canvas id="chartPie"></canvas></div>
-        <div class="pie-legend" id="pieLegend"></div>
-      </div>
-      <div class="chart-summary" id="summaryPie">-</div>
-    </div>
-
-    <div class="card">
-      <div class="card-top">
-        <h3>Predicción de Carrera</h3>
-        <div class="controls" id="predToggleGroup">
-          <button class="mini preset" data-pred="5K">5K</button>
-          <button class="mini preset" data-pred="10K">10K</button>
-          <button class="mini preset" data-pred="21K">21K</button>
-          <button class="mini preset active" data-pred="42K">42K</button>
-        </div>
-      </div>
-      <div class="pred-pill-row" id="predCardsRow"></div>
-      <div class="chart-box" style="height:160px;"><canvas id="chartPred"></canvas></div>
-      <div class="chart-summary" id="summaryPred">-</div>
-    </div>
-
-    <div class="card span-full">
-      <div class="card-top">
-        <div class="title-row" style="gap:6px;">
-          <h3>Distancia vs Pulsaciones (Histórico completo)</h3>
-          <span class="badge km-pill" id="badgeGrandTotalKm">0.0 km</span>
-          <span class="badge">🏆 = Carreras</span>
-        </div>
-        <div class="controls"><button class="mini" data-expand="acts">⛶</button></div>
-      </div>
-      <div class="chart-box tall"><canvas id="chartActs"></canvas></div>
-      <div class="chart-summary" id="summaryActs">-</div>
-    </div>
-  </section>
-
-  <section class="card no-print" id="trainingPlanSection" style="margin-bottom:12px;">
-    <div class="card-top">
-      <h3>Plan de Entrenamiento Garmin &amp; Carrera</h3>
-      <div class="controls">
-        <select id="raceGoalSelect">
-          <option value="10K">Objetivo: 10K</option>
-          <option value="21K" selected>Objetivo: Medio Maratón (21K)</option>
-          <option value="42K">Objetivo: Maratón (42K)</option>
-        </select>
-        <input id="raceDateInput" type="date" />
-        <button id="btnGenPlan" class="mini primary">Generar plan IA</button>
-        <button id="btnExportJson" class="mini">Exportar JSON Garmin</button>
-        <button id="btnExportCsv" class="mini">Exportar CSV</button>
-      </div>
-    </div>
-    <div id="garminDetectedPlan" class="meta" style="margin-bottom:8px;">Detectando planes/workouts en tus actividades sincronizadas...</div>
-    <div id="planProgressBar" class="meta" style="margin-bottom:8px;">Progreso: 0 / 0 sesiones completadas.</div>
-    <div class="plan-grid" id="planSessionsGrid"></div>
-  </section>
-
-  <section class="card" id="activitiesSection" style="margin-bottom:12px">
-    <div class="filter-bar table-controls" style="margin-bottom:8px;">
-      <h3>Actividades</h3>
-      <div class="controls">
-        <input id="searchAct" placeholder="Buscar..." style="width:120px" />
-        <select id="filterActType"><option value="">Tipo: Todos</option></select>
-        <button id="btnClearTableFilter" class="mini">Limpiar filtro</button>
-        <select id="pageSize">
-          <option value="10">10</option>
-          <option value="20" selected>20</option>
-          <option value="50">50</option>
-          <option value="100">100</option>
-          <option value="150">150</option>
-        </select>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th data-sort="start_time">Fecha ↕</th>
-            <th data-sort="activity_type">Tipo ↕</th>
-            <th data-sort="name" class="col-name">Nombre ↕</th>
-            <th data-sort="distance">Km ↕</th>
-            <th data-sort="hr">FC prom ↕</th>
-            <th data-sort="pace">Ritmo ↕</th>
-            <th title="Marcar / desmarcar carrera oficial">🏆</th>
-          </tr>
-        </thead>
-        <tbody id="actsBody"></tbody>
-      </table>
-    </div>
-    <div class="pagination">
-      <span id="pageInfo">-</span>
-      <div class="controls"><button id="prevPage">←</button><button id="nextPage">→</button></div>
-    </div>
-  </section>
-
-  <section class="card" id="printTableSection">
-    <h3>Actividades completas (rango filtrado)</h3>
-    <table><thead><tr><th>Fecha</th><th>Tipo</th><th>Nombre</th><th>Km</th><th>FC prom</th><th>Ritmo</th></tr></thead><tbody id="printActsBody"></tbody></table>
-  </section>
-
-  <details class="card no-print" style="cursor:pointer;">
-    <summary style="font-weight:600; font-size:0.88rem;">Inspector JSON</summary>
-    <div class="controls" style="margin:8px 0;"><select id="rawSelector"></select></div>
-    <pre id="rawPreview">Sin datos.</pre>
-  </details>
-
-  <button id="aiFab" class="no-print" aria-label="Abrir Coach IA">Coach IA</button>
-  <div id="aiBackdrop" class="no-print"></div>
-  <aside id="aiDrawer" class="no-print" aria-label="Chat Coach IA">
-    <div class="ai-drawer-head">
-      <div class="ai-drawer-title"><span class="ai-dot"></span> Coach IA</div>
-      <div class="controls"><button id="btnAiRefresh" class="mini" title="Recargar historial">↻</button><button id="btnAiClose" class="mini">Cerrar</button></div>
-    </div>
-    <div class="ai-messages" id="aiMessages"><div class="ai-bubble meta-note">Orientación basada en tus métricas filtradas (no diagnóstico médico).</div></div>
-    <div class="ai-chips">
-      <button class="ai-chip" data-ai-q="Analiza mi recuperación y fatiga en este periodo.">Fatiga / recup.</button>
-      <button class="ai-chip" data-ai-q="¿Qué entrenamiento me sugieres para mañana según mi carga reciente?">Sesión mañana</button>
-      <button class="ai-chip" data-ai-q="Detecta tendencias o anomalías relevantes en estas métricas.">Anomalías</button>
-      <button class="ai-chip" data-ai-q="Arma un plan de carrera estructurado con zonas FC y ritmos.">Plan carrera</button>
-    </div>
-    <div class="ai-composer">
-      <input id="aiQuestion" placeholder="Escribe tu pregunta..." />
-      <button id="btnAskAi" class="primary">Enviar</button>
+    <button class="nav-btn active" data-view="today">Hoy · Readiness</button>
+    <button class="nav-btn" data-view="performance">Rendimiento &amp; PRs</button>
+    <button class="nav-btn" data-view="calendar">Calendario</button>
+    <button class="nav-btn" data-view="sleep">Sueño &amp; HRV</button>
+    <button class="nav-btn" data-view="activities">Plan &amp; Tabla</button>
+    <button class="nav-btn" data-view="sources">Fuentes &amp; JSON</button>
+    <div class="sidebar-foot">
+      <button class="mini" id="btnSideTheme">Tema Claro/Oscuro</button>
+      <button class="mini" id="btnPdf">Exportar PDF</button>
     </div>
   </aside>
 
-  <div id="fsModal" aria-modal="true"><div class="fs-stage"><div class="fs-head"><h3 id="fsTitle">Gráfica</h3><button id="fsClose" class="primary">Cerrar (ESC)</button></div><div class="fs-body"><canvas id="fsCanvas"></canvas></div></div></div>
-  <div id="pdfFallbackModal" aria-modal="true"><div class="fs-head" style="color:#fff;"><h3>Vista imprimible (respaldo móvil)</h3><button id="pdfFallbackClose" class="primary">Cerrar</button></div><div id="pdfFallbackBox"></div></div>
+  <div class="main-shell">
+    <header class="topbar">
+      <div class="title-row">
+        <h1 id="viewTitle">Hoy · Readiness</h1>
+        <span class="badge" id="versionBadge">v2.20.0</span>
+        <button id="updateBadge" class="badge update-available" style="display:none;">Actualizar</button>
+        <span class="meta" id="statusText">Sync diario 9:00 AM CDMX</span>
+      </div>
+      <div class="controls">
+        <button id="btnLoad" class="primary">Actualizar</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="filter-compact">
+        <div class="presets" id="presetButtons">
+          <button class="preset" data-preset="7d">7D</button>
+          <button class="preset" data-preset="30d">30D</button>
+          <button class="preset" data-preset="90d">90D</button>
+          <button class="preset active" data-preset="ytd">YTD</button>
+          <button class="preset" data-preset="month">Mes</button>
+          <button class="preset" data-preset="year">Año</button>
+          <button class="preset" data-preset="all">Todo</button>
+        </div>
+        <div class="controls">
+          <div class="multi-wrap">
+            <button id="btnMonthMulti" class="mini">Meses (todos)</button>
+            <div id="monthMenu" class="multi-menu"></div>
+          </div>
+          <select id="granularitySelect" class="mini">
+            <option value="auto" selected>Granularidad: Auto</option>
+            <option value="day">Día</option>
+            <option value="week">Semana</option>
+            <option value="biweek">Quincena</option>
+            <option value="month">Mes</option>
+          </select>
+          <button id="btnToggleFilters" class="mini">Conexión</button>
+        </div>
+      </div>
+      <div class="filter-advanced" id="advancedFilters" style="display:none;">
+        <select id="filterYear"><option value="">Año: Todos</option></select>
+        <input id="customStart" type="date" />
+        <span class="meta">→</span>
+        <input id="customEnd" type="date" />
+        <input id="sbUrl" placeholder="https://xxx.supabase.co" style="width:205px" />
+        <input id="sbKey" type="password" placeholder="Supabase key" style="width:185px" />
+      </div>
+    </section>
+
+    <!-- VISTA 1: HOY / READINESS -->
+    <div class="view-section active" id="view-today">
+      <section class="card hero-readiness">
+        <div class="ring-wrap">
+          <svg width="132" height="132" viewBox="0 0 132 132" style="position:absolute;inset:0;">
+            <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="10"/>
+            <circle id="readinessArc" cx="66" cy="66" r="56" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" transform="rotate(-90 66 66)"/>
+          </svg>
+          <div class="ring-val">
+            <div class="ring-num" id="readinessScore">—</div>
+            <div class="ring-lbl">Readiness</div>
+          </div>
+        </div>
+        <div>
+          <div class="hero-diag" id="readinessDiag">Esperando datos de Supabase...</div>
+          <div class="meta" id="readinessSub">Calculado con HRV vs baseline, sueño y FC reposo.</div>
+          <div class="hero-chips">
+            <div class="hero-chip"><div class="kpi-label">HRV vs Base</div><div class="kpi-val" id="kpiHrvAvg">—</div><div class="kpi-sub" id="kpiVo2Sub">VO2: —</div></div>
+            <div class="hero-chip"><div class="kpi-label">FC Reposo</div><div class="kpi-val" id="kpiRhr">—</div><div class="kpi-sub" id="kpiBb">BB máx: —</div></div>
+            <div class="hero-chip"><div class="kpi-label">Pasos Prom.</div><div class="kpi-val" id="kpiSteps">—</div><div class="kpi-sub" id="kpiCals">Cal: —</div></div>
+            <div class="hero-chip"><div class="kpi-label">Última Act.</div><div class="kpi-val" id="kpiLastAct">—</div><div class="kpi-sub" id="kpiPace">Ritmo: —</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-top">
+          <div class="title-row">
+            <span class="trophy-badge">🏆</span>
+            <h3>Récords Personales</h3>
+          </div>
+          <span class="badge" id="kpiActsBadge">0 sesiones</span>
+        </div>
+        <div class="records-strip" id="recordsStrip"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-top">
+          <h3>Consistencia · Heatmap</h3>
+          <span class="badge km-pill" id="badgeGrandTotalKm">0.0 km</span>
+        </div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+      </section>
+    </div>
+
+    <!-- VISTA 2: RENDIMIENTO & PRS -->
+    <div class="view-section" id="view-performance">
+      <section class="grid-charts two-col-full">
+        <div class="card">
+          <div class="card-top"><h3>Tipos de Actividad</h3><button class="mini" data-expand="pie">⛶</button></div>
+          <div class="pie-layout">
+            <div class="pie-canvas-wrap"><canvas id="chartPie"></canvas></div>
+            <div class="pie-legend" id="pieLegend"></div>
+          </div>
+          <div class="chart-summary" id="summaryPie">-</div>
+        </div>
+        <div class="card">
+          <div class="card-top">
+            <h3>Predicción de Carrera</h3>
+            <div class="controls" id="predToggleGroup">
+              <button class="mini preset" data-pred="5K">5K</button>
+              <button class="mini preset" data-pred="10K">10K</button>
+              <button class="mini preset" data-pred="21K">21K</button>
+              <button class="mini preset active" data-pred="42K">42K</button>
+            </div>
+          </div>
+          <div class="pred-pill-row" id="predCardsRow"></div>
+          <div class="chart-box" style="height:155px;"><canvas id="chartPred"></canvas></div>
+          <div class="chart-summary" id="summaryPred">-</div>
+        </div>
+        <div class="card span-full">
+          <div class="card-top">
+            <h3>Distancia vs Pulsaciones · 🏆 = Carreras</h3>
+            <button class="mini" data-expand="acts">⛶</button>
+          </div>
+          <div class="chart-box tall"><canvas id="chartActs"></canvas></div>
+          <div class="chart-summary" id="summaryActs">-</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VISTA 3: CALENDARIO -->
+    <div class="view-section" id="view-calendar">
+      <section class="card">
+        <div class="card-top">
+          <h3 id="calMonthLabel">Calendario</h3>
+          <div class="controls">
+            <button class="mini" id="calPrev">←</button>
+            <button class="mini" id="calNext">→</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </section>
+    </div>
+
+    <!-- VISTA 4: SUEÑO & HRV -->
+    <div class="view-section" id="view-sleep">
+      <section class="panel">
+        <div class="filter-compact">
+          <span class="meta">Arrastra <strong>⋮⋮ Unir</strong> para combinar métricas</span>
+          <button id="btnSplitAll" class="mini">Separar todas</button>
+        </div>
+      </section>
+      <section class="grid-charts" id="healthChartsGrid"></section>
+      <section class="card" id="sleepSummarySection">
+        <div class="card-top">
+          <div class="title-row"><h3>Resumen de Sueño · Fases y Biometría</h3><span class="badge" id="sleepQualifierBadge">—</span></div>
+          <select id="sleepDateSelect" class="mini"></select>
+        </div>
+        <div class="sleep-grid" id="sleepMetricsGrid"></div>
+        <div class="sleep-bar" id="sleepStagesBar"></div>
+        <div class="sleep-legend-row" id="sleepStagesLegend"></div>
+        <div class="chart-summary" id="sleepInsightBox">Sin datos de sueño.</div>
+      </section>
+    </div>
+
+    <!-- VISTA 5: PLAN & TABLA -->
+    <div class="view-section" id="view-activities">
+      <section class="card">
+        <div class="card-top">
+          <h3>Plan de Entrenamiento</h3>
+          <div class="controls">
+            <select id="raceGoalSelect">
+              <option value="10K">10K</option>
+              <option value="21K" selected>21K</option>
+              <option value="42K">42K</option>
+            </select>
+            <input id="raceDateInput" type="date" />
+            <button id="btnGenPlan" class="mini primary">Generar IA</button>
+            <button id="btnExportJson" class="mini">JSON</button>
+            <button id="btnExportCsv" class="mini">CSV</button>
+          </div>
+        </div>
+        <div class="meta" id="garminDetectedPlan"></div>
+        <div class="meta" id="planProgressBar"></div>
+        <div class="plan-grid" id="planSessionsGrid"></div>
+      </section>
+
+      <section class="card" id="activitiesSection">
+        <div class="card-top">
+          <h3>Actividades</h3>
+          <div class="controls">
+            <input id="searchAct" placeholder="Buscar..." style="width:120px" />
+            <select id="filterActType"><option value="">Tipo: Todos</option></select>
+            <button id="btnClearTableFilter" class="mini">Limpiar</button>
+            <select id="pageSize"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="start_time">Fecha ↕</th>
+                <th data-sort="activity_type">Tipo ↕</th>
+                <th data-sort="name" class="col-name">Nombre ↕</th>
+                <th data-sort="distance">Km ↕</th>
+                <th data-sort="hr">FC ↕</th>
+                <th data-sort="pace">Ritmo ↕</th>
+                <th>🏆</th>
+              </tr>
+            </thead>
+            <tbody id="actsBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="pageInfo">-</span>
+          <div class="controls"><button id="prevPage">←</button><button id="nextPage">→</button></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VISTA 6: FUENTES & JSON -->
+    <div class="view-section" id="view-sources">
+      <section class="card">
+        <div class="card-top"><h3>Fuentes conectadas · Supabase</h3><span class="badge">LT &amp; Predicciones nativas: no en API</span></div>
+        <div class="sources-grid" id="sourcesGrid"></div>
+      </section>
+      <section class="card">
+        <h3>Inspector JSON</h3>
+        <div class="controls" style="margin:8px 0;"><select id="rawSelector"></select></div>
+        <pre id="rawPreview">Sin datos.</pre>
+      </section>
+    </div>
+  </div>
+
+  <button id="aiFab">Coach IA</button>
+  <div id="aiBackdrop"></div>
+  <aside id="aiDrawer">
+    <div class="ai-drawer-head"><strong>Coach IA</strong><div class="controls"><button id="btnAiRefresh" class="mini">↻</button><button id="btnAiClose" class="mini">Cerrar</button></div></div>
+    <div class="ai-messages" id="aiMessages"><div class="ai-bubble meta-note">Orientación basada en tus métricas de Garmin.</div></div>
+    <div class="ai-chips">
+      <button class="ai-chip" data-ai-q="Analiza mi readiness, HRV y fatiga hoy.">Readiness</button>
+      <button class="ai-chip" data-ai-q="¿Qué sesión me recomiendas mañana?">Mañana</button>
+      <button class="ai-chip" data-ai-q="Arma un plan para mi próxima carrera.">Plan carrera</button>
+    </div>
+    <div class="ai-composer"><input id="aiQuestion" placeholder="Pregunta al coach..." /><button id="btnAskAi" class="primary">Enviar</button></div>
+  </aside>
+
+  <div id="fsModal"><div class="fs-head"><h3 id="fsTitle">Gráfica</h3><button id="fsClose" class="primary">Cerrar</button></div><div class="fs-body"><canvas id="fsCanvas"></canvas></div></div>
 
   <script>
-    const APP_VERSION = "2.19.0";
-
+    const APP_VERSION = "2.20.0";
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
       stress: { key: "stress", label: "Estrés",           unit: "",    color: "#f59e0b" },
@@ -529,28 +519,19 @@
       rhr:    { key: "rhr",    label: "FC Reposo",        unit: "bpm", color: "#ef4444" },
       sleep:  { key: "sleep",  label: "Sueño",            unit: "pts", color: "#ec4899" },
     };
-
-    const ACTIVITY_COLORS = {
-      "Running": "#38bdf8", "Trail Running": "#0284c7", "Treadmill": "#06b6d4",
-      "Strength Training": "#a855f7", "Pilates": "#ec4899", "Soccer": "#22c55e",
-      "Cycling": "#f59e0b", "Walking": "#14b8a6", "Yoga": "#f97316",
-    };
+    const ACTIVITY_COLORS = { "Running": "#38bdf8", "Trail Running": "#0284c7", "Treadmill": "#06b6d4", "Strength Training": "#a855f7", "Pilates": "#ec4899", "Soccer": "#22c55e", "Cycling": "#f59e0b", "Walking": "#14b8a6", "Yoga": "#f97316" };
 
     const RACE_OVERRIDES_KEY = "garmin_race_overrides_v1";
     let raceOverrides = {};
     try { raceOverrides = JSON.parse(localStorage.getItem(RACE_OVERRIDES_KEY) || "{}"); } catch {}
-
     function saveRaceOverrides() { localStorage.setItem(RACE_OVERRIDES_KEY, JSON.stringify(raceOverrides)); }
-    function toggleRaceOverride(activityId) {
-      if (!activityId) return;
-      const id = String(activityId), current = raceOverrides[id];
-      if (current === true) raceOverrides[id] = false;
-      else if (current === false) delete raceOverrides[id];
-      else raceOverrides[id] = true;
+    function toggleRaceOverride(id) {
+      if (!id) return;
+      const k = String(id), cur = raceOverrides[k];
+      if (cur === true) raceOverrides[k] = false; else if (cur === false) delete raceOverrides[k]; else raceOverrides[k] = true;
       saveRaceOverrides(); renderFilteredView();
     }
     window.toggleRaceOverride = toggleRaceOverride;
-
     function isRealRaceActivity(act) {
       const raw = act?.raw_data || {}, id = String(raw.activityId || act?.id || "");
       if (id && id in raceOverrides) return raceOverrides[id];
@@ -560,115 +541,73 @@
     const raceTrophyPlugin = {
       id: "raceTrophyPlugin",
       afterDatasetsDraw(chart) {
-        const flags = chart.$raceFlags;
-        if (!Array.isArray(flags)) return;
-        const meta = chart.getDatasetMeta(0);
-        if (!meta?.data?.length) return;
-        const ctx = chart.ctx;
-        ctx.save(); ctx.font = "700 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+        const flags = chart.$raceFlags; if (!Array.isArray(flags)) return;
+        const meta = chart.getDatasetMeta(0); if (!meta?.data?.length) return;
+        const ctx = chart.ctx; ctx.save(); ctx.font = "700 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
         meta.data.forEach((bar, i) => { if (flags[i]) ctx.fillText("🏆", bar.x, Math.max(14, bar.y - 4)); });
         ctx.restore();
       }
     };
     Chart.register(raceTrophyPlugin);
 
-    window.addEventListener("error", (ev) => { const st = document.getElementById("statusText"); if (st) st.innerHTML = `<span class="status-err">Error JS: ${ev.message}</span>`; });
-
-    (function setupAppIcons() {
-      const svgEl = document.querySelector(".app-icon"); if (!svgEl) return;
-      const xml = new XMLSerializer().serializeToString(svgEl);
-      const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
-      const img = new Image();
-      img.onload = () => {
-        const makePng = (size) => { const c = document.createElement("canvas"); c.width = size; c.height = size; c.getContext("2d").drawImage(img, 0, 0, size, size); return c.toDataURL("image/png"); };
-        const png180 = makePng(180), png512 = makePng(512);
-        document.getElementById("favIcon").href = png180; document.getElementById("appleIcon").href = png180;
-        const manifest = { name: "Garmin Connect Dashboard", short_name: "Garmin DB", start_url: new URL("./index.html", location.href).href, scope: new URL("./", location.href).href, display: "standalone", background_color: "#0b0f17", theme_color: "#0b0f17", icons: [{ src: png180, sizes: "180x180", type: "image/png", purpose: "any" }, { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" }] };
-        document.getElementById("manifestLink").href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
-        URL.revokeObjectURL(url);
-      };
-      img.src = url;
-    })();
-
-    function bindClearTooltipOnBlank(chart) {
-      const canvas = chart?.canvas; if (!canvas) return;
-      const clearIfEmpty = (clientX, clientY) => {
-        const rect = canvas.getBoundingClientRect();
-        const hit = chart.getElementsAtEventForMode({ type: "click", x: clientX - rect.left, y: clientY - rect.top, native: null }, "nearest", { intersect: true }, true);
-        if (!hit.length) { chart.setActiveElements([]); chart.tooltip.setActiveElements([], { x: 0, y: 0 }); chart.update("none"); }
-      };
-      canvas.addEventListener("click", (e) => clearIfEmpty(e.clientX, e.clientY));
-      canvas.addEventListener("touchend", (e) => { const t = e.changedTouches?.[0]; if (t) setTimeout(() => clearIfEmpty(t.clientX, t.clientY), 60); }, { passive: true });
-    }
-
     const els = {
-      ptrOrb: document.getElementById("ptrOrb"), ptrArc: document.getElementById("ptrArc"),
       sbUrl: document.getElementById("sbUrl"), sbKey: document.getElementById("sbKey"),
       btnLoad: document.getElementById("btnLoad"), btnPdf: document.getElementById("btnPdf"),
-      btnThemeIcon: document.getElementById("btnThemeIcon"), btnSplitAll: document.getElementById("btnSplitAll"),
-      btnToggleFilters: document.getElementById("btnToggleFilters"), advancedFilters: document.getElementById("advancedFilters"),
-      btnMonthMulti: document.getElementById("btnMonthMulti"), monthMenu: document.getElementById("monthMenu"),
-      granularitySelect: document.getElementById("granularitySelect"), kpiGranLabel: document.getElementById("kpiGranLabel"),
-      healthGrid: document.getElementById("healthChartsGrid"), summaryActs: document.getElementById("summaryActs"), summaryPie: document.getElementById("summaryPie"), summaryPred: document.getElementById("summaryPred"),
-      badgeGrandTotalKm: document.getElementById("badgeGrandTotalKm"), predToggleGroup: document.getElementById("predToggleGroup"), predCardsRow: document.getElementById("predCardsRow"),
-      pieLegend: document.getElementById("pieLegend"), recordsStrip: document.getElementById("recordsStrip"), btnClearTableFilter: document.getElementById("btnClearTableFilter"),
+      btnThemeIcon: document.getElementById("btnThemeIcon"), btnSideTheme: document.getElementById("btnSideTheme"),
+      btnSplitAll: document.getElementById("btnSplitAll"), btnToggleFilters: document.getElementById("btnToggleFilters"),
+      advancedFilters: document.getElementById("advancedFilters"), btnMonthMulti: document.getElementById("btnMonthMulti"),
+      monthMenu: document.getElementById("monthMenu"), granularitySelect: document.getElementById("granularitySelect"),
+      viewTitle: document.getElementById("viewTitle"), statusText: document.getElementById("statusText"),
+      presetButtons: [...document.querySelectorAll(".preset[data-preset]")], filterYear: document.getElementById("filterYear"),
+      customStart: document.getElementById("customStart"), customEnd: document.getElementById("customEnd"),
+      readinessArc: document.getElementById("readinessArc"), readinessScore: document.getElementById("readinessScore"),
+      readinessDiag: document.getElementById("readinessDiag"), readinessSub: document.getElementById("readinessSub"),
+      kpiHrvAvg: document.getElementById("kpiHrvAvg"), kpiVo2Sub: document.getElementById("kpiVo2Sub"),
+      kpiRhr: document.getElementById("kpiRhr"), kpiBb: document.getElementById("kpiBb"),
+      kpiSteps: document.getElementById("kpiSteps"), kpiCals: document.getElementById("kpiCals"),
+      kpiLastAct: document.getElementById("kpiLastAct"), kpiPace: document.getElementById("kpiPace"),
+      kpiActsBadge: document.getElementById("kpiActsBadge"), recordsStrip: document.getElementById("recordsStrip"),
+      heatmapGrid: document.getElementById("heatmapGrid"), badgeGrandTotalKm: document.getElementById("badgeGrandTotalKm"),
+      calMonthLabel: document.getElementById("calMonthLabel"), calGrid: document.getElementById("calGrid"),
+      calPrev: document.getElementById("calPrev"), calNext: document.getElementById("calNext"),
+      healthGrid: document.getElementById("healthChartsGrid"), pieLegend: document.getElementById("pieLegend"),
+      summaryPie: document.getElementById("summaryPie"), summaryPred: document.getElementById("summaryPred"), summaryActs: document.getElementById("summaryActs"),
+      predToggleGroup: document.getElementById("predToggleGroup"), predCardsRow: document.getElementById("predCardsRow"),
       sleepQualifierBadge: document.getElementById("sleepQualifierBadge"), sleepDateSelect: document.getElementById("sleepDateSelect"),
       sleepMetricsGrid: document.getElementById("sleepMetricsGrid"), sleepStagesBar: document.getElementById("sleepStagesBar"),
       sleepStagesLegend: document.getElementById("sleepStagesLegend"), sleepInsightBox: document.getElementById("sleepInsightBox"),
-      versionBadge: document.getElementById("versionBadge"), updateBadge: document.getElementById("updateBadge"), statusText: document.getElementById("statusText"),
-      presetButtons: [...document.querySelectorAll(".preset[data-preset]")], filterYear: document.getElementById("filterYear"),
-      customStart: document.getElementById("customStart"), customEnd: document.getElementById("customEnd"), rangeLabel: document.getElementById("rangeLabel"),
-      kpiHealth: document.getElementById("kpiHealth"), kpiActs: document.getElementById("kpiActs"), kpiDistTotal: document.getElementById("kpiDistTotal"),
-      kpiLastAct: document.getElementById("kpiLastAct"), kpiPace: document.getElementById("kpiPace"),
-      kpiLtPace: document.getElementById("kpiLtPace"), kpiLtHr: document.getElementById("kpiLtHr"),
-      kpiSteps: document.getElementById("kpiSteps"), kpiCals: document.getElementById("kpiCals"), kpiRhr: document.getElementById("kpiRhr"), kpiBb: document.getElementById("kpiBb"),
-      kpiVo2: document.getElementById("kpiVo2"), kpiHrvAvg: document.getElementById("kpiHrvAvg"),
+      sourcesGrid: document.getElementById("sourcesGrid"), rawSelector: document.getElementById("rawSelector"), rawPreview: document.getElementById("rawPreview"),
       raceGoalSelect: document.getElementById("raceGoalSelect"), raceDateInput: document.getElementById("raceDateInput"),
       btnGenPlan: document.getElementById("btnGenPlan"), btnExportJson: document.getElementById("btnExportJson"), btnExportCsv: document.getElementById("btnExportCsv"),
       garminDetectedPlan: document.getElementById("garminDetectedPlan"), planProgressBar: document.getElementById("planProgressBar"), planSessionsGrid: document.getElementById("planSessionsGrid"),
-      searchAct: document.getElementById("searchAct"), filterActType: document.getElementById("filterActType"), pageSize: document.getElementById("pageSize"),
-      actsBody: document.getElementById("actsBody"), printActsBody: document.getElementById("printActsBody"), pageInfo: document.getElementById("pageInfo"),
+      searchAct: document.getElementById("searchAct"), filterActType: document.getElementById("filterActType"), btnClearTableFilter: document.getElementById("btnClearTableFilter"),
+      pageSize: document.getElementById("pageSize"), actsBody: document.getElementById("actsBody"), pageInfo: document.getElementById("pageInfo"),
       prevPage: document.getElementById("prevPage"), nextPage: document.getElementById("nextPage"),
-      rawSelector: document.getElementById("rawSelector"), rawPreview: document.getElementById("rawPreview"), activitiesSection: document.getElementById("activitiesSection"),
-      fsModal: document.getElementById("fsModal"), fsTitle: document.getElementById("fsTitle"), fsClose: document.getElementById("fsClose"), fsCanvas: document.getElementById("fsCanvas"),
-      pdfFallbackModal: document.getElementById("pdfFallbackModal"), pdfFallbackBox: document.getElementById("pdfFallbackBox"), pdfFallbackClose: document.getElementById("pdfFallbackClose"),
       aiFab: document.getElementById("aiFab"), aiBackdrop: document.getElementById("aiBackdrop"), aiDrawer: document.getElementById("aiDrawer"),
       btnAiClose: document.getElementById("btnAiClose"), btnAiRefresh: document.getElementById("btnAiRefresh"),
       aiMessages: document.getElementById("aiMessages"), aiQuestion: document.getElementById("aiQuestion"), btnAskAi: document.getElementById("btnAskAi"),
+      fsModal: document.getElementById("fsModal"), fsTitle: document.getElementById("fsTitle"), fsClose: document.getElementById("fsClose"), fsCanvas: document.getElementById("fsCanvas"),
     };
 
-    let chartActs, chartPie, chartPred, fsChartInstance;
-    let healthChartInstances = [];
-    let chartConfigsCache = new Map();
-    let allHealth = [], allActs = [];
-    let selectedMonths = new Set(), selectedSleepDate = "";
+    let chartActs, chartPie, chartPred, fsChartInstance, healthChartInstances = [], chartConfigsCache = new Map();
+    let allHealth = [], allActs = [], selectedMonths = new Set(), selectedSleepDate = "";
     let currentPreset = "ytd", activePred = "42K", sortKey = "start_time", sortDir = "desc", currentPage = 1;
-    let draggedGroupId = null;
+    let calCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1), draggedGroupId = null;
 
-    let trainingPlan = loadTrainingPlan();
-    function loadTrainingPlan() { try { const saved = JSON.parse(localStorage.getItem("garmin_ai_training_plan_v1") || "null"); if (saved?.sessions?.length) return saved; } catch {} return buildDefaultPlan("21K", ""); }
+    let trainingPlan = (() => { try { const s = JSON.parse(localStorage.getItem("garmin_ai_training_plan_v1") || "null"); if (s?.sessions?.length) return s; } catch {} return { goal: "21K", raceDate: "", sessions: [
+      { id: "s1", day: "Día 1", title: "Rodaje base Z2", sport: "Running", target: "8 km · Z2", detail: "Ritmo cómodo.", done: false },
+      { id: "s2", day: "Día 2", title: "Fuerza + core", sport: "Strength Training", target: "40 min", detail: "Estabilidad.", done: false },
+      { id: "s3", day: "Día 3", title: "Umbral / Tempo", sport: "Running", target: "10 km", detail: "Controlado.", done: false },
+      { id: "s4", day: "Día 4", title: "Fondo largo", sport: "Running", target: "18 km", detail: "Simulación.", done: false },
+    ] }; })();
     function saveTrainingPlan() { localStorage.setItem("garmin_ai_training_plan_v1", JSON.stringify(trainingPlan)); }
-    function buildDefaultPlan(goal, raceDate) {
-      return {
-        goal, raceDate: raceDate || "", updatedAt: new Date().toISOString(),
-        sessions: [
-          { id: "s1", day: "Día 1", title: "Rodaje base Z2", sport: "Running", target: "8 km · FC 135-148 bpm", detail: "Ritmo conversacional.", done: false },
-          { id: "s2", day: "Día 2", title: "Fuerza + core", sport: "Strength Training", target: "40 min", detail: "Sentadilla, cadera y estabilidad.", done: false },
-          { id: "s3", day: "Día 3", title: "Umbral / Lactato", sport: "Running", target: goal === "42K" ? "12 km" : "8 km", detail: "Intervalos controlados cerca de LT.", done: false },
-          { id: "s4", day: "Día 4", title: "Pilates movilidad", sport: "Pilates", target: "35 min", detail: "Recuperación articular.", done: false },
-          { id: "s5", day: "Día 5", title: "Fondo largo", sport: "Running", target: goal === "42K" ? "24 km" : goal === "21K" ? "15 km" : "10 km", detail: "Simulación de carrera.", done: false },
-        ]
-      };
-    }
 
-    let healthGroups = loadGroups() || [
+    let healthGroups = (() => { try { const r = JSON.parse(localStorage.getItem("garmin_health_groups_v26") || "null"); if (Array.isArray(r) && r.length) return r; } catch {} return [
       { id: "g-recovery", metrics: ["bbMax", "rhr"], gran: "auto" },
       { id: "g-stress-hrv", metrics: ["hrv", "stress"], gran: "auto" },
       { id: "g-sleep", metrics: ["sleep"], gran: "auto" },
-    ];
-    function loadGroups() { try { const r = JSON.parse(localStorage.getItem("garmin_health_groups_v26") || "null"); return Array.isArray(r) && r.length ? r : null; } catch { return null; } }
+    ]; })();
     function saveGroups() { localStorage.setItem("garmin_health_groups_v26", JSON.stringify(healthGroups)); }
-
     function mergeGroups(srcId, dstId) {
       if (!srcId || !dstId || srcId === dstId) return;
       const s = healthGroups.findIndex(g => g.id === srcId), d = healthGroups.findIndex(g => g.id === dstId);
@@ -679,43 +618,54 @@
 
     els.sbUrl.value = localStorage.getItem("garmin_sb_url") || "";
     els.sbKey.value = localStorage.getItem("garmin_sb_key") || "";
-    els.versionBadge.textContent = `v${APP_VERSION}`;
 
-    function applyTheme(theme) { document.documentElement.setAttribute("data-theme", theme); localStorage.setItem("garmin_theme", theme); if (allHealth.length || allActs.length) renderFilteredView(); }
+    function switchView(viewName) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewName));
+      document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === `view-${viewName}`));
+      const labels = { today: "Hoy · Readiness", performance: "Rendimiento & PRs", calendar: "Calendario", sleep: "Sueño & HRV", activities: "Plan & Tabla", sources: "Fuentes & JSON" };
+      els.viewTitle.textContent = labels[viewName] || "Garmin OS";
+      if (allHealth.length || allActs.length) renderFilteredView();
+    }
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+
+    function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); localStorage.setItem("garmin_theme", t); if (allHealth.length || allActs.length) renderFilteredView(); }
     applyTheme(localStorage.getItem("garmin_theme") || "dark");
-    els.btnThemeIcon.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+    const toggleTheme = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    els.btnThemeIcon.addEventListener("click", toggleTheme); els.btnSideTheme.addEventListener("click", toggleTheme);
     els.btnToggleFilters.addEventListener("click", () => { els.advancedFilters.style.display = els.advancedFilters.style.display === "none" ? "flex" : "none"; });
 
-    (async function checkForUpdate() {
-      try { const res = await fetch(`./index.html?ts=${Date.now()}`, { cache: "no-store" }); if (!res.ok) return; const m = (await res.text()).match(/const APP_VERSION = "([^"]+)"/); if (m && m[1] !== APP_VERSION) { els.updateBadge.textContent = `v${m[1]} · Actualizar`; els.updateBadge.style.display = "inline-block"; els.updateBadge.onclick = () => location.reload(); } } catch {}
-    })();
-
-    function normalizeActivityType(rawType) {
-      const key = String(rawType || "other").trim().toLowerCase().replace(/[\s-]+/g, "_");
-      const map = { strength_training: "Strength Training", treadmill: "Treadmill", treadmill_running: "Treadmill", indoor_running: "Treadmill", running: "Running", trail_running: "Trail Running", cycling: "Cycling", soccer: "Soccer", football: "Soccer", pilates: "Pilates", yoga: "Yoga", walking: "Walking" };
-      return map[key] || key.split("_").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(" ") || "Other";
-    }
-    function getActivityColor(type) { if (ACTIVITY_COLORS[type]) return ACTIVITY_COLORS[type]; let h = 0; for (let i = 0; i < type.length; i++) h = type.charCodeAt(i) + ((h << 5) - h); return `hsl(${Math.abs(h) % 360}, 70%, 55%)`; }
+    const normalizeActivityType = (rawType) => {
+      const k = String(rawType || "other").trim().toLowerCase().replace(/[\s-]+/g, "_");
+      const m = { strength_training: "Strength Training", treadmill: "Treadmill", treadmill_running: "Treadmill", running: "Running", trail_running: "Trail Running", cycling: "Cycling", soccer: "Soccer", pilates: "Pilates", yoga: "Yoga", walking: "Walking" };
+      return m[k] || k.split("_").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(" ") || "Other";
+    };
+    const getActivityColor = (t) => ACTIVITY_COLORS[t] || "#64748b";
+    const toIsoDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const pickNum = (obj, paths) => { for (const p of paths) { const v = p.split(".").reduce((a,k) => (a && a[k] !== undefined ? a[k] : undefined), obj); if (typeof v === "number" && !Number.isNaN(v)) return v; } return null; };
+    const fmtPace = (s) => { if (!s || s <= 0) return "-"; const sp = 1000 / s; return `${Math.floor(sp/60)}:${Math.round(sp%60).toString().padStart(2,"0")}`; };
+    const fmtDurationFromSec = (sec) => { if (!sec || sec <= 0) return "-"; const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = Math.round(sec%60); return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${m}:${String(s).padStart(2,"0")}`; };
+    const fmtHmFromSec = (sec) => { if (!sec || sec <= 0) return "—"; const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60); return h ? `${h}h ${m}m` : `${m}m`; };
+    const avg = (a) => a.length ? a.reduce((x,y) => x+y, 0) / a.length : null;
+    const escapeHtml = (s) => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
     function jumpToTableFilter({ type = "", query = "" }) {
-      els.filterActType.value = type;
-      if (query !== undefined) els.searchAct.value = query;
-      currentPage = 1; renderFilteredView(); els.activitiesSection.scrollIntoView({ behavior: "smooth" });
+      els.filterActType.value = type; if (query !== undefined) els.searchAct.value = query;
+      currentPage = 1; switchView("activities");
     }
     els.btnClearTableFilter.addEventListener("click", () => jumpToTableFilter({ type: "", query: "" }));
 
     function bucketDate(iso, mode) {
       const d = new Date(`${iso}T12:00:00`);
-      if (mode === "month") return iso.slice(0, 7);
-      if (mode === "biweek") return `${iso.slice(0, 7)}-${d.getDate() <= 15 ? "Q1" : "Q2"}`;
-      if (mode === "week") { const day = d.getDay() || 7; const mon = new Date(d); mon.setDate(d.getDate() - day + 1); return mon.toISOString().slice(0, 10); }
+      if (mode === "month") return iso.slice(0,7);
+      if (mode === "biweek") return `${iso.slice(0,7)}-${d.getDate()<=15?"Q1":"Q2"}`;
+      if (mode === "week") { const day = d.getDay()||7; const mon = new Date(d); mon.setDate(d.getDate()-day+1); return mon.toISOString().slice(0,10); }
       return iso;
     }
-    function resolveGranularity(bounds, override = "auto") {
+    function resolveGranularity(bounds, override="auto") {
       if (override && override !== "auto") return override;
       if (els.granularitySelect.value !== "auto") return els.granularitySelect.value;
-      const days = Math.max(1, (new Date(bounds.end) - new Date(bounds.start)) / 86400000);
-      if (days > 240) return "month"; if (days > 120) return "biweek"; if (days > 45) return "week"; return "day";
+      const days = Math.max(1, (new Date(bounds.end)-new Date(bounds.start))/86400000);
+      return days>240?"month":days>120?"biweek":days>45?"week":"day";
     }
     function aggregateDailyMap(dailyMap, dates, mode) {
       if (mode === "day") return { keys: dates, map: dailyMap };
@@ -724,624 +674,354 @@
       const keys = [...groups.keys()].sort(), aggMap = new Map();
       for (const k of keys) {
         const arr = groups.get(k);
-        const avgKey = (p) => { const vals = arr.map(x => x[p]).filter(v => typeof v === "number" && !Number.isNaN(v)); return vals.length ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)) : null; };
-        aggMap.set(k, {
-          hrv: avgKey("hrv"), hrvBaseLow: avgKey("hrvBaseLow"), hrvBaseHigh: avgKey("hrvBaseHigh"),
-          sleep: avgKey("sleep"), stress: avgKey("stress"), steps: avgKey("steps"),
-          calories: avgKey("calories"), rhr: avgKey("rhr"), bbMax: avgKey("bbMax"), vo2: avgKey("vo2"),
-        });
+        const av = (p) => { const vs = arr.map(x=>x[p]).filter(v=>typeof v==="number"&&!Number.isNaN(v)); return vs.length ? Number((vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(1)) : null; };
+        aggMap.set(k, { hrv: av("hrv"), hrvBaseLow: av("hrvBaseLow"), hrvBaseHigh: av("hrvBaseHigh"), sleep: av("sleep"), stress: av("stress"), steps: av("steps"), calories: av("calories"), rhr: av("rhr"), bbMax: av("bbMax"), vo2: av("vo2") });
       }
       return { keys, map: aggMap };
     }
 
-    function summarizeTrend(label, values, keys) {
-      const pts = values.map((v, i) => ({ v, k: keys[i] })).filter(x => typeof x.v === "number" && !Number.isNaN(x.v));
-      if (pts.length < 2) return `<strong>${label}</strong>: Trend N/A`;
-      const mid = Math.max(1, Math.floor(pts.length / 2));
-      const a1 = pts.slice(0, mid).reduce((a, b) => a + b.v, 0) / mid, a2 = pts.slice(mid).reduce((a, b) => a + b.v, 0) / (pts.length - mid);
-      const pct = a1 ? ((a2 - a1) / Math.abs(a1)) * 100 : 0;
-      const dir = pct > 4 ? `↗ Alcista +${pct.toFixed(0)}%` : pct < -4 ? `↘ Bajista ${pct.toFixed(0)}%` : "→ Lateral 0%";
-      const mean = pts.reduce((a, b) => a + b.v, 0) / pts.length, sd = Math.sqrt(pts.reduce((a, b) => a + Math.pow(b.v - mean, 2), 0) / pts.length);
-      const out = sd > 0 ? pts.filter(x => Math.abs(x.v - mean) > 1.8 * sd).pop() : null;
-      return `<strong>${label}</strong>: ${dir} · prom ${mean.toFixed(0)}${out ? ` · pico ${out.k}: ${out.v.toFixed(0)}` : ""}`;
-    }
-
-    const toIsoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const pickNum = (obj, paths) => { for (const p of paths) { const val = p.split(".").reduce((a, k) => (a && a[k] !== undefined ? a[k] : undefined), obj); if (typeof val === "number" && !Number.isNaN(val)) return val; } return null; };
-    const fmtPace = (s) => { if (!s || s <= 0) return "-"; const sp = 1000 / s; return `${Math.floor(sp / 60)}:${Math.round(sp % 60).toString().padStart(2, "0")}`; };
-    const fmtDurationFromSec = (sec) => { if (!sec || sec <= 0) return "-"; const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.round(sec % 60); return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${m}:${String(s).padStart(2,"0")}`; };
-    const fmtHmFromSec = (sec) => { if (!sec || sec <= 0) return "—"; const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60); return h ? `${h}h ${m}m` : `${m}m`; };
-    const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
-    const getChartColors = () => {
-      const d = document.documentElement.getAttribute("data-theme") === "dark";
-      return { grid: d ? "rgba(148,163,184,0.14)" : "rgba(15,23,42,0.1)", tick: d ? "#cbd5e1" : "#334155", hrLine: d ? "#f8fafc" : "#0f172a" };
-    };
-    const escapeHtml = (str) => String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-
-    function extractSleepDetailsMap(healthRows) {
-      const sleepMap = new Map();
-      for (const row of healthRows) {
-        const raw = row.raw_data; if (!raw) continue;
-        const ep = String(row.endpoint_type || "");
-        if (!ep.includes("sleep")) continue;
-        const list = Array.isArray(raw) ? raw : [raw];
-        for (const s of list) {
-          if (!s || typeof s !== "object") continue;
-          const date = (s.calendarDate || row.metric_date || "").slice(0, 10);
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
-          sleepMap.set(date, {
-            date,
-            score: pickNum(s, ["sleepScores.overall.value"]),
-            qualifier: s.sleepScores?.overall?.qualifierKey || "",
-            sleepSec: pickNum(s, ["sleepTimeSeconds"]) || 0,
-            remSec: pickNum(s, ["remSleepSeconds"]) || 0,
-            deepSec: pickNum(s, ["deepSleepSeconds"]) || 0,
-            lightSec: pickNum(s, ["lightSleepSeconds"]) || 0,
-            awakeSec: pickNum(s, ["awakeSleepSeconds"]) || 0,
-            awakeCount: pickNum(s, ["awakeCount"]) ?? 0,
-            remPct: pickNum(s, ["sleepScores.remPercentage.value"]),
-            deepPct: pickNum(s, ["sleepScores.deepPercentage.value"]),
-            lightPct: pickNum(s, ["sleepScores.lightPercentage.value"]),
-            avgHr: pickNum(s, ["avgHeartRate"]),
-            avgStress: pickNum(s, ["avgSleepStress"]),
-            respAvg: pickNum(s, ["averageRespirationValue"]),
-            respMin: pickNum(s, ["lowestRespirationValue"]),
-            respMax: pickNum(s, ["highestRespirationValue"]),
-            needActual: pickNum(s, ["sleepNeed.actual"]),
-            needBase: pickNum(s, ["sleepNeed.baseline"]),
-            needFeedback: s.sleepNeed?.feedback || "",
-            feedback: s.sleepScoreFeedback || "",
-            insight: s.sleepScorePersonalizedInsight || "",
-          });
-        }
-      }
-      return sleepMap;
-    }
-
-    function renderSleepSummary(sleepMap, bounds) {
-      const dates = [...sleepMap.keys()].filter(d => dateInFilter(d, bounds)).sort().reverse();
-      if (!dates.length) {
-        els.sleepDateSelect.innerHTML = "";
-        els.sleepQualifierBadge.textContent = "Sin datos";
-        els.sleepMetricsGrid.innerHTML = "";
-        els.sleepStagesBar.innerHTML = "";
-        els.sleepStagesLegend.innerHTML = "";
-        els.sleepInsightBox.textContent = "No hay registros de sueño en el periodo seleccionado.";
-        return;
-      }
-      if (!selectedSleepDate || !dates.includes(selectedSleepDate)) selectedSleepDate = dates[0];
-      els.sleepDateSelect.innerHTML = dates.map(d => `<option value="${d}" ${d === selectedSleepDate ? "selected" : ""}>${d}</option>`).join("");
-      const s = sleepMap.get(selectedSleepDate);
-      els.sleepQualifierBadge.textContent = s.qualifier ? `${s.score ?? "—"} · ${s.qualifier}` : `${s.score ?? "—"} pts`;
-
-      const metrics = [
-        { label: "Score", val: s.score !== null ? `${s.score}` : "—", sub: s.qualifier || "—" },
-        { label: "Duración", val: fmtHmFromSec(s.sleepSec), sub: `Despertares: ${s.awakeCount}` },
-        { label: "Necesidad", val: s.needActual ? `${Math.round(s.needActual/60)}h ${s.needActual%60}m` : "—", sub: s.needBase ? `Base ${Math.round(s.needBase/60)}h` : "—" },
-        { label: "FC Sueño", val: s.avgHr ? `${s.avgHr} bpm` : "—", sub: `Estrés: ${s.avgStress ?? "—"}` },
-        { label: "Respiración", val: s.respAvg ? `${s.respAvg} rpm` : "—", sub: `${s.respMin ?? "—"}–${s.respMax ?? "—"} rpm` },
-      ];
-      els.sleepMetricsGrid.innerHTML = metrics.map(m => `<div class="sleep-metric"><div class="kpi-label">${m.label}</div><div style="font-size:1.05rem;font-weight:700;margin-top:2px;">${m.val}</div><div class="kpi-sub">${escapeHtml(m.sub)}</div></div>`).join("");
-
-      const total = Math.max(1, s.remSec + s.deepSec + s.lightSec + s.awakeSec);
-      const pct = (v) => ((v / total) * 100).toFixed(1);
-      els.sleepStagesBar.innerHTML = `
-        <div class="sleep-seg-rem" style="width:${pct(s.remSec)}%" title="REM ${fmtHmFromSec(s.remSec)}"></div>
-        <div class="sleep-seg-deep" style="width:${pct(s.deepSec)}%" title="Profundo ${fmtHmFromSec(s.deepSec)}"></div>
-        <div class="sleep-seg-light" style="width:${pct(s.lightSec)}%" title="Ligero ${fmtHmFromSec(s.lightSec)}"></div>
-        <div class="sleep-seg-awake" style="width:${pct(s.awakeSec)}%" title="Despierto ${fmtHmFromSec(s.awakeSec)}"></div>
-      `;
-      els.sleepStagesLegend.innerHTML = `
-        <span><i class="sleep-dot" style="background:#38bdf8"></i>REM ${s.remPct ?? pct(s.remSec)}% (${fmtHmFromSec(s.remSec)})</span>
-        <span><i class="sleep-dot" style="background:#6366f1"></i>Profundo ${s.deepPct ?? pct(s.deepSec)}% (${fmtHmFromSec(s.deepSec)})</span>
-        <span><i class="sleep-dot" style="background:#22c55e"></i>Ligero ${s.lightPct ?? pct(s.lightSec)}% (${fmtHmFromSec(s.lightSec)})</span>
-        <span><i class="sleep-dot" style="background:#f59e0b"></i>Despierto ${pct(s.awakeSec)}% (${fmtHmFromSec(s.awakeSec)})</span>
-      `;
-      els.sleepInsightBox.innerHTML = `
-        <div class="summary-line"><strong>Feedback</strong>: ${escapeHtml(s.feedback || "—")} · <strong>Necesidad</strong>: ${escapeHtml(s.needFeedback || "—")}</div>
-        <div class="summary-line"><strong>Insight</strong>: ${escapeHtml(s.insight || "—")}</div>
-      `;
-    }
-    els.sleepDateSelect.addEventListener("change", (e) => { selectedSleepDate = e.target.value; renderFilteredView(); });
-
-    function buildDailyHealthMap(healthRows) {
+    function buildDailyHealthMap(rows) {
       const byDate = new Map();
-      const ensure = (d) => {
-        if (!d || typeof d !== "string") return null;
-        const k = d.slice(0, 10);
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return null;
-        if (!byDate.has(k)) {
-          byDate.set(k, { hrv: null, hrvBaseLow: null, hrvBaseHigh: null, hrvStatus: null, sleep: null, stress: null, steps: null, calories: null, rhr: null, bbMax: null, vo2: null });
-        }
-        return byDate.get(k);
-      };
-      for (const row of healthRows) {
+      const ensure = (d) => { if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d.slice(0,10))) return null; const k = d.slice(0,10); if (!byDate.has(k)) byDate.set(k, { hrv:null, hrvBaseLow:null, hrvBaseHigh:null, sleep:null, stress:null, steps:null, calories:null, rhr:null, bbMax:null, vo2:null }); return byDate.get(k); };
+      for (const row of rows) {
         const raw = row.raw_data; if (!raw) continue;
         const ep = String(row.endpoint_type || "");
         if (raw.hrvSummary && typeof raw.hrvSummary === "object") {
-          const s = raw.hrvSummary, item = ensure(s.calendarDate || row.metric_date);
-          if (item) {
-            const hrv = pickNum(s, ["lastNightAvg", "weeklyAvg"]), low = pickNum(s, ["baseline.balancedLow", "baseline.lower"]), high = pickNum(s, ["baseline.balancedUpper", "baseline.upper"]);
-            if (hrv !== null) item.hrv = hrv; if (low !== null) item.hrvBaseLow = low; if (high !== null) item.hrvBaseHigh = high; if (s.status) item.hrvStatus = s.status;
-          }
+          const s = raw.hrvSummary, it = ensure(s.calendarDate || row.metric_date);
+          if (it) { const h = pickNum(s,["lastNightAvg","weeklyAvg"]), l = pickNum(s,["baseline.balancedLow"]), u = pickNum(s,["baseline.balancedUpper"]); if (h!==null) it.hrv=h; if (l!==null) it.hrvBaseLow=l; if (u!==null) it.hrvBaseHigh=u; }
         }
-        const items = Array.isArray(raw) ? raw : Array.isArray(raw.hrvSummaries) ? raw.hrvSummaries : Array.isArray(raw.data) ? raw.data : Array.isArray(raw.dailySleepDTOs) ? raw.dailySleepDTOs : [raw];
+        const items = Array.isArray(raw)?raw:Array.isArray(raw.hrvSummaries)?raw.hrvSummaries:Array.isArray(raw.data)?raw.data:[raw];
         for (const obj of items) {
           if (!obj || typeof obj !== "object") continue;
-          const item = ensure(obj.calendarDate || obj.date || obj.generic?.calendarDate || row.metric_date); if (!item) continue;
-          const hrv = pickNum(obj, ["lastNightAvg", "weeklyAvg", "hrvSummary.lastNightAvg", "avgOvernightHrv"]);
-          const low = pickNum(obj, ["baseline.balancedLow", "baseline.lower", "hrvSummary.baseline.balancedLow", "hrvSummary.baseline.lower"]);
-          const high = pickNum(obj, ["baseline.balancedUpper", "baseline.upper", "hrvSummary.baseline.balancedUpper", "hrvSummary.baseline.upper"]);
-          const sleep = pickNum(obj, ["sleepScores.overall.value", "sleepScore", "overallScore", "dailySleepDTO.sleepScores.overall.value", "value"]);
-          const stress = pickNum(obj, ["stress.avgLevel", "averageStressLevel", "avgStressLevel", "overallStressLevel"]);
-          const steps = pickNum(obj, ["movement.steps.value", "totalSteps", "steps"]);
-          const cals = pickNum(obj, ["calories.burnedTotal", "totalKilocalories"]);
-          const rhr = pickNum(obj, ["heartRate.restingValue", "restingHeartRate"]);
-          const bbMax = pickNum(obj, ["bodyBattery.maxValue", "charged"]);
-          const vo2 = pickNum(obj, ["generic.vo2MaxPreciseValue", "generic.vo2MaxValue", "vo2MaxValue", "vo2Max"]);
-          if (hrv !== null) item.hrv = hrv; if (low !== null) item.hrvBaseLow = low; if (high !== null) item.hrvBaseHigh = high; if (obj.status) item.hrvStatus = obj.status;
-          if (sleep !== null && ep.includes("sleep")) item.sleep = sleep;
-          if (stress !== null) item.stress = stress; if (steps !== null) item.steps = steps; if (cals !== null) item.calories = cals;
-          if (rhr !== null) item.rhr = rhr; if (bbMax !== null) item.bbMax = bbMax; if (vo2 !== null && vo2 > 20 && vo2 < 95) item.vo2 = vo2;
+          const it = ensure(obj.calendarDate || obj.date || obj.generic?.calendarDate || row.metric_date); if (!it) continue;
+          const h = pickNum(obj,["lastNightAvg","weeklyAvg","hrvSummary.lastNightAvg"]), l = pickNum(obj,["baseline.balancedLow","hrvSummary.baseline.balancedLow"]), u = pickNum(obj,["baseline.balancedUpper","hrvSummary.baseline.balancedUpper"]);
+          const sl = pickNum(obj,["sleepScores.overall.value","sleepScore"]), st = pickNum(obj,["stress.avgLevel","averageStressLevel"]);
+          const sp = pickNum(obj,["movement.steps.value","totalSteps"]), ca = pickNum(obj,["calories.burnedTotal"]);
+          const rh = pickNum(obj,["heartRate.restingValue"]), bb = pickNum(obj,["bodyBattery.maxValue"]);
+          const vo = pickNum(obj,["generic.vo2MaxPreciseValue","generic.vo2MaxValue"]);
+          if (h!==null) it.hrv=h; if (l!==null) it.hrvBaseLow=l; if (u!==null) it.hrvBaseHigh=u;
+          if (sl!==null && ep.includes("sleep")) it.sleep=sl; if (st!==null) it.stress=st; if (sp!==null) it.steps=sp;
+          if (ca!==null) it.calories=ca; if (rh!==null) it.rhr=rh; if (bb!==null) it.bbMax=bb; if (vo!==null && vo>20 && vo<95) it.vo2=vo;
         }
       }
       return byDate;
     }
 
-    function computeHrvBand(dailyMap) {
-      const lows = [], highs = [], hrvs = [];
-      for (const v of dailyMap.values()) { if (typeof v.hrv === "number") hrvs.push(v.hrv); if (typeof v.hrvBaseLow === "number") lows.push(v.hrvBaseLow); if (typeof v.hrvBaseHigh === "number") highs.push(v.hrvBaseHigh); }
-      if (lows.length && highs.length) return { low: avg(lows), high: avg(highs), source: "Garmin API" };
-      if (!hrvs.length) return null;
-      const mean = avg(hrvs), sd = Math.sqrt(hrvs.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / hrvs.length);
-      return { low: Math.max(10, mean - sd), high: mean + sd, source: "Estimado ±1σ" };
-    }
-
-    function extractHalfSplitSec(marathonRun) {
-      const raw = marathonRun?.raw_data || {};
-      const direct = pickNum(raw, ["halfMarathonDuration", "split21kSec", "halfSplitSec"]);
-      if (direct && direct > 0) return direct;
-      const splits = Array.isArray(raw.splits) ? raw.splits : Array.isArray(raw.lapDTOs) ? raw.lapDTOs : [];
-      let accDist = 0, accTime = 0;
-      for (const s of splits) { accDist += pickNum(s, ["distance", "distanceInMeters"]) || 0; accTime += pickNum(s, ["duration", "elapsedDuration", "movingDuration"]) || 0; if (accDist >= 21097) return accTime; }
-      return null;
-    }
-
-    function extractBest1kSec(runs) {
-      let best = null;
-      for (const r of runs) {
-        const raw = r.raw_data || {}, f1k = pickNum(raw, ["fastestSplit_1000", "bestSplit_1000"]);
-        if (f1k && f1k > 0 && (!best || f1k < best.sec)) best = { sec: f1k, run: r, tag: "Garmin PR 1K" };
-        const splits = Array.isArray(raw.splits) ? raw.splits : Array.isArray(raw.lapDTOs) ? raw.lapDTOs : [];
-        for (const s of splits) { const d = pickNum(s, ["distance", "distanceInMeters"]) || 0, t = pickNum(s, ["duration", "elapsedDuration"]) || 0; if (d >= 900 && d <= 1200 && t > 120) { const norm = t * (1000 / d); if (!best || norm < best.sec) best = { sec: norm, run: r, tag: "split 1K" }; } }
+    function extractSleepDetailsMap(rows) {
+      const map = new Map();
+      for (const row of rows) {
+        if (!String(row.endpoint_type || "").includes("sleep") || !row.raw_data) continue;
+        const list = Array.isArray(row.raw_data) ? row.raw_data : [row.raw_data];
+        for (const s of list) {
+          const d = (s?.calendarDate || row.metric_date || "").slice(0,10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+          map.set(d, {
+            date: d, score: pickNum(s,["sleepScores.overall.value"]), qualifier: s.sleepScores?.overall?.qualifierKey || "",
+            sleepSec: pickNum(s,["sleepTimeSeconds"])||0, remSec: pickNum(s,["remSleepSeconds"])||0, deepSec: pickNum(s,["deepSleepSeconds"])||0,
+            lightSec: pickNum(s,["lightSleepSeconds"])||0, awakeSec: pickNum(s,["awakeSleepSeconds"])||0, awakeCount: pickNum(s,["awakeCount"])??0,
+            remPct: pickNum(s,["sleepScores.remPercentage.value"]), deepPct: pickNum(s,["sleepScores.deepPercentage.value"]), lightPct: pickNum(s,["sleepScores.lightPercentage.value"]),
+            avgHr: pickNum(s,["avgHeartRate"]), avgStress: pickNum(s,["avgSleepStress"]), respAvg: pickNum(s,["averageRespirationValue"]),
+            respMin: pickNum(s,["lowestRespirationValue"]), respMax: pickNum(s,["highestRespirationValue"]),
+            needActual: pickNum(s,["sleepNeed.actual"]), needBase: pickNum(s,["sleepNeed.baseline"]),
+            feedback: s.sleepScoreFeedback || "", insight: s.sleepScorePersonalizedInsight || "",
+          });
+        }
       }
-      return best;
+      return map;
     }
 
     function computeRaceMetrics(acts) {
-      const runs = acts.filter(a => { const t = normalizeActivityType(a.activity_type); return (t === "Running" || t === "Trail Running" || t === "Treadmill") && (a.raw_data?.distance || 0) > 0 && (a.raw_data?.duration || 0) > 0; });
-      let ltPaceSecKm = null, ltHr = null;
-      for (const a of acts) {
-        const raw = a.raw_data || {};
-        const s = pickNum(raw, ["lactateThresholdSpeed", "ltSpeed", "anaerobicThresholdSpeed"]);
-        const h = pickNum(raw, ["lactateThresholdHeartRate", "ltHeartRate", "anaerobicThresholdHeartRate"]);
-        if (s && s > 0 && !ltPaceSecKm) ltPaceSecKm = 1000 / s; if (h && h > 0 && !ltHr) ltHr = h;
-      }
-      const marathonRefSec = 3 * 3600 + 43 * 60 + 50;
-      const predSecMap = { "5K": Math.round(marathonRefSec * 0.095), "10K": Math.round(marathonRefSec * 0.198), "21K": Math.round(marathonRefSec * 0.455), "42K": marathonRefSec };
+      const runs = acts.filter(a => { const t = normalizeActivityType(a.activity_type); return (t==="Running"||t==="Trail Running"||t==="Treadmill") && (a.raw_data?.distance||0)>0 && (a.raw_data?.duration||0)>0; });
+      const marathonRefSec = 3*3600 + 43*60 + 50;
+      const predSecMap = { "5K": Math.round(marathonRefSec*0.095), "10K": Math.round(marathonRefSec*0.198), "21K": Math.round(marathonRefSec*0.455), "42K": marathonRefSec };
       const distKmMap = { "5K": 5, "10K": 10, "21K": 21.0975, "42K": 42.195 };
       const preds = {};
-      for (const k of ["5K", "10K", "21K", "42K"]) {
-        const rawPred = pickNum(acts[0]?.raw_data || {}, [`racePredictions.${k.toLowerCase()}`, `pred${k.toLowerCase()}`]);
-        const totalSec = rawPred || predSecMap[k], secPerKm = totalSec / distKmMap[k];
-        preds[k] = { km: distKmMap[k], secPerKm, paceStr: `${Math.floor(secPerKm/60)}:${String(Math.round(secPerKm%60)).padStart(2,"0")}/km`, totalSec, timeStr: fmtDurationFromSec(totalSec) };
-      }
-      const findBestRun = (minKm, maxKm) => { const matches = runs.filter(r => { const km = (r.raw_data.distance || 0) / 1000; return km >= minKm && km <= maxKm; }); return matches.length ? matches.reduce((a, b) => a.raw_data.duration < b.raw_data.duration ? a : b) : null; };
-      const marathonRun = findBestRun(40, 45), halfRun = findBestRun(20, 22.5), tenKRun = findBestRun(9.5, 11), fiveKRun = findBestRun(4.7, 5.5);
-      const best1k = extractBest1kSec(runs), halfSplitSec = !halfRun && marathonRun ? extractHalfSplitSec(marathonRun) : null;
-      const longestRun = runs.reduce((b, r) => (!b || (r.raw_data.distance||0) > (b.raw_data.distance||0)) ? r : b, null);
+      for (const k of ["5K","10K","21K","42K"]) { const sec = predSecMap[k], p = sec/distKmMap[k]; preds[k] = { sec, timeStr: fmtDurationFromSec(sec), paceStr: `${Math.floor(p/60)}:${String(Math.round(p%60)).padStart(2,"0")}/km` }; }
+      const findBest = (minKm,maxKm) => { const m = runs.filter(r => { const km=(r.raw_data.distance||0)/1000; return km>=minKm && km<=maxKm; }); return m.length ? m.reduce((a,b)=>a.raw_data.duration<b.raw_data.duration?a:b) : null; };
+      const mRun = findBest(40,45), hRun = findBest(20,22.5), tRun = findBest(9.5,11), fRun = findBest(4.7,5.5), lRun = runs.reduce((b,r)=>(!b||(r.raw_data.distance||0)>(b.raw_data.distance||0))?r:b,null);
+      let best1k = null;
+      for (const r of runs) { const v = pickNum(r.raw_data||{},["fastestSplit_1000"]); if (v && (!best1k || v < best1k.sec)) best1k = { sec: v, run: r }; }
       const records = [
-        { key: "1K", label: "1K", value: best1k ? fmtDurationFromSec(best1k.sec) : "Sin registro", meta: best1k ? `${(best1k.run.start_time||"").slice(0,10)} · ${best1k.tag}` : "—", query: best1k?.run?.raw_data?.activityName || "" },
-        { key: "5K", label: "5K", value: fiveKRun ? fmtDurationFromSec(fiveKRun.raw_data.duration) : "Sin registro", meta: fiveKRun ? (fiveKRun.start_time||"").slice(0,10) : "—", query: fiveKRun?.raw_data?.activityName || "" },
-        { key: "10K", label: "10K", value: tenKRun ? fmtDurationFromSec(tenKRun.raw_data.duration) : "Sin registro", meta: tenKRun ? (tenKRun.start_time||"").slice(0,10) : "—", query: tenKRun?.raw_data?.activityName || "" },
-        { key: "21K", label: "21K", value: halfRun ? fmtDurationFromSec(halfRun.raw_data.duration) : (halfSplitSec ? fmtDurationFromSec(halfSplitSec) : (marathonRun ? fmtDurationFromSec(Math.round(marathonRun.raw_data.duration * 0.485)) : "Sin registro")), meta: halfRun ? (halfRun.start_time||"").slice(0,10) : (marathonRun ? `${(marathonRun.start_time||"").slice(0,10)} · split 42K` : "—"), query: (halfRun || marathonRun)?.raw_data?.activityName || "" },
-        { key: "42K", label: "Maratón", value: marathonRun ? fmtDurationFromSec(marathonRun.raw_data.duration) : "Sin registro", meta: marathonRun ? (marathonRun.start_time||"").slice(0,10) : "—", query: marathonRun?.raw_data?.activityName || "" },
-        { key: "LONG", label: "Más larga", value: longestRun ? `${(longestRun.raw_data.distance/1000).toFixed(2)} km` : "—", meta: longestRun ? (longestRun.start_time||"").slice(0,10) : "—", query: longestRun?.raw_data?.activityName || "" },
+        { label:"1K", value: best1k?fmtDurationFromSec(best1k.sec):"—", meta: best1k?(best1k.run.start_time||"").slice(0,10):"PR", query: best1k?.run?.raw_data?.activityName||"" },
+        { label:"5K", value: fRun?fmtDurationFromSec(fRun.raw_data.duration):"—", meta: fRun?(fRun.start_time||"").slice(0,10):"—", query: fRun?.raw_data?.activityName||"" },
+        { label:"10K", value: tRun?fmtDurationFromSec(tRun.raw_data.duration):"—", meta: tRun?(tRun.start_time||"").slice(0,10):"—", query: tRun?.raw_data?.activityName||"" },
+        { label:"21K", value: hRun?fmtDurationFromSec(hRun.raw_data.duration):(mRun?fmtDurationFromSec(Math.round(mRun.raw_data.duration*0.485)):"—"), meta: (hRun||mRun)?( (hRun||mRun).start_time||"").slice(0,10):"—", query: (hRun||mRun)?.raw_data?.activityName||"" },
+        { label:"Maratón", value: mRun?fmtDurationFromSec(mRun.raw_data.duration):"—", meta: mRun?(mRun.start_time||"").slice(0,10):"—", query: mRun?.raw_data?.activityName||"" },
+        { label:"Más larga", value: lRun?`${(lRun.raw_data.distance/1000).toFixed(2)} km`:"—", meta: lRun?(lRun.start_time||"").slice(0,10):"—", query: lRun?.raw_data?.activityName||"" },
       ];
-      return { ltPaceStr: ltPaceSecKm ? `${Math.floor(ltPaceSecKm/60)}:${String(Math.round(ltPaceSecKm%60)).padStart(2,"0")}/km` : "—", ltHr: ltHr ? `${Math.round(ltHr)} bpm` : "FC: — bpm", preds, records, source: "Ref. reloj (3:43:50 / 42K)" };
+      return { preds, records };
     }
 
-    function renderPersonalRecords(dailyMap, acts) {
-      const dayEntries = [...dailyMap.entries()].filter(([, v]) => typeof v.steps === "number");
-      const bestDay = dayEntries.reduce((b, cur) => (!b || cur[1].steps > b[1].steps) ? cur : b, null);
-      const weekMap = new Map(), monthMap = new Map();
-      for (const [d, v] of dayEntries) { const w = bucketDate(d, "week"), m = d.slice(0, 7); weekMap.set(w, (weekMap.get(w) || 0) + v.steps); monthMap.set(m, (monthMap.get(m) || 0) + v.steps); }
-      const bestWeek = [...weekMap.entries()].reduce((b, cur) => (!b || cur[1] > b[1]) ? cur : b, null);
-      const bestMonth = [...monthMap.entries()].reduce((b, cur) => (!b || cur[1] > b[1]) ? cur : b, null);
-      const stepChips = [
-        { label: "Pasos Día", value: bestDay ? Math.round(bestDay[1].steps).toLocaleString() : "—", meta: bestDay ? bestDay[0] : "—" },
-        { label: "Pasos Sem", value: bestWeek ? Math.round(bestWeek[1]).toLocaleString() : "—", meta: bestWeek ? bestWeek[0] : "—" },
-        { label: "Pasos Mes", value: bestMonth ? Math.round(bestMonth[1]).toLocaleString() : "—", meta: bestMonth ? bestMonth[0] : "—" },
-      ];
-      const race = computeRaceMetrics(acts);
-      els.recordsStrip.innerHTML =
-        stepChips.map(s => `<div class="record-chip static"><div class="kpi-label">${s.label}</div><div class="record-chip-val">${s.value}</div><div class="record-chip-sub">${escapeHtml(s.meta)}</div></div>`).join("") +
-        race.records.map(r => `<div class="record-chip" data-rec-query="${escapeHtml(r.query)}"><div class="kpi-label">${r.label}</div><div class="record-chip-val">${r.value}</div><div class="record-chip-sub">${escapeHtml(r.meta)}</div></div>`).join("");
-      els.recordsStrip.querySelectorAll("[data-rec-query]").forEach(chip => chip.addEventListener("click", () => jumpToTableFilter({ type: "Running", query: chip.dataset.recQuery || "" })));
-    }
-
-    function renderTrainingPlanSection() {
-      els.raceGoalSelect.value = trainingPlan.goal || "21K"; els.raceDateInput.value = trainingPlan.raceDate || "";
-      const detected = [...new Set(allActs.map(a => a.raw_data?.workoutName || a.raw_data?.trainingPlanName || a.raw_data?.planName).filter(Boolean))].slice(0, 4);
-      els.garminDetectedPlan.innerHTML = detected.length ? `<strong>Plan detectado en Garmin:</strong> ${escapeHtml(detected.join(" · "))}` : `<strong>Plan activo:</strong> Objetivo <strong>${escapeHtml(trainingPlan.goal)}</strong>${trainingPlan.raceDate ? ` · Carrera: ${escapeHtml(trainingPlan.raceDate)}` : ""}`;
-      const doneCount = trainingPlan.sessions.filter(s => s.done).length;
-      els.planProgressBar.textContent = `Progreso: ${doneCount} / ${trainingPlan.sessions.length} sesiones completadas.`;
-      els.planSessionsGrid.innerHTML = trainingPlan.sessions.map(s => `<div class="plan-session ${s.done ? "done" : ""}"><div class="plan-session-head"><span>${escapeHtml(s.day)} · ${escapeHtml(s.title)}</span><span class="plan-pill">${escapeHtml(s.sport)}</span></div><div class="meta" style="margin-bottom:4px;">${escapeHtml(s.target)}</div><div style="font-size:0.77rem;margin-bottom:6px;">${escapeHtml(s.detail)}</div><label class="multi-item" style="padding:0;"><input type="checkbox" data-plan-check="${escapeHtml(s.id)}" ${s.done ? "checked" : ""}/><span>Marcar completada</span></label></div>`).join("");
-      els.planSessionsGrid.querySelectorAll("[data-plan-check]").forEach(cb => cb.addEventListener("change", () => { const item = trainingPlan.sessions.find(x => x.id === cb.dataset.planCheck); if (item) { item.done = cb.checked; saveTrainingPlan(); renderTrainingPlanSection(); } }));
-    }
-
-    function downloadFile(filename, content, mime) { const blob = new Blob([content], { type: mime }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); URL.revokeObjectURL(a.href); }
-    els.btnGenPlan.addEventListener("click", async () => { trainingPlan = buildDefaultPlan(els.raceGoalSelect.value, els.raceDateInput.value); saveTrainingPlan(); renderTrainingPlanSection(); openAiDrawer(); await askAiCoach(`Ajusta este plan ${trainingPlan.goal} según mi HRV, baseline, umbral de lactato y carga reciente.`); });
-    els.btnExportJson.addEventListener("click", () => downloadFile(`garmin-plan-${trainingPlan.goal.toLowerCase()}.json`, JSON.stringify({ format: "garmin-workout-draft-v1", plan: trainingPlan }, null, 2), "application/json"));
-    els.btnExportCsv.addEventListener("click", () => { const lines = trainingPlan.sessions.map(s => [s.day, s.title, s.sport, s.target, s.detail, s.done ? "si" : "no"].map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")); downloadFile(`garmin-plan-${trainingPlan.goal.toLowerCase()}.csv`, "dia,titulo,deporte,objetivo,detalle,completada\n" + lines.join("\n"), "text/csv;charset=utf-8"); });
-
-    function dateInFilter(iso, bounds) { return selectedMonths.size ? selectedMonths.has(iso.slice(0, 7)) : (iso >= bounds.start && iso <= bounds.end); }
     function getDateBounds() {
       if (els.customStart.value && els.customEnd.value) return { start: els.customStart.value, end: els.customEnd.value };
       if (els.filterYear.value) return { start: `${els.filterYear.value}-01-01`, end: `${els.filterYear.value}-12-31` };
-      const now = new Date(), today = toIsoDate(now), y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, "0");
-      if (currentPreset === "7d") { const d = new Date(now); d.setDate(d.getDate() - 7); return { start: toIsoDate(d), end: today }; }
-      if (currentPreset === "30d") { const d = new Date(now); d.setDate(d.getDate() - 30); return { start: toIsoDate(d), end: today }; }
-      if (currentPreset === "90d") { const d = new Date(now); d.setDate(d.getDate() - 90); return { start: toIsoDate(d), end: today }; }
-      if (currentPreset === "ytd") return { start: `${y}-01-01`, end: today };
-      if (currentPreset === "month") return { start: `${y}-${m}-01`, end: today };
-      if (currentPreset === "year") return { start: `${y}-01-01`, end: `${y}-12-31` };
-      return { start: "0000-01-01", end: "9999-12-31" };
+      const now = new Date(), today = toIsoDate(now), y = now.getFullYear(), m = String(now.getMonth()+1).padStart(2,"0");
+      if (currentPreset==="7d") { const d=new Date(now); d.setDate(d.getDate()-7); return { start:toIsoDate(d), end:today }; }
+      if (currentPreset==="30d") { const d=new Date(now); d.setDate(d.getDate()-30); return { start:toIsoDate(d), end:today }; }
+      if (currentPreset==="90d") { const d=new Date(now); d.setDate(d.getDate()-90); return { start:toIsoDate(d), end:today }; }
+      if (currentPreset==="ytd") return { start:`${y}-01-01`, end:today };
+      if (currentPreset==="month") return { start:`${y}-${m}-01`, end:today };
+      if (currentPreset==="year") return { start:`${y}-01-01`, end:`${y}-12-31` };
+      return { start:"0000-01-01", end:"9999-12-31" };
+    }
+    const dateInFilter = (iso, b) => selectedMonths.size ? selectedMonths.has(iso.slice(0,7)) : (iso>=b.start && iso<=b.end);
+
+    function renderReadinessHero(dailyMap, sleepMap, acts) {
+      const vals = [...dailyMap.values()];
+      const hrvAvg = avg(vals.map(v=>v.hrv).filter(x=>x!==null));
+      const lowAvg = avg(vals.map(v=>v.hrvBaseLow).filter(x=>x!==null));
+      const highAvg = avg(vals.map(v=>v.hrvBaseHigh).filter(x=>x!==null));
+      const sleepAvg = avg(vals.map(v=>v.sleep).filter(x=>x!==null));
+      const rhrAvg = avg(vals.map(v=>v.rhr).filter(x=>x!==null));
+      const bbAvg = avg(vals.map(v=>v.bbMax).filter(x=>x!==null));
+      const stepsAvg = avg(vals.map(v=>v.steps).filter(x=>x!==null));
+      const calsAvg = avg(vals.map(v=>v.calories).filter(x=>x!==null));
+      const vo2Last = vals.map(v=>v.vo2).filter(x=>x!==null).slice(-1)[0];
+
+      let score = 72;
+      if (hrvAvg && lowAvg && highAvg) score += hrvAvg >= lowAvg && hrvAvg <= highAvg ? 10 : hrvAvg > highAvg ? 6 : -10;
+      if (sleepAvg) score += sleepAvg >= 78 ? 8 : sleepAvg >= 65 ? 0 : -10;
+      if (rhrAvg && rhrAvg <= 52) score += 5;
+      score = Math.max(10, Math.min(99, Math.round(score)));
+
+      els.readinessScore.textContent = vals.length ? score : "—";
+      els.readinessArc.style.strokeDashoffset = String(352 - (score/100)*352);
+      els.readinessArc.style.stroke = score >= 75 ? "#22c55e" : score >= 55 ? "#f59e0b" : "#ef4444";
+      els.readinessDiag.textContent = !vals.length ? "Sin métricas aún" : score >= 80 ? "Listo para sesión de calidad" : score >= 60 ? "Carga moderada · buen día para Z2" : "Prioriza recuperación y sueño";
+      els.readinessSub.textContent = `Sueño prom: ${sleepAvg ? sleepAvg.toFixed(0) : "—"} · ${sleepMap.size} noches registradas`;
+
+      els.kpiHrvAvg.textContent = hrvAvg ? `${Math.round(hrvAvg)} ms` : "—";
+      els.kpiVo2Sub.textContent = (lowAvg && highAvg) ? `Base ${Math.round(lowAvg)}–${Math.round(highAvg)} · VO2 ${vo2Last ?? "—"}` : `VO2 ${vo2Last ?? "—"}`;
+      els.kpiRhr.textContent = rhrAvg ? `${Math.round(rhrAvg)} bpm` : "—";
+      els.kpiBb.textContent = `BB máx: ${bbAvg ? Math.round(bbAvg) : "—"}`;
+      els.kpiSteps.textContent = stepsAvg ? Math.round(stepsAvg).toLocaleString() : "—";
+      els.kpiCals.textContent = `Cal: ${calsAvg ? Math.round(calsAvg).toLocaleString() : "—"}`;
+      if (acts.length) { els.kpiLastAct.textContent = (acts[0].start_time||"").slice(5,10); els.kpiPace.textContent = `Ritmo: ${fmtPace(acts[0].raw_data?.averageSpeed)}`; }
+      els.kpiActsBadge.textContent = `${acts.length} sesiones`;
     }
 
-    function populateSelectors(dailyMap) {
-      const years = new Set(), months = new Set();
-      const add = (iso) => { if (iso && iso.length >= 7) { years.add(iso.slice(0, 4)); months.add(iso.slice(0, 7)); } };
-      for (const d of dailyMap.keys()) add(d); for (const a of allActs) add(a.start_time);
-      const py = els.filterYear.value;
-      els.filterYear.innerHTML = `<option value="">Año: Todos</option>` + [...years].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join("");
-      if ([...years].includes(py)) els.filterYear.value = py;
-      const sortedMonths = [...months].sort().reverse();
-      els.monthMenu.innerHTML = sortedMonths.map(m => `<label class="multi-item"><input type="checkbox" value="${m}" ${selectedMonths.has(m) ? "checked" : ""}/><span>${m}</span></label>`).join("") + `<div class="multi-actions"><button class="mini" id="clearMonthsBtn">Limpiar</button><button class="mini primary" id="applyMonthsBtn">Listo</button></div>`;
-      els.monthMenu.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener("change", () => { if (cb.checked) selectedMonths.add(cb.value); else selectedMonths.delete(cb.value); updateMonthButtonLabel(); }));
-      els.monthMenu.querySelector("#clearMonthsBtn")?.addEventListener("click", () => { selectedMonths.clear(); updateMonthButtonLabel(); populateSelectors(dailyMap); currentPage = 1; renderFilteredView(); });
-      els.monthMenu.querySelector("#applyMonthsBtn")?.addEventListener("click", () => { els.monthMenu.classList.remove("open"); els.presetButtons.forEach(b => b.classList.remove("active")); currentPage = 1; renderFilteredView(); });
-      updateMonthButtonLabel();
-      const types = [...new Set(allActs.map(a => normalizeActivityType(a.activity_type)))].sort();
-      const pt = els.filterActType.value;
-      els.filterActType.innerHTML = `<option value="">Tipo: Todos</option>` + types.map(t => `<option value="${t}">${t}</option>`).join("");
-      if (types.includes(pt)) els.filterActType.value = pt;
+    function renderHeatmap(acts) {
+      const byDay = new Map(), raceDays = new Set();
+      for (const a of acts) {
+        const d = (a.start_time||"").slice(0,10); if (!d) continue;
+        byDay.set(d, (byDay.get(d)||0) + ((a.raw_data?.distance||0)/1000 || 1));
+        if (isRealRaceActivity(a)) raceDays.add(d);
+      }
+      const cells = [], now = new Date();
+      for (let i=210; i>=0; i--) {
+        const d = new Date(now); d.setDate(now.getDate()-i); const iso = toIsoDate(d);
+        const km = byDay.get(iso) || 0;
+        const lvl = km===0?"":km<6?"hm-l1":km<15?"hm-l2":"hm-l3";
+        cells.push(`<div class="hm-cell ${lvl} ${raceDays.has(iso)?"hm-race":""}" title="${iso} · ${km.toFixed(1)} km" onclick="window.__jumpDate('${iso}')"></div>`);
+      }
+      els.heatmapGrid.innerHTML = cells.join("");
     }
-    function updateMonthButtonLabel() { if (!selectedMonths.size) els.btnMonthMulti.textContent = "Meses (todos)"; else if (selectedMonths.size === 1) els.btnMonthMulti.textContent = `Mes: ${[...selectedMonths][0]}`; else els.btnMonthMulti.textContent = `Meses (${selectedMonths.size})`; }
+    window.__jumpDate = (iso) => jumpToTableFilter({ query: iso });
 
-    async function fetchTable(baseUrl, key, table, order) {
-      const cleanUrl = baseUrl.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
-      const res = await fetch(`${cleanUrl}/rest/v1/${table}?select=*&order=${order}&limit=2000`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
-      if (!res.ok) throw new Error(`${table}: HTTP ${res.status}`); return res.json();
+    function renderCalendar(acts) {
+      const y = calCursor.getFullYear(), m = calCursor.getMonth();
+      els.calMonthLabel.textContent = calCursor.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+      const firstDay = (new Date(y, m, 1).getDay() || 7) - 1;
+      const daysInMonth = new Date(y, m+1, 0).getDate();
+      const byDay = new Map();
+      for (const a of acts) { const d = (a.start_time||"").slice(0,10); if (d.startsWith(`${y}-${String(m+1).padStart(2,"0")}`)) { if (!byDay.has(d)) byDay.set(d,[]); byDay.get(d).push(a); } }
+      const heads = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map(h=>`<div class="cal-head">${h}</div>`).join("");
+      const blanks = Array.from({length:firstDay},()=>`<div class="cal-day" style="opacity:0.35"></div>`).join("");
+      const days = Array.from({length:daysInMonth},(_,idx)=>{
+        const day = idx+1, iso = `${y}-${String(m+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+        const list = byDay.get(iso) || [];
+        const tags = list.slice(0,2).map(a=>`<div class="cal-tag ${isRealRaceActivity(a)?"race":""}">${isRealRaceActivity(a)?"🏆 ":""}${escapeHtml(normalizeActivityType(a.activity_type))}</div>`).join("");
+        return `<div class="cal-day" onclick="window.__jumpDate('${iso}')"><strong>${day}</strong>${tags}</div>`;
+      }).join("");
+      els.calGrid.innerHTML = heads + blanks + days;
     }
+    els.calPrev.addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth()-1); renderCalendar(allActs); });
+    els.calNext.addEventListener("click", () => { calCursor.setMonth(calCursor.getMonth()+1); renderCalendar(allActs); });
 
-    async function openFullscreen(title, cfg) {
-      els.fsTitle.textContent = title; els.fsModal.classList.add("open");
-      const isMobile = window.matchMedia("(max-width: 820px)").matches; let locked = false;
-      if (isMobile && screen.orientation?.lock) { try { await screen.orientation.lock("landscape"); locked = true; } catch {} }
-      els.fsModal.classList.toggle("force-landscape", isMobile && !locked);
-      if (fsChartInstance) fsChartInstance.destroy();
-      fsChartInstance = new Chart(els.fsCanvas, { ...cfg, options: { ...cfg.options, maintainAspectRatio: false } });
-      bindClearTooltipOnBlank(fsChartInstance);
+    function renderSleepSummary(sleepMap, bounds) {
+      const dates = [...sleepMap.keys()].filter(d => dateInFilter(d, bounds)).sort().reverse();
+      if (!dates.length) { els.sleepQualifierBadge.textContent = "Sin datos"; els.sleepMetricsGrid.innerHTML = ""; els.sleepStagesBar.innerHTML = ""; els.sleepStagesLegend.innerHTML = ""; els.sleepInsightBox.textContent = "Sin datos de sueño."; return; }
+      if (!selectedSleepDate || !dates.includes(selectedSleepDate)) selectedSleepDate = dates[0];
+      els.sleepDateSelect.innerHTML = dates.map(d=>`<option value="${d}" ${d===selectedSleepDate?"selected":""}>${d}</option>`).join("");
+      const s = sleepMap.get(selectedSleepDate);
+      els.sleepQualifierBadge.textContent = `${s.score ?? "—"} · ${s.qualifier || "OK"}`;
+      els.sleepMetricsGrid.innerHTML = [
+        { l:"Score", v:s.score??"—", s:s.qualifier||"—" },
+        { l:"Duración", v:fmtHmFromSec(s.sleepSec), s:`Despertares: ${s.awakeCount}` },
+        { l:"Necesidad", v:s.needActual?`${Math.round(s.needActual/60)}h ${s.needActual%60}m`:"—", s:s.needBase?`Base ${Math.round(s.needBase/60)}h`:"—" },
+        { l:"FC / Estrés", v:s.avgHr?`${s.avgHr} bpm`:"—", s:`Estrés: ${s.avgStress??"—"}` },
+        { l:"Respiración", v:s.respAvg?`${s.respAvg} rpm`:"—", s:`${s.respMin??"—"}–${s.respMax??"—"}` },
+      ].map(m=>`<div class="sleep-metric"><div class="kpi-label">${m.l}</div><div style="font-size:1rem;font-weight:700">${m.v}</div><div class="kpi-sub">${m.s}</div></div>`).join("");
+      const tot = Math.max(1, s.remSec+s.deepSec+s.lightSec+s.awakeSec), pct = (v)=>((v/tot)*100).toFixed(1);
+      els.sleepStagesBar.innerHTML = `<div class="sleep-seg-rem" style="width:${pct(s.remSec)}%"></div><div class="sleep-seg-deep" style="width:${pct(s.deepSec)}%"></div><div class="sleep-seg-light" style="width:${pct(s.lightSec)}%"></div><div class="sleep-seg-awake" style="width:${pct(s.awakeSec)}%"></div>`;
+      els.sleepStagesLegend.innerHTML = `<span><i class="sleep-dot" style="background:#38bdf8"></i>REM ${s.remPct??pct(s.remSec)}%</span><span><i class="sleep-dot" style="background:#6366f1"></i>Deep ${s.deepPct??pct(s.deepSec)}%</span><span><i class="sleep-dot" style="background:#22c55e"></i>Light ${s.lightPct??pct(s.lightSec)}%</span><span><i class="sleep-dot" style="background:#f59e0b"></i>Awake ${pct(s.awakeSec)}%</span>`;
+      els.sleepInsightBox.innerHTML = `<div class="summary-line"><strong>Feedback</strong>: ${escapeHtml(s.feedback||"—")} · <strong>Insight</strong>: ${escapeHtml(s.insight||"—")}</div>`;
     }
-    function closeFullscreen() { els.fsModal.classList.remove("open", "force-landscape"); if (screen.orientation?.unlock) { try { screen.orientation.unlock(); } catch {} } if (fsChartInstance) { fsChartInstance.destroy(); fsChartInstance = null; } }
-    els.fsClose.addEventListener("click", closeFullscreen);
-    window.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeFullscreen(); closeAiDrawer(); } });
+    els.sleepDateSelect.addEventListener("change", (e)=>{ selectedSleepDate=e.target.value; renderFilteredView(); });
 
-    function renderCharts(dailyMap, allDates, bounds, actRows, hrvBand) {
-      for (const ch of healthChartInstances) ch.destroy();
-      healthChartInstances = []; chartConfigsCache.clear(); els.healthGrid.innerHTML = "";
-      const { grid, tick, hrLine } = getChartColors();
+    function renderCharts(dailyMap, dates, bounds, actRows) {
+      healthChartInstances.forEach(c=>c.destroy()); healthChartInstances=[]; chartConfigsCache.clear(); els.healthGrid.innerHTML="";
+      const dark = document.documentElement.getAttribute("data-theme")==="dark";
+      const grid = dark?"rgba(148,163,184,0.14)":"rgba(15,23,42,0.1)", tick = dark?"#cbd5e1":"#334155", hrLine = dark?"#f8fafc":"#0f172a";
 
-      healthGroups.forEach((group) => {
-        const gMode = resolveGranularity(bounds, group.gran || "auto");
-        const { keys, map: aggMap } = aggregateDailyMap(dailyMap, allDates, gMode);
-        const card = document.createElement("div"); card.className = "card draggable-card"; card.dataset.groupId = group.id;
-        const titles = group.metrics.map(m => METRIC_META[m]?.label || m).join(" / ");
-        const otherGroups = healthGroups.filter(g => g.id !== group.id);
-        const mergeOpts = otherGroups.map(g => `<option value="${g.id}">Unir: ${g.metrics.map(m => METRIC_META[m]?.label || m).join("/")}</option>`).join("");
-        const trendLines = group.metrics.map(m => `<div class="summary-line">${summarizeTrend(METRIC_META[m].label, keys.map(k => aggMap.get(k)[m]), keys)}</div>`).join("");
-
-        const top = document.createElement("div"); top.className = "card-top";
-        top.innerHTML = `<h3>${titles}</h3><div class="controls"><select class="mini" data-gran="${group.id}">${["auto","day","week","biweek","month"].map(v => `<option value="${v}" ${(group.gran||"auto")===v?"selected":""}>${v.toUpperCase()}</option>`).join("")}</select><span class="handle" data-handle="${group.id}">⋮⋮ Unir</span>${otherGroups.length ? `<select class="mini" data-merge-select="${group.id}"><option value="">Unir…</option>${mergeOpts}</select>` : ""}${group.metrics.length > 1 ? `<button class="mini" data-split="${group.id}">Separar</button>` : ""}<button class="mini" data-expand="${group.id}">⛶</button></div>`;
-        const box = document.createElement("div"); box.className = "chart-box"; const canvas = document.createElement("canvas"); box.appendChild(canvas);
-        const summary = document.createElement("div"); summary.className = "chart-summary"; summary.innerHTML = trendLines;
-        card.append(top, box, summary); els.healthGrid.appendChild(card);
-
-        top.querySelector("[data-gran]")?.addEventListener("change", (e) => { const g = healthGroups.find(x => x.id === group.id); if (g) { g.gran = e.target.value; saveGroups(); renderFilteredView(); } });
-        card.draggable = true;
-        card.addEventListener("dragstart", () => { draggedGroupId = group.id; card.classList.add("dragging"); });
-        card.addEventListener("dragend", () => { draggedGroupId = null; card.classList.remove("dragging"); document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over")); });
-        card.addEventListener("dragover", (e) => { e.preventDefault(); if (draggedGroupId && draggedGroupId !== group.id) card.classList.add("drag-over"); });
-        card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
-        card.addEventListener("drop", (e) => { e.preventDefault(); card.classList.remove("drag-over"); mergeGroups(draggedGroupId, group.id); });
+      healthGroups.forEach((group)=>{
+        const gMode = resolveGranularity(bounds, group.gran||"auto");
+        const { keys, map: aggMap } = aggregateDailyMap(dailyMap, dates, gMode);
+        const card = document.createElement("div"); card.className="card draggable-card"; card.dataset.groupId=group.id;
+        const titles = group.metrics.map(m=>METRIC_META[m]?.label||m).join(" / ");
+        const top = document.createElement("div"); top.className="card-top";
+        top.innerHTML=`<h3>${titles}</h3><div class="controls"><select class="mini" data-gran="${group.id}">${["auto","day","week","biweek","month"].map(v=>`<option value="${v}" ${(group.gran||"auto")===v?"selected":""}>${v.toUpperCase()}</option>`).join("")}</select><span class="handle" data-handle="${group.id}">⋮⋮ Unir</span><button class="mini" data-expand="${group.id}">⛶</button></div>`;
+        const box = document.createElement("div"); box.className="chart-box"; const canvas = document.createElement("canvas"); box.appendChild(canvas);
+        card.append(top, box); els.healthGrid.appendChild(card);
+        top.querySelector("[data-gran]")?.addEventListener("change",(e)=>{ const g=healthGroups.find(x=>x.id===group.id); if(g){ g.gran=e.target.value; saveGroups(); renderFilteredView(); } });
         const handle = top.querySelector("[data-handle]");
-        handle.addEventListener("pointerdown", (e) => {
-          e.preventDefault(); draggedGroupId = group.id; card.classList.add("dragging"); handle.setPointerCapture(e.pointerId);
-          const onMove = (ev) => { document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over")); const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".draggable-card"); if (t && t.dataset.groupId !== group.id) t.classList.add("drag-over"); };
-          const onUp = (ev) => { handle.releasePointerCapture(ev.pointerId); handle.removeEventListener("pointermove", onMove); handle.removeEventListener("pointerup", onUp); handle.removeEventListener("pointercancel", onUp); card.classList.remove("dragging"); const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".draggable-card"); document.querySelectorAll(".drag-over").forEach(el => el.classList.remove("drag-over")); const dst = t?.dataset.groupId, src = draggedGroupId; draggedGroupId = null; if (dst && dst !== src) mergeGroups(src, dst); };
-          handle.addEventListener("pointermove", onMove); handle.addEventListener("pointerup", onUp); handle.addEventListener("pointercancel", onUp);
-        });
-        top.querySelector("[data-merge-select]")?.addEventListener("change", (e) => { if (e.target.value) mergeGroups(group.id, e.target.value); });
-        top.querySelector("[data-split]")?.addEventListener("click", (e) => { e.stopPropagation(); const i = healthGroups.findIndex(g => g.id === group.id); if (i === -1) return; healthGroups.splice(i, 1, ...healthGroups[i].metrics.map((m, k) => ({ id: `g-${m}-${Date.now()}-${k}`, metrics: [m], gran: "auto" }))); saveGroups(); renderFilteredView(); });
-
-        const datasets = group.metrics.map((mKey, mIdx) => { const meta = METRIC_META[mKey]; return { label: meta.unit ? `${meta.label} (${meta.unit})` : meta.label, data: keys.map(k => aggMap.get(k)[mKey]), borderColor: meta.color, backgroundColor: meta.color, tension: 0.3, spanGaps: true, yAxisID: group.metrics.length > 1 && mIdx > 0 ? "y1" : "y" }; });
+        handle.addEventListener("pointerdown",(e)=>{ e.preventDefault(); draggedGroupId=group.id; handle.setPointerCapture(e.pointerId); const onUp=(ev)=>{ handle.releasePointerCapture(ev.pointerId); handle.removeEventListener("pointerup",onUp); const t=document.elementFromPoint(ev.clientX,ev.clientY)?.closest(".draggable-card"); if(t && t.dataset.groupId!==group.id) mergeGroups(draggedGroupId,t.dataset.groupId); draggedGroupId=null; }; handle.addEventListener("pointerup",onUp); });
+        const datasets = group.metrics.map((m,i)=>({ label:METRIC_META[m].label, data:keys.map(k=>aggMap.get(k)[m]), borderColor:METRIC_META[m].color, tension:0.3, spanGaps:true, yAxisID:group.metrics.length>1&&i>0?"y1":"y" }));
         if (group.metrics.includes("hrv")) {
-          const upperSeries = keys.map(k => aggMap.get(k).hrvBaseHigh ?? (hrvBand ? Number(hrvBand.high.toFixed(1)) : null));
-          const lowerSeries = keys.map(k => aggMap.get(k).hrvBaseLow ?? (hrvBand ? Number(hrvBand.low.toFixed(1)) : null));
-          if (upperSeries.some(v => v !== null) && lowerSeries.some(v => v !== null)) {
-            datasets.push({ label: "Baseline HRV", data: upperSeries, borderColor: "rgba(56, 189, 248, 0.55)", backgroundColor: "rgba(56, 189, 248, 0.14)", borderDash: [4, 4], pointRadius: 0, spanGaps: true, fill: "+1", yAxisID: "y" });
-            datasets.push({ label: "_base_low", data: lowerSeries, borderColor: "rgba(56, 189, 248, 0.45)", borderDash: [4, 4], pointRadius: 0, spanGaps: true, fill: false, yAxisID: "y" });
+          const u = keys.map(k=>aggMap.get(k).hrvBaseHigh), l = keys.map(k=>aggMap.get(k).hrvBaseLow);
+          if (u.some(v=>v!==null) && l.some(v=>v!==null)) {
+            datasets.push({ label:"Baseline HRV", data:u, borderColor:"rgba(56,189,248,0.55)", backgroundColor:"rgba(56,189,248,0.14)", borderDash:[4,4], pointRadius:0, spanGaps:true, fill:"+1", yAxisID:"y" });
+            datasets.push({ label:"_base_low", data:l, borderColor:"rgba(56,189,248,0.45)", borderDash:[4,4], pointRadius:0, spanGaps:true, fill:false, yAxisID:"y" });
           }
         }
-        const scales = { x: { ticks: { color: tick, maxTicksLimit: 7 }, grid: { color: grid } }, y: { type: "linear", position: "left", ticks: { color: tick }, grid: { color: grid } } };
-        if (group.metrics.length > 1) scales.y1 = { type: "linear", position: "right", ticks: { color: tick }, grid: { drawOnChartArea: false } };
-        const cfg = {
-          type: "line", data: { labels: keys, datasets },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { labels: { color: tick, filter: (item) => item.text !== "_base_low" } } },
-            scales,
-            onClick: (_e, elements) => { const idx = elements?.[0]?.index; if (idx === undefined) return; jumpToTableFilter({ query: (keys[idx] || "").slice(0, 7) }); }
-          }
-        };
-        chartConfigsCache.set(group.id, { title: `${titles} (${gMode})`, cfg });
-        const ch = new Chart(canvas, cfg); bindClearTooltipOnBlank(ch); healthChartInstances.push(ch);
-        top.querySelector("[data-expand]").addEventListener("click", () => { const c = chartConfigsCache.get(group.id); if (c) openFullscreen(c.title, c.cfg); });
+        const scales = { x:{ ticks:{ color:tick, maxTicksLimit:7 }, grid:{ color:grid } }, y:{ type:"linear", position:"left", ticks:{ color:tick }, grid:{ color:grid } } };
+        if (group.metrics.length>1) scales.y1={ type:"linear", position:"right", ticks:{ color:tick }, grid:{ drawOnChartArea:false } };
+        const cfg = { type:"line", data:{ labels:keys, datasets }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:tick, filter:(it)=>it.text!=="_base_low" } } }, scales, onClick:(_e,elsHit)=>{ const idx=elsHit?.[0]?.index; if(idx!==undefined) jumpToTableFilter({ query:(keys[idx]||"").slice(0,7) }); } } };
+        chartConfigsCache.set(group.id,{ title:titles, cfg });
+        const ch = new Chart(canvas, cfg); healthChartInstances.push(ch);
+        top.querySelector("[data-expand]").addEventListener("click",()=>openFullscreen(titles,cfg));
       });
 
-      const typeCounts = {};
-      for (const a of actRows) { const t = normalizeActivityType(a.activity_type); typeCounts[t] = (typeCounts[t] || 0) + 1; }
-      const typeLabels = Object.keys(typeCounts).sort((a, b) => typeCounts[b] - typeCounts[a]);
-      const totalActs = actRows.length || 1;
-      const pieCfg = {
-        type: "doughnut",
-        data: { labels: typeLabels, datasets: [{ data: typeLabels.map(t => typeCounts[t]), backgroundColor: typeLabels.map(t => getActivityColor(t)), borderWidth: 1, borderColor: "rgba(15,23,42,0.35)" }] },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.parsed || 0} (${(((ctx.parsed||0)/totalActs)*100).toFixed(1)}%)` } } },
-          onClick: (_e, elements) => { const idx = elements?.[0]?.index; if (idx !== undefined && typeLabels[idx]) jumpToTableFilter({ type: typeLabels[idx], query: "" }); }
-        }
-      };
-      chartConfigsCache.set("pie", { title: "Tipos de Actividad", cfg: pieCfg });
-      if (chartPie) chartPie.destroy(); chartPie = new Chart(document.getElementById("chartPie"), pieCfg); bindClearTooltipOnBlank(chartPie);
+      const counts={}; for (const a of actRows) { const t=normalizeActivityType(a.activity_type); counts[t]=(counts[t]||0)+1; }
+      const labels=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]), tot=actRows.length||1;
+      const pieCfg={ type:"doughnut", data:{ labels, datasets:[{ data:labels.map(t=>counts[t]), backgroundColor:labels.map(t=>getActivityColor(t)), borderWidth:1 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, onClick:(_e,h)=>{ const i=h?.[0]?.index; if(i!==undefined) jumpToTableFilter({ type:labels[i] }); } } };
+      chartConfigsCache.set("pie",{ title:"Tipos de Actividad", cfg:pieCfg });
+      if (chartPie) chartPie.destroy(); chartPie = new Chart(document.getElementById("chartPie"), pieCfg);
+      els.pieLegend.innerHTML = labels.map(l=>`<div class="pie-legend-item" onclick="window.__jumpType('${escapeHtml(l)}')"><span class="pie-swatch" style="background:${getActivityColor(l)}"></span><span>${escapeHtml(l)} · ${((counts[l]/tot)*100).toFixed(1)}%</span></div>`).join("");
+      els.summaryPie.innerHTML = `<div class="summary-line">${labels[0]?`<strong>#1</strong>: ${labels[0]} (${((counts[labels[0]]/tot)*100).toFixed(1)}%)`:"Sin datos"}</div>`;
 
-      els.pieLegend.innerHTML = typeLabels.map(lbl => {
-        const v = typeCounts[lbl] || 0, pct = ((v / totalActs) * 100).toFixed(1);
-        return `<div class="pie-legend-item" data-pie-type="${escapeHtml(lbl)}"><span class="pie-swatch" style="background:${getActivityColor(lbl)}"></span><span>${escapeHtml(lbl)} · ${pct}%</span></div>`;
-      }).join("");
-      els.pieLegend.querySelectorAll("[data-pie-type]").forEach(el => el.addEventListener("click", () => jumpToTableFilter({ type: el.dataset.pieType, query: "" })));
-      els.summaryPie.innerHTML = `<div class="summary-line">${typeLabels[0] ? `<strong>#1</strong>: ${typeLabels[0]} (${((typeCounts[typeLabels[0]]/totalActs)*100).toFixed(1)}%)` : "Sin actividades"}</div>`;
-
-      const race = computeRaceMetrics(allActs);
-      const keysPred = ["5K", "10K", "21K", "42K"];
-      els.predCardsRow.innerHTML = keysPred.map(k => `<div class="pred-stat ${activePred === k ? "active" : ""}" data-pred-card="${k}"><div class="kpi-label">${k}</div><div style="font-size:1rem;font-weight:700;">${race.preds[k].timeStr}</div><div class="kpi-sub">${race.preds[k].paceStr}</div></div>`).join("");
-      els.predCardsRow.querySelectorAll("[data-pred-card]").forEach(el => el.addEventListener("click", () => { activePred = el.dataset.predCard; syncPredToggle(); renderFilteredView(); }));
-      const predCfg = {
-        type: "bar",
-        data: { labels: keysPred, datasets: [{ label: "Ritmo (min/km)", data: keysPred.map(k => Number((race.preds[k].secPerKm / 60).toFixed(2))), backgroundColor: keysPred.map(k => k === activePred ? "#38bdf8" : "rgba(148,163,184,0.35)"), borderRadius: 6 }] },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { x: { ticks: { color: tick }, grid: { display: false } }, y: { ticks: { color: tick }, grid: { color: grid } } },
-          onClick: (_e, elements) => { if (elements?.[0]?.index !== undefined) jumpToTableFilter({ type: "Running", query: "" }); }
-        }
-      };
+      const race = computeRaceMetrics(allActs), pKeys=["5K","10K","21K","42K"];
+      els.predCardsRow.innerHTML = pKeys.map(k=>`<div class="pred-stat ${activePred===k?"active":""}" onclick="window.__setPred('${k}')"><div class="kpi-label">${k}</div><div style="font-weight:700">${race.preds[k].timeStr}</div><div class="kpi-sub">${race.preds[k].paceStr}</div></div>`).join("");
+      const predCfg={ type:"bar", data:{ labels:pKeys, datasets:[{ data:pKeys.map(k=>Number((race.preds[k].sec/60/({ "5K":5,"10K":10,"21K":21.0975,"42K":42.195 }[k])).toFixed(2))), backgroundColor:pKeys.map(k=>k===activePred?"#38bdf8":"rgba(148,163,184,0.35)"), borderRadius:6 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:tick } }, y:{ ticks:{ color:tick }, grid:{ color:grid } } } } };
       if (chartPred) chartPred.destroy(); chartPred = new Chart(document.getElementById("chartPred"), predCfg);
-      const selP = race.preds[activePred];
-      els.summaryPred.innerHTML = `<div class="summary-line"><strong>${activePred}</strong>: ${selP.timeStr} (${selP.paceStr}) · ${race.source}</div>`;
+      els.summaryPred.innerHTML = `<div class="summary-line"><strong>${activePred}</strong>: ${race.preds[activePred].timeStr} (${race.preds[activePred].paceStr}) · Ref. reloj</div>`;
 
-      const actSorted = [...actRows].reverse();
-      const shortDates = actSorted.map(a => (a.start_time || "").slice(5, 10));
-      const realKmVals = actSorted.map(a => Number(((a.raw_data?.distance || 0) / 1000).toFixed(2)));
-      const raceFlags = actSorted.map(a => isRealRaceActivity(a));
-      const grandTotalKm = realKmVals.reduce((s, v) => s + v, 0);
-      els.badgeGrandTotalKm.textContent = `${grandTotalKm.toFixed(1)} km total`;
-      const plotKmVals = realKmVals.map(v => v > 0 ? v : 0.35);
-      const hrVals = actSorted.map(a => a.raw_data?.averageHR || null);
-      const barColors = actSorted.map((a, i) => { const c = getActivityColor(normalizeActivityType(a.activity_type)); return realKmVals[i] > 0 ? c : `${c}88`; });
-      const actsCfg = {
-        type: "bar",
-        data: { labels: shortDates, datasets: [
-          { type: "bar", label: "Distancia (km)", data: plotKmVals, backgroundColor: barColors, borderColor: realKmVals.map(v => v > 0 ? "transparent" : hrLine), borderWidth: 1, yAxisID: "y", order: 2 },
-          { type: "line", label: "FC prom (bpm)", data: hrVals, borderColor: hrLine, backgroundColor: hrLine, tension: 0.2, pointRadius: actSorted.length > 50 ? 1.2 : 3, yAxisID: "y1", order: 1 },
-        ]},
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: tick } }, tooltip: { callbacks: { label: (ctx) => ctx.datasetIndex === 0 ? (realKmVals[ctx.dataIndex] > 0 ? `Distancia: ${realKmVals[ctx.dataIndex]} km` : "Distancia: 0 km (sin km · trackeada)") : `FC prom: ${ctx.parsed.y ?? "-"} bpm`, afterBody: (items) => { const a = actSorted[items[0]?.dataIndex]; return a ? `Fecha: ${(a.start_time || "").slice(0,10)} · ${normalizeActivityType(a.activity_type)}` : ""; } } } },
-          scales: { x: { ticks: { color: tick, maxTicksLimit: 14 }, grid: { color: grid } }, y: { type: "linear", position: "left", title: { display: true, text: "km", color: tick }, ticks: { color: tick }, grid: { color: grid } }, y1: { type: "linear", position: "right", title: { display: true, text: "bpm", color: tick }, ticks: { color: tick }, grid: { drawOnChartArea: false } } },
-          onClick: (_e, elements) => { const idx = elements?.[0]?.index; if (idx === undefined) return; const d = (actSorted[idx]?.start_time || "").slice(0, 10); if (d) jumpToTableFilter({ type: "", query: d }); }
-        }
-      };
-      chartConfigsCache.set("acts", { title: "Distancia vs Pulsaciones", cfg: actsCfg });
-      if (chartActs) chartActs.destroy();
-      chartActs = new Chart(document.getElementById("chartActs"), actsCfg);
-      chartActs.$raceFlags = raceFlags;
-      bindClearTooltipOnBlank(chartActs);
-      const zeroKm = realKmVals.filter(v => !v).length, hrs = hrVals.filter(v => typeof v === "number");
-      els.summaryActs.innerHTML = `<div class="summary-line"><strong>Gran Total</strong>: ${grandTotalKm.toFixed(1)} km en ${actSorted.length} sesiones</div><div class="summary-line"><strong>FC prom</strong>: ${hrs.length ? (hrs.reduce((a,b)=>a+b,0)/hrs.length).toFixed(0) : "-"} bpm · ${zeroKm} sin km (piso 0.35)</div>`;
+      const sorted=[...actRows].reverse(), kmVals=sorted.map(a=>Number(((a.raw_data?.distance||0)/1000).toFixed(2))), raceFlags=sorted.map(isRealRaceActivity);
+      els.badgeGrandTotalKm.textContent = `${kmVals.reduce((a,b)=>a+b,0).toFixed(1)} km total`;
+      const actsCfg={ type:"bar", data:{ labels:sorted.map(a=>(a.start_time||"").slice(5,10)), datasets:[
+        { type:"bar", label:"Km", data:kmVals.map(v=>v>0?v:0.35), backgroundColor:sorted.map(a=>getActivityColor(normalizeActivityType(a.activity_type))), yAxisID:"y" },
+        { type:"line", label:"FC", data:sorted.map(a=>a.raw_data?.averageHR||null), borderColor:hrLine, tension:0.2, pointRadius:1.5, yAxisID:"y1" }
+      ]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:tick } } }, scales:{ x:{ ticks:{ color:tick, maxTicksLimit:14 } }, y:{ ticks:{ color:tick }, grid:{ color:grid } }, y1:{ position:"right", ticks:{ color:tick }, grid:{ drawOnChartArea:false } } }, onClick:(_e,h)=>{ const i=h?.[0]?.index; if(i!==undefined) jumpToTableFilter({ query:(sorted[i]?.start_time||"").slice(0,10) }); } } };
+      chartConfigsCache.set("acts",{ title:"Distancia vs FC", cfg:actsCfg });
+      if (chartActs) chartActs.destroy(); chartActs = new Chart(document.getElementById("chartActs"), actsCfg); chartActs.$raceFlags = raceFlags;
+      els.summaryActs.innerHTML = `<div class="summary-line"><strong>${sorted.length}</strong> sesiones en rango</div>`;
+    }
+    window.__jumpType = (t) => jumpToTableFilter({ type: t });
+    window.__setPred = (k) => { activePred=k; els.predToggleGroup.querySelectorAll("[data-pred]").forEach(b=>b.classList.toggle("active",b.dataset.pred===k)); renderFilteredView(); };
+    els.predToggleGroup.querySelectorAll("[data-pred]").forEach(b=>b.addEventListener("click",()=>window.__setPred(b.dataset.pred)));
+
+    function renderSources(rows) {
+      const map = new Map();
+      for (const r of rows) { const k=r.endpoint_type||"unknown", cur=map.get(k)||{ count:0, last:"" }; cur.count++; if ((r.metric_date||"")>cur.last) cur.last=(r.metric_date||"").slice(0,10); map.set(k,cur); }
+      els.sourcesGrid.innerHTML = [...map.entries()].sort().map(([k,v])=>`<div class="src-card"><strong>${escapeHtml(k)}</strong><div class="meta">${v.count} filas · Últ: ${v.last||"—"}</div></div>`).join("") || `<div class="meta">Sin filas.</div>`;
     }
 
-    function syncPredToggle() { els.predToggleGroup.querySelectorAll("[data-pred]").forEach(b => b.classList.toggle("active", b.dataset.pred === activePred)); }
-    els.predToggleGroup.querySelectorAll("[data-pred]").forEach(b => b.addEventListener("click", () => { activePred = b.dataset.pred; syncPredToggle(); renderFilteredView(); }));
-
     function renderActivitiesTable(filteredActs) {
-      const q = els.searchAct.value.trim().toLowerCase(), tFilter = els.filterActType.value;
-      const rows = filteredActs.filter(a => { const nt = normalizeActivityType(a.activity_type); if (tFilter && nt !== tFilter) return false; if (q && !String(a.raw_data?.activityName || "").toLowerCase().includes(q) && !nt.toLowerCase().includes(q) && !String(a.start_time || "").toLowerCase().includes(q)) return false; return true; })
-        .sort((a, b) => {
-          let va, vb;
-          if (sortKey === "activity_type") { va = normalizeActivityType(a.activity_type); vb = normalizeActivityType(b.activity_type); }
-          else if (sortKey === "name") { va = a.raw_data?.activityName || ""; vb = b.raw_data?.activityName || ""; }
-          else if (sortKey === "distance") { va = a.raw_data?.distance || 0; vb = b.raw_data?.distance || 0; }
-          else if (sortKey === "hr") { va = a.raw_data?.averageHR || 0; vb = b.raw_data?.averageHR || 0; }
-          else if (sortKey === "pace") { va = a.raw_data?.averageSpeed || 0; vb = b.raw_data?.averageSpeed || 0; }
-          else { va = a.start_time || ""; vb = b.start_time || ""; }
-          return va < vb ? (sortDir === "asc" ? -1 : 1) : va > vb ? (sortDir === "asc" ? 1 : -1) : 0;
-        });
-      const size = Number(els.pageSize.value), totalPages = Math.max(1, Math.ceil(rows.length / size));
-      if (currentPage > totalPages) currentPage = totalPages;
-      const pageRows = rows.slice((currentPage - 1) * size, currentPage * size);
-      els.actsBody.innerHTML = pageRows.map(a => {
-        const raw = a.raw_data || {}, km = raw.distance ? (raw.distance / 1000).toFixed(1) : "0";
-        const aid = String(raw.activityId || a.id || ""), isRace = isRealRaceActivity(a), isManual = aid && aid in raceOverrides;
-        return `<tr>
-          <td>${(a.start_time || "").slice(0, 10)}</td>
-          <td>${normalizeActivityType(a.activity_type)}</td>
-          <td class="col-name" title="${escapeHtml(raw.activityName || "")}">${escapeHtml(raw.activityName || "-")}</td>
-          <td>${km}</td><td>${raw.averageHR ?? "-"}</td><td>${fmtPace(raw.averageSpeed)}</td>
-          <td><button class="race-toggle ${isRace ? "on" : ""} ${isManual ? "manual" : ""}" onclick="toggleRaceOverride('${escapeHtml(aid)}')" title="Marcar/desmarcar carrera oficial">${isRace ? "🏆" : "○"}</button></td>
-        </tr>`;
-      }).join("") || `<tr><td colspan="7">Sin actividades.</td></tr>`;
-      els.printActsBody.innerHTML = rows.map(a => { const raw = a.raw_data || {}, km = raw.distance ? (raw.distance / 1000).toFixed(2) : "-"; return `<tr><td>${(a.start_time || "").slice(0, 16).replace("T", " ")}</td><td>${normalizeActivityType(a.activity_type)}</td><td>${escapeHtml(raw.activityName || "-")}</td><td>${km}</td><td>${raw.averageHR ?? "-"}</td><td>${fmtPace(raw.averageSpeed)}</td></tr>`; }).join("");
+      const q = els.searchAct.value.trim().toLowerCase(), t = els.filterActType.value;
+      const rows = filteredActs.filter(a=>{ const nt=normalizeActivityType(a.activity_type); if(t&&nt!==t) return false; if(q && !String(a.raw_data?.activityName||"").toLowerCase().includes(q) && !nt.toLowerCase().includes(q) && !String(a.start_time||"").includes(q)) return false; return true; })
+        .sort((a,b)=>{ const va=sortKey==="distance"?(a.raw_data?.distance||0):sortKey==="hr"?(a.raw_data?.averageHR||0):(a.start_time||""), vb=sortKey==="distance"?(b.raw_data?.distance||0):sortKey==="hr"?(b.raw_data?.averageHR||0):(b.start_time||""); return va<vb?(sortDir==="asc"?-1:1):va>vb?(sortDir==="asc"?1:-1):0; });
+      const size = Number(els.pageSize.value), totalPages = Math.max(1, Math.ceil(rows.length/size));
+      if (currentPage>totalPages) currentPage=totalPages;
+      const page = rows.slice((currentPage-1)*size, currentPage*size);
+      els.actsBody.innerHTML = page.map(a=>{ const raw=a.raw_data||{}, aid=String(raw.activityId||a.id||""), isR=isRealRaceActivity(a); return `<tr><td>${(a.start_time||"").slice(0,10)}</td><td>${normalizeActivityType(a.activity_type)}</td><td class="col-name">${escapeHtml(raw.activityName||"-")}</td><td>${raw.distance?(raw.distance/1000).toFixed(1):"0"}</td><td>${raw.averageHR??"-"}</td><td>${fmtPace(raw.averageSpeed)}</td><td><button class="race-toggle ${isR?"on":""}" onclick="toggleRaceOverride('${escapeHtml(aid)}')">${isR?"🏆":"○"}</button></td></tr>`; }).join("");
       els.pageInfo.textContent = `Pág ${currentPage}/${totalPages} (${rows.length})`;
-      els.prevPage.disabled = currentPage <= 1; els.nextPage.disabled = currentPage >= totalPages;
+    }
+
+    function renderTrainingPlan() {
+      els.garminDetectedPlan.textContent = `Objetivo activo: ${trainingPlan.goal}`;
+      const done = trainingPlan.sessions.filter(s=>s.done).length;
+      els.planProgressBar.textContent = `Progreso: ${done} / ${trainingPlan.sessions.length}`;
+      els.planSessionsGrid.innerHTML = trainingPlan.sessions.map(s=>`<div class="plan-session ${s.done?"done":""}"><strong>${s.day} · ${escapeHtml(s.title)}</strong><div class="meta">${escapeHtml(s.target)}</div><label class="multi-item" style="padding:4px 0 0 0"><input type="checkbox" data-p="${s.id}" ${s.done?"checked":""}/><span>Completada</span></label></div>`).join("");
+      els.planSessionsGrid.querySelectorAll("[data-p]").forEach(cb=>cb.addEventListener("change",()=>{ const it=trainingPlan.sessions.find(x=>x.id===cb.dataset.p); if(it){ it.done=cb.checked; saveTrainingPlan(); renderTrainingPlan(); } }));
     }
 
     function renderFilteredView() {
       const bounds = getDateBounds(), gMode = resolveGranularity(bounds, "auto");
-      els.kpiGranLabel.textContent = gMode.toUpperCase();
-      const dailyMap = buildDailyHealthMap(allHealth), hrvBand = computeHrvBand(dailyMap), sleepMap = extractSleepDetailsMap(allHealth);
-      const dates = [...dailyMap.keys()].filter(d => dateInFilter(d, bounds)).sort();
-      const { keys, map: aggMap } = aggregateDailyMap(dailyMap, dates, gMode);
-      const filteredActs = allActs.filter(a => dateInFilter((a.start_time || "").slice(0, 10), bounds));
-
-      els.kpiHealth.textContent = keys.length; els.kpiActs.textContent = filteredActs.length;
-      els.kpiDistTotal.textContent = `${filteredActs.reduce((s, a) => s + ((a.raw_data?.distance || 0) / 1000), 0).toFixed(1)} km`;
-      if (filteredActs.length) { els.kpiLastAct.textContent = (filteredActs[0].start_time || "").slice(5, 10); els.kpiPace.textContent = `Ritmo: ${fmtPace(filteredActs[0].raw_data?.averageSpeed)}`; }
-      else { els.kpiLastAct.textContent = "-"; els.kpiPace.textContent = "Ritmo: -"; }
-
-      const race = computeRaceMetrics(allActs);
-      els.kpiLtPace.textContent = race.ltPaceStr; els.kpiLtHr.textContent = race.ltHr;
-
-      const pickArr = (prop) => keys.map(k => aggMap.get(k)[prop]).filter(v => v !== null);
-      const steps = pickArr("steps"), cals = pickArr("calories"), rhr = pickArr("rhr"), bb = pickArr("bbMax"), hrv = pickArr("hrv"), vo2 = pickArr("vo2");
-      els.kpiSteps.textContent = steps.length ? Math.round(avg(steps)).toLocaleString() : "-";
-      els.kpiCals.textContent = cals.length ? `Cal: ${Math.round(avg(cals)).toLocaleString()}` : "Cal: -";
-      els.kpiRhr.textContent = rhr.length ? `${Math.round(avg(rhr))} bpm` : "-";
-      els.kpiBb.textContent = bb.length ? `BB: ${Math.round(avg(bb))}` : "BB: -";
-      els.kpiVo2.textContent = vo2.length ? avg(vo2.slice(-3)).toFixed(1) : "-";
-      if (hrv.length && hrvBand) { const hAvg = avg(hrv); const status = hAvg < hrvBand.low ? "bajo" : hAvg > hrvBand.high ? "alto" : "equilibrado"; els.kpiHrvAvg.textContent = `HRV: ${Math.round(hAvg)} · ${status} (${Math.round(hrvBand.low)}-${Math.round(hrvBand.high)})`; }
-      else { els.kpiHrvAvg.textContent = "HRV: - vs base"; }
-
-      renderCharts(dailyMap, dates, bounds, filteredActs, hrvBand);
+      const dailyMap = buildDailyHealthMap(allHealth), sleepMap = extractSleepDetailsMap(allHealth);
+      const dates = [...dailyMap.keys()].filter(d=>dateInFilter(d,bounds)).sort();
+      const filteredActs = allActs.filter(a=>dateInFilter((a.start_time||"").slice(0,10),bounds));
+      renderReadinessHero(dailyMap, sleepMap, filteredActs);
+      renderHeatmap(allActs);
+      renderCalendar(allActs);
+      renderCharts(dailyMap, dates, bounds, filteredActs);
       renderSleepSummary(sleepMap, bounds);
       renderActivitiesTable(filteredActs);
-      renderPersonalRecords(dailyMap, allActs);
-      renderTrainingPlanSection();
+      renderSources(allHealth);
+      renderTrainingPlan();
 
-      const options = [
-        ...allHealth.filter(r => dateInFilter((r.metric_date || "").slice(0, 10), bounds)).slice(0, 40).map(r => ({ label: `[Salud] ${r.metric_date} · ${r.endpoint_type}`, data: r.raw_data })),
-        ...filteredActs.slice(0, 20).map(r => ({ label: `[Act] ${(r.start_time || "").slice(0, 10)} · ${normalizeActivityType(r.activity_type)}`, data: r.raw_data })),
-      ];
-      const compact = (data) => JSON.stringify(data, (k, v) => Array.isArray(v) && v.length > 5 ? [...v.slice(0, 3), `... (+${v.length - 3})`] : v, 2);
-      els.rawSelector.innerHTML = options.map((o, i) => `<option value="${i}">${o.label}</option>`).join("");
-      const showRaw = (i) => { els.rawPreview.textContent = options[i] ? compact(options[i].data) : "Sin datos."; };
-      els.rawSelector.onchange = (e) => showRaw(Number(e.target.value)); showRaw(0);
+      const race = computeRaceMetrics(allActs);
+      els.recordsStrip.innerHTML = race.records.map(r=>`<div class="record-chip" onclick="window.__jumpRec('${escapeHtml(r.query)}')"><div class="kpi-label">${r.label}</div><div class="record-chip-val">${r.value}</div><div class="kpi-sub">${escapeHtml(r.meta)}</div></div>`).join("");
+
+      const opts = [...allHealth.slice(0,30).map(r=>({label:`[Salud] ${r.metric_date} · ${r.endpoint_type}`,data:r.raw_data})), ...filteredActs.slice(0,20).map(r=>({label:`[Act] ${(r.start_time||"").slice(0,10)}`,data:r.raw_data}))];
+      els.rawSelector.innerHTML = opts.map((o,i)=>`<option value="${i}">${o.label}</option>`).join("");
+      els.rawSelector.onchange = (e)=>{ els.rawPreview.textContent = JSON.stringify(opts[e.target.value]?.data||null, null, 2); };
+      if (opts[0]) els.rawPreview.textContent = JSON.stringify(opts[0].data, null, 2);
     }
+    window.__jumpRec = (q) => jumpToTableFilter({ type:"Running", query:q });
 
-    function openAiDrawer() { els.aiBackdrop.classList.add("open"); els.aiDrawer.classList.add("open"); els.aiMessages.scrollTop = els.aiMessages.scrollHeight; setTimeout(() => els.aiQuestion.focus(), 100); }
-    function closeAiDrawer() { els.aiBackdrop.classList.remove("open"); els.aiDrawer.classList.remove("open"); }
-    els.aiFab.addEventListener("click", openAiDrawer); els.aiBackdrop.addEventListener("click", closeAiDrawer); els.btnAiClose.addEventListener("click", closeAiDrawer);
-
-    function appendChatBubble(role, text, timeLabel) {
-      const div = document.createElement("div"); div.className = `ai-bubble ${role}`;
-      div.innerHTML = `${escapeHtml(text)}${timeLabel ? `<span class="ai-bubble-time">${escapeHtml(timeLabel)}</span>` : ""}`;
-      els.aiMessages.appendChild(div); els.aiMessages.scrollTop = els.aiMessages.scrollHeight; return div;
-    }
-
-    async function loadAiHistory() {
-      const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, ""); const key = els.sbKey.value.trim(); if (!baseUrl || !key) return;
-      try {
-        const res = await fetch(`${baseUrl}/rest/v1/garmin_ai_chats?select=*&order=created_at.asc&limit=30`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }); if (!res.ok) return;
-        const rows = await res.json();
-        els.aiMessages.innerHTML = `<div class="ai-bubble meta-note">Orientación basada en tus métricas filtradas (no diagnóstico médico).</div>`;
-        for (const r of rows) { const dt = r.created_at ? new Date(r.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""; appendChatBubble("user", r.question, dt); appendChatBubble("bot", r.answer, ""); }
-        els.aiMessages.scrollTop = els.aiMessages.scrollHeight;
-      } catch {}
+    async function fetchTable(baseUrl, key, table, order) {
+      const clean = baseUrl.trim().replace(/\/+$/,"").replace(/\/rest\/v1$/i,"");
+      const res = await fetch(`${clean}/rest/v1/${table}?select=*&order=${order}&limit=2000`, { headers:{ apikey:key, Authorization:`Bearer ${key}` } });
+      if (!res.ok) throw new Error(`${table} ${res.status}`); return res.json();
     }
 
     async function loadDashboard() {
-      const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, ""); const key = els.sbKey.value.trim();
-      if (!baseUrl || !key) { els.statusText.innerHTML = '<span class="status-warn">Abre "Más / Conexión" y pega URL y Key.</span>'; return; }
-      els.sbUrl.value = baseUrl; localStorage.setItem("garmin_sb_url", baseUrl); localStorage.setItem("garmin_sb_key", key);
-      els.statusText.textContent = "Cargando..."; const errors = [];
-      const [hRes, aRes] = await Promise.allSettled([fetchTable(baseUrl, key, "garmin_daily_health", "metric_date.desc"), fetchTable(baseUrl, key, "garmin_activities", "start_time.desc")]);
-      allHealth = hRes.status === "fulfilled" ? hRes.value : (errors.push(hRes.reason.message), []);
-      allActs = aRes.status === "fulfilled" ? aRes.value : (errors.push(aRes.reason.message), []);
-      populateSelectors(buildDailyHealthMap(allHealth)); renderFilteredView(); loadAiHistory();
-      els.statusText.innerHTML = errors.length ? `<span class="status-warn">${errors.join(" | ")}</span>` : `<span class="status-ok">OK ${new Date().toLocaleTimeString()}</span>`;
+      const baseUrl = els.sbUrl.value.trim(), key = els.sbKey.value.trim();
+      if (!baseUrl || !key) { els.statusText.innerHTML = '<span class="status-warn">Abre Conexión y pega URL/Key.</span>'; return; }
+      localStorage.setItem("garmin_sb_url", baseUrl); localStorage.setItem("garmin_sb_key", key);
+      els.statusText.textContent = "Cargando...";
+      const [h, a] = await Promise.allSettled([fetchTable(baseUrl,key,"garmin_daily_health","metric_date.desc"), fetchTable(baseUrl,key,"garmin_activities","start_time.desc")]);
+      allHealth = h.status==="fulfilled"?h.value:[]; allActs = a.status==="fulfilled"?a.value:[];
+      const types = [...new Set(allActs.map(x=>normalizeActivityType(x.activity_type)))].sort();
+      els.filterActType.innerHTML = `<option value="">Tipo: Todos</option>` + types.map(t=>`<option value="${t}">${t}</option>`).join("");
+      renderFilteredView();
+      els.statusText.innerHTML = `<span class="status-ok">OK ${new Date().toLocaleTimeString()}</span>`;
     }
 
-    function buildAiContextSummary() {
-      const bounds = getDateBounds(), gMode = resolveGranularity(bounds, "auto"), dailyMap = buildDailyHealthMap(allHealth), sleepMap = extractSleepDetailsMap(allHealth);
-      const dates = [...dailyMap.keys()].filter(d => dateInFilter(d, bounds)).sort();
-      const { keys, map: aggMap } = aggregateDailyMap(dailyMap, dates, gMode);
-      const pickArr = (prop) => keys.map(k => aggMap.get(k)[prop]).filter(v => v !== null);
-      const avgVal = (arr) => arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1)) : null;
-      const filteredActs = allActs.filter(a => dateInFilter((a.start_time || "").slice(0, 10), bounds)).slice(0, 20).map(a => ({ date: (a.start_time || "").slice(0, 10), type: normalizeActivityType(a.activity_type), km: a.raw_data?.distance ? Number((a.raw_data.distance / 1000).toFixed(2)) : 0, avgHR: a.raw_data?.averageHR ?? null, pace: fmtPace(a.raw_data?.averageSpeed) }));
-      return { range: bounds, selectedMonths: [...selectedMonths], granularity: gMode, healthPoints: keys.length, hrvBand: computeHrvBand(dailyMap), raceMetrics: computeRaceMetrics(allActs), latestSleep: sleepMap.get(selectedSleepDate) || null, averages: { hrv: avgVal(pickArr("hrv")), sleepScore: avgVal(pickArr("sleep")), stress: avgVal(pickArr("stress")), restingHR: avgVal(pickArr("rhr")), bodyBatteryMax: avgVal(pickArr("bbMax")), steps: avgVal(pickArr("steps")), vo2Max: avgVal(pickArr("vo2").slice(-3)) }, recentActivities: filteredActs };
-    }
+    function openFullscreen(title, cfg) { els.fsTitle.textContent=title; els.fsModal.classList.add("open"); if(fsChartInstance) fsChartInstance.destroy(); fsChartInstance=new Chart(els.fsCanvas,{...cfg,options:{...cfg.options,maintainAspectRatio:false}}); }
+    els.fsClose.addEventListener("click",()=>{ els.fsModal.classList.remove("open"); if(fsChartInstance){ fsChartInstance.destroy(); fsChartInstance=null; } });
 
-    async function askAiCoach(customQuestion) {
-      const question = (customQuestion || els.aiQuestion.value).trim();
-      const baseUrl = els.sbUrl.value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, ""); const key = els.sbKey.value.trim();
-      if (!baseUrl || !key) { appendChatBubble("bot", "Configura tu URL y Key de Supabase en 'Más / Conexión' primero.", ""); return; }
-      if (!question) return;
-      els.aiQuestion.value = ""; els.btnAskAi.disabled = true;
-      appendChatBubble("user", question, new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-      const thinkingEl = appendChatBubble("bot", "Analizando tus métricas...", "");
+    const openAi = ()=>{ els.aiBackdrop.classList.add("open"); els.aiDrawer.classList.add("open"); };
+    const closeAi = ()=>{ els.aiBackdrop.classList.remove("open"); els.aiDrawer.classList.remove("open"); };
+    els.aiFab.addEventListener("click",openAi); els.aiBackdrop.addEventListener("click",closeAi); els.btnAiClose.addEventListener("click",closeAi);
+
+    async function askAi(qText) {
+      const q = (qText || els.aiQuestion.value).trim(), baseUrl = els.sbUrl.value.trim(), key = els.sbKey.value.trim();
+      if (!q || !baseUrl || !key) return;
+      els.aiQuestion.value="";
+      const u = document.createElement("div"); u.className="ai-bubble user"; u.textContent=q; els.aiMessages.appendChild(u);
+      const b = document.createElement("div"); b.className="ai-bubble bot"; b.textContent="Analizando..."; els.aiMessages.appendChild(b);
       try {
-        const res = await fetch(`${baseUrl}/functions/v1/garmin-coach`, { method: "POST", headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` }, body: JSON.stringify({ question, contextSummary: buildAiContextSummary() }) });
-        const data = await res.json(); if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-        thinkingEl.textContent = data.answer;
-      } catch (err) { thinkingEl.innerHTML = `<span class="status-err">Error IA: ${escapeHtml(err.message)}</span>`; }
-      finally { els.btnAskAi.disabled = false; els.aiMessages.scrollTop = els.aiMessages.scrollHeight; }
+        const res = await fetch(`${baseUrl}/functions/v1/garmin-coach`, { method:"POST", headers:{ "Content-Type":"application/json", apikey:key, Authorization:`Bearer ${key}` }, body:JSON.stringify({ question:q, contextSummary:{ totalActs:allActs.length, healthRows:allHealth.length } }) });
+        const d = await res.json(); b.textContent = d.answer || d.error || "Sin respuesta";
+      } catch (e) { b.textContent = `Error: ${e.message}`; }
     }
+    els.btnAskAi.addEventListener("click",()=>askAi()); els.aiQuestion.addEventListener("keydown",(e)=>{ if(e.key==="Enter") askAi(); });
+    document.querySelectorAll("[data-ai-q]").forEach(btn=>btn.addEventListener("click",()=>{ openAi(); askAi(btn.dataset.aiQ); }));
 
-    els.btnAskAi.addEventListener("click", () => askAiCoach()); els.aiQuestion.addEventListener("keydown", (e) => { if (e.key === "Enter") askAiCoach(); });
-    els.btnAiRefresh.addEventListener("click", loadAiHistory);
-    document.querySelectorAll("[data-ai-q]").forEach(b => b.addEventListener("click", () => askAiCoach(b.dataset.aiQ)));
-
-    function exportPdf() {
-      let printed = false; const onAfterPrint = () => { printed = true; window.removeEventListener("afterprint", onAfterPrint); };
-      window.addEventListener("afterprint", onAfterPrint); window.print();
-      setTimeout(() => { window.removeEventListener("afterprint", onAfterPrint); if (!printed) { const imgs = [...document.querySelectorAll("canvas")].map(c => `<img src="${c.toDataURL("image/png")}" style="width:100%;max-height:240px;object-fit:contain;margin-bottom:10px;" />`).join(""); els.pdfFallbackBox.innerHTML = `<h4>Garmin Dashboard (${new Date().toLocaleDateString()})</h4>${imgs}${document.getElementById("printTableSection").innerHTML}`; els.pdfFallbackModal.classList.add("open"); } }, 600);
-    }
-    els.pdfFallbackClose.addEventListener("click", () => els.pdfFallbackModal.classList.remove("open"));
-
-    let ptrStartY = 0, ptrPulling = false, ptrReady = false;
-    window.addEventListener("touchstart", (e) => { if (window.scrollY <= 2 && e.touches.length === 1) { ptrStartY = e.touches[0].clientY; ptrPulling = true; ptrReady = false; } }, { passive: true });
-    window.addEventListener("touchmove", (e) => { if (!ptrPulling) return; const delta = Math.max(0, e.touches[0].clientY - ptrStartY); if (delta > 12 && window.scrollY <= 2) { els.ptrOrb.classList.add("active"); const pct = Math.min(1, delta / 110); els.ptrArc.style.strokeDashoffset = String(88 - pct * 88); ptrReady = pct >= 1; } }, { passive: true });
-    window.addEventListener("touchend", async () => { if (!ptrPulling) return; ptrPulling = false; if (ptrReady) { els.ptrOrb.classList.add("spinning"); els.ptrArc.style.strokeDashoffset = "22"; await loadDashboard(); els.ptrOrb.classList.remove("spinning", "active"); els.ptrArc.style.strokeDashoffset = "88"; } else { els.ptrOrb.classList.remove("active"); els.ptrArc.style.strokeDashoffset = "88"; } });
-
-    els.btnMonthMulti.addEventListener("click", (e) => { e.stopPropagation(); els.monthMenu.classList.toggle("open"); });
-    document.addEventListener("click", (e) => { if (!e.target.closest(".multi-wrap")) els.monthMenu.classList.remove("open"); });
-    document.querySelectorAll('[data-expand="acts"]').forEach(b => b.addEventListener("click", () => { const c = chartConfigsCache.get("acts"); if (c) openFullscreen(c.title, c.cfg); }));
-    document.querySelectorAll('[data-expand="pie"]').forEach(b => b.addEventListener("click", () => { const c = chartConfigsCache.get("pie"); if (c) openFullscreen(c.title, c.cfg); }));
-    els.btnSplitAll.addEventListener("click", () => { healthGroups = Object.keys(METRIC_META).map((m, i) => ({ id: `g-${m}-${i}`, metrics: [m], gran: "auto" })); saveGroups(); renderFilteredView(); });
-    els.granularitySelect.addEventListener("change", renderFilteredView);
-    els.presetButtons.forEach(btn => btn.addEventListener("click", () => { selectedMonths.clear(); updateMonthButtonLabel(); els.filterYear.value = ""; els.customStart.value = ""; els.customEnd.value = ""; currentPreset = btn.dataset.preset; currentPage = 1; els.presetButtons.forEach(b => b.classList.toggle("active", b === btn)); renderFilteredView(); }));
-    els.filterYear.addEventListener("change", () => { selectedMonths.clear(); updateMonthButtonLabel(); els.customStart.value = ""; els.customEnd.value = ""; currentPage = 1; els.presetButtons.forEach(b => b.classList.remove("active")); renderFilteredView(); });
-    [els.customStart, els.customEnd].forEach(inp => inp.addEventListener("change", () => { if (els.customStart.value && els.customEnd.value) { selectedMonths.clear(); updateMonthButtonLabel(); els.filterYear.value = ""; currentPage = 1; els.presetButtons.forEach(b => b.classList.remove("active")); renderFilteredView(); } }));
-    [els.searchAct, els.filterActType, els.pageSize].forEach(el => el.addEventListener("input", () => { currentPage = 1; renderFilteredView(); }));
-    document.querySelectorAll("th[data-sort]").forEach(th => th.addEventListener("click", () => { const k = th.dataset.sort; sortDir = sortKey === k ? (sortDir === "asc" ? "desc" : "asc") : "desc"; sortKey = k; renderFilteredView(); }));
-    els.prevPage.addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderFilteredView(); } });
-    els.nextPage.addEventListener("click", () => { currentPage++; renderFilteredView(); });
-    document.getElementById("kpiCardActs").addEventListener("click", () => els.activitiesSection.scrollIntoView({ behavior: "smooth" }));
-    document.getElementById("kpiCardLast").addEventListener("click", () => els.activitiesSection.scrollIntoView({ behavior: "smooth" }));
-    els.btnLoad.addEventListener("click", loadDashboard); els.btnPdf.addEventListener("click", exportPdf);
-    renderTrainingPlanSection();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+    document.querySelectorAll('[data-expand="acts"]').forEach(b=>b.addEventListener("click",()=>{ const c=chartConfigsCache.get("acts"); if(c) openFullscreen(c.title,c.cfg); }));
+    document.querySelectorAll('[data-expand="pie"]').forEach(b=>b.addEventListener("click",()=>{ const c=chartConfigsCache.get("pie"); if(c) openFullscreen(c.title,c.cfg); }));
+    els.btnSplitAll.addEventListener("click",()=>{ healthGroups=Object.keys(METRIC_META).map((m,i)=>({id:`g-${m}-${i}`,metrics:[m],gran:"auto"})); saveGroups(); renderFilteredView(); });
+    els.granularitySelect.addEventListener("change",renderFilteredView);
+    els.presetButtons.forEach(btn=>btn.addEventListener("click",()=>{ currentPreset=btn.dataset.preset; els.presetButtons.forEach(b=>b.classList.toggle("active",b===btn)); renderFilteredView(); }));
+    [els.searchAct,els.filterActType,els.pageSize].forEach(el=>el.addEventListener("input",()=>{ currentPage=1; renderFilteredView(); }));
+    els.prevPage.addEventListener("click",()=>{ if(currentPage>1){ currentPage--; renderFilteredView(); } });
+    els.nextPage.addEventListener("click",()=>{ currentPage++; renderFilteredView(); });
+    els.btnGenPlan.addEventListener("click",()=>{ trainingPlan.goal=els.raceGoalSelect.value; saveTrainingPlan(); renderTrainingPlan(); openAi(); askAi(`Ajusta mi plan ${trainingPlan.goal} según mi readiness y carga reciente.`); });
+    els.btnExportJson.addEventListener("click",()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(trainingPlan,null,2)],{type:"application/json"})); a.download="garmin-plan.json"; a.click(); });
+    els.btnExportCsv.addEventListener("click",()=>{ const csv="dia,titulo,deporte,objetivo,completada\n"+trainingPlan.sessions.map(s=>[s.day,s.title,s.sport,s.target,s.done].join(",")).join("\n"); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="garmin-plan.csv"; a.click(); });
+    els.btnLoad.addEventListener("click",loadDashboard); els.btnPdf.addEventListener("click",()=>window.print());
+    renderTrainingPlan();
     if (els.sbUrl.value && els.sbKey.value) loadDashboard();
   </script>
 </body>
