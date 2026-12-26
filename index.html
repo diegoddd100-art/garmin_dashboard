@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Garmin OS" />
-  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.21.2" />
-  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon.svg?v=2.21.2" />
-  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.21.2" />
+  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.21.3" />
+  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.21.3" />
+  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.21.3" />
   <title>Garmin OS · Diego</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -190,14 +190,19 @@
     [data-theme="light"] button.preset.active { color: #ffffff; }
     button.mini, select.mini { padding: 4px 8px; font-size: 0.72rem; border-radius: 8px; }
 
-    .multi-wrap { position: relative; }
+    .multi-wrap { position: relative; z-index: 2000; }
     .multi-menu {
-      position: absolute; top: calc(100% + 6px); right: 0;
-      min-width: 195px; max-height: 245px; overflow-y: auto;
+      position: fixed;
+      min-width: 195px;
+      max-width: calc(100vw - 24px);
+      max-height: 260px;
+      overflow-y: auto;
       background: var(--card-solid);
       border: 1px solid var(--border-hi);
-      border-radius: 14px; padding: 6px;
-      z-index: 90; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      border-radius: 14px;
+      padding: 6px;
+      z-index: 3000;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
       display: none;
     }
     .multi-menu.open { display: block; animation: popIn 0.18s var(--ease); }
@@ -212,6 +217,7 @@
       -webkit-backdrop-filter: var(--glass);
       border: 1px solid var(--border);
       border-radius: 14px; padding: 9px 12px; margin-bottom: 12px;
+      position: relative; z-index: 40;
     }
     .filter-compact { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .filter-advanced { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -376,10 +382,10 @@
 
   <aside class="sidebar">
     <div class="brand">
-      <img src="./icon.svg?v=2.21.2" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
+      <img src="./icon.svg?v=2.21.3" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
       <div>
         <div class="brand-title">Garmin OS</div>
-        <div class="brand-sub">Diego · v2.21.2</div>
+        <div class="brand-sub">Diego · v2.21.3</div>
       </div>
     </div>
     <button class="nav-btn active" data-view="today">Hoy</button>
@@ -397,10 +403,10 @@
     <header class="topbar">
       <div class="title-row">
         <span class="mobile-icon-wrap">
-          <img src="./icon.svg?v=2.21.2" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
+          <img src="./icon.svg?v=2.21.3" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
         </span>
         <h1 id="viewTitle">Hoy · Readiness</h1>
-        <span class="badge" id="versionBadge">v2.21.2</span>
+        <span class="badge" id="versionBadge">v2.21.3</span>
         <span class="meta" id="statusText">Sync diario 9:00 AM CDMX</span>
       </div>
       <div class="controls">
@@ -636,7 +642,7 @@
   <div id="fsModal"><div class="fs-head"><h3 id="fsTitle">Gráfica</h3><button id="fsClose" class="primary">Cerrar</button></div><div class="fs-body"><canvas id="fsCanvas"></canvas></div></div>
 
   <script>
-    const APP_VERSION = "2.21.2";
+    const APP_VERSION = "2.21.3";
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
       stress: { key: "stress", label: "Estrés",           unit: "",    color: "#f59e0b" },
@@ -819,6 +825,16 @@
       else els.btnMonthMulti.textContent = `Meses (${selectedMonths.size})`;
     }
 
+    function positionMonthMenu() {
+      const rect = els.btnMonthMulti.getBoundingClientRect();
+      const menuWidth = Math.min(220, window.innerWidth - 24);
+      const left = Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12));
+      els.monthMenu.style.width = `${menuWidth}px`;
+      els.monthMenu.style.left = `${left}px`;
+      els.monthMenu.style.right = "auto";
+      els.monthMenu.style.top = `${Math.round(rect.bottom + 6)}px`;
+    }
+
     function populateSelectors(dailyMap) {
       const years = new Set(), months = new Set();
       const add = (iso) => { if (iso && iso.length >= 7) { years.add(iso.slice(0,4)); months.add(iso.slice(0,7)); } };
@@ -853,7 +869,18 @@
       if (types.includes(pt)) els.filterActType.value = pt;
     }
 
-    els.btnMonthMulti.addEventListener("click", (e) => { e.stopPropagation(); els.monthMenu.classList.toggle("open"); });
+    els.btnMonthMulti.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !els.monthMenu.classList.contains("open");
+      els.monthMenu.classList.toggle("open", willOpen);
+      if (willOpen) positionMonthMenu();
+    });
+    window.addEventListener("resize", () => {
+      if (els.monthMenu.classList.contains("open")) positionMonthMenu();
+    });
+    window.addEventListener("scroll", () => {
+      if (els.monthMenu.classList.contains("open")) positionMonthMenu();
+    }, { passive: true });
     document.addEventListener("click", (e) => { if (!e.target.closest(".multi-wrap")) els.monthMenu.classList.remove("open"); });
 
     function bucketDate(iso, mode) {
