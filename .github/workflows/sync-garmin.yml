@@ -2,49 +2,35 @@ name: Sync Garmin to Supabase
 
 on:
   schedule:
-    - cron: "0 15 * * *" # 9:00 AM CDMX (UTC-6)
+    # Lunes a viernes · 9:00 AM CDMX (15:00 UTC)
+    - cron: '0 15 * * 1-5'
+    # Sábados y domingos · 11:00 AM CDMX (17:00 UTC)
+    - cron: '0 17 * * 6,0'
   workflow_dispatch:
-    inputs:
-      start_date:
-        description: "Fecha inicio (YYYY-MM-DD, opcional)"
-        required: false
-        default: ""
-      end_date:
-        description: "Fecha fin (YYYY-MM-DD, opcional)"
-        required: false
-        default: ""
-      skip_per_day_health:
-        description: "Omitir endpoints día por día para backfills largos (true/false)"
-        required: false
-        default: "false"
-      fetch_activity_extras:
-        description: "Descargar detalle/workouts por actividad (true/false)"
-        required: false
-        default: "false"
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
 
-      - name: Run Garmin Sync
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Run Garmin sync script
         env:
-          GARMIN_ACCESS_TOKEN: ${{ secrets.GARMIN_ACCESS_TOKEN }}
-          GARMIN_BASE_URL: ${{ secrets.GARMIN_BASE_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          DAYS_BACK: "2"
-          ACTIVITY_LIMIT: "50"
-          MAX_ACTIVITIES_TOTAL: "500"
-          START_DATE: ${{ github.event.inputs.start_date }}
-          END_DATE: ${{ github.event.inputs.end_date }}
-          SKIP_PER_DAY_HEALTH: ${{ github.event.inputs.skip_per_day_health || 'false' }}
-          FETCH_ACTIVITY_EXTRAS: ${{ github.event.inputs.fetch_activity_extras || 'false' }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          GARMIN_BASE_URL: ${{ secrets.GARMIN_BASE_URL }}
         run: python sync_garmin.py
