@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Garmin OS" />
-  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.24.0" />
-  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.24.0" />
-  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.24.0" />
+  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.25.0" />
+  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.25.0" />
+  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.25.0" />
   <title>Garmin OS · Diego</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -139,16 +139,16 @@
     .sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
 
     .main-shell { position: relative; z-index: 1; flex: 1; min-width: 0; padding: calc(20px + env(safe-area-inset-top)) 22px calc(120px + env(safe-area-inset-bottom)) 22px; max-width: 1480px; }
-    .topbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 18px; padding: 14px 18px; border-radius: 22px; background: var(--card); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); border: 1px solid var(--border); box-shadow: var(--glass-shine), 0 18px 42px rgba(0, 0, 0, 0.24); }
+    .topbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 12px 16px; border-radius: 22px; background: var(--card); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); border: 1px solid var(--border); box-shadow: var(--glass-shine), 0 18px 42px rgba(0, 0, 0, 0.24); }
     .mobile-icon-wrap { display: none; }
     .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    h1 { margin: 0; font-size: 1.18rem; letter-spacing: -0.025em; font-weight: 700; }
+    h1 { margin: 0; font-size: 1.14rem; letter-spacing: -0.025em; font-weight: 700; }
     h3 { margin: 0; font-size: 0.94rem; letter-spacing: -0.015em; font-weight: 600; }
     .badge { font-size: 0.69rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); }
     .badge.km-pill { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, transparent); font-weight: 600; }
-    .meta { color: var(--muted); font-size: 0.79rem; }
+    .meta { color: var(--muted); font-size: 0.78rem; }
 
-    .controls, .presets { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .controls, .presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     input, button, select { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 7px 12px; font-size: 0.8rem; transition: all 0.2s var(--ease); }
     button { cursor: pointer; background: var(--card); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: var(--glass-shine); }
     button:hover { background: var(--card-hover); border-color: var(--border-hi); transform: translateY(-1px); }
@@ -159,7 +159,7 @@
     [data-theme="light"] button.preset.active { color: #ffffff; }
     button.mini, select.mini { padding: 5px 10px; font-size: 0.74rem; border-radius: 10px; }
 
-    .multi-wrap { position: relative; z-index: 4000; }
+    .multi-wrap { position: relative; z-index: 4000; flex: 0 0 auto; }
     #monthMenu { position: fixed; min-width: 210px; max-width: calc(100vw - 24px); max-height: 290px; overflow-y: auto; background: var(--card-solid); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); border: 1px solid var(--border-hi); border-radius: 18px; padding: 8px; z-index: 5000; box-shadow: var(--glass-shine), 0 22px 48px rgba(0, 0, 0, 0.58); display: none; }
     #monthMenu.open { display: block; animation: popIn 0.18s var(--ease); }
     @keyframes popIn { from { opacity: 0; transform: translateY(-5px) scale(0.97); } to { opacity: 1; transform: none; } }
@@ -167,9 +167,15 @@
     .multi-item:hover { background: var(--card-hover); }
     .multi-actions { display: flex; justify-content: space-between; gap: 6px; padding-top: 7px; margin-top: 5px; border-top: 1px solid var(--border); }
 
-    .panel { background: var(--card); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); border: 1px solid var(--border); box-shadow: var(--glass-shine); border-radius: 20px; padding: 12px 16px; margin-bottom: 18px; position: relative; z-index: 10; }
-    .filter-compact { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-    .filter-advanced, .compare-bar { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 9px; align-items: center; justify-content: space-between; }
+    .panel { background: var(--card); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); border: 1px solid var(--border); box-shadow: var(--glass-shine); border-radius: 18px; padding: 10px 14px; margin-bottom: 16px; position: relative; z-index: 10; }
+    .filter-compact { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .quick-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1; min-width: 0; }
+    .drawer-panel {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .drawer-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .drawer-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .view-section { display: none; }
     .view-section.active { display: block; animation: fadeView 0.28s var(--ease); }
@@ -296,51 +302,22 @@
     @media (max-width: 900px) {
       body { flex-direction: column; }
       .sidebar {
-        position: fixed;
-        left: 12px; right: 12px;
-        bottom: calc(10px + env(safe-area-inset-bottom));
-        top: auto;
-        width: auto;
-        min-height: 68px;
-        height: auto;
-        flex: none;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        overflow: visible;
-        padding: 6px;
-        border: 1px solid var(--border-hi);
-        border-radius: 999px;
-        box-shadow: var(--glass-shine), 0 18px 42px rgba(0, 0, 0, 0.36);
-        z-index: 3000;
-        gap: 2px;
+        position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); top: auto;
+        width: auto; min-height: 68px; height: auto; flex: none; flex-direction: row; align-items: center; justify-content: space-between;
+        overflow: visible; padding: 6px; border: 1px solid var(--border-hi); border-radius: 999px;
+        box-shadow: var(--glass-shine), 0 18px 42px rgba(0, 0, 0, 0.36); z-index: 3000; gap: 2px;
       }
       .brand, .sidebar-foot, .nav-btn[data-view="sources"] { display: none; }
-      .nav-btn {
-        flex: 1 1 0;
-        min-width: 0;
-        min-height: 56px;
-        width: auto;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: 3px;
-        padding: 6px 4px;
-        font-size: 0.66rem;
-        line-height: 1.05;
-        letter-spacing: -0.01em;
-        border-radius: 999px;
-        text-align: center;
-        white-space: nowrap;
-      }
+      .nav-btn { flex: 1 1 0; min-width: 0; min-height: 56px; width: auto; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 6px 4px; font-size: 0.66rem; line-height: 1.05; letter-spacing: -0.01em; border-radius: 999px; text-align: center; white-space: nowrap; }
       .nav-btn svg { width: 19px; height: 19px; }
-      .nav-btn.active {
-        background: color-mix(in srgb, var(--text) 14%, transparent);
-        border-color: rgba(255, 255, 255, 0.34);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px rgba(0, 0, 0, 0.16);
-      }
+      .nav-btn.active { background: color-mix(in srgb, var(--text) 14%, transparent); border-color: rgba(255, 255, 255, 0.34); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px rgba(0, 0, 0, 0.16); }
       .mobile-icon-wrap { display: inline-flex; }
-      .main-shell { padding: calc(12px + env(safe-area-inset-top)) 14px calc(154px + env(safe-area-inset-bottom)) 14px; }
+      .main-shell { padding: calc(10px + env(safe-area-inset-top)) 12px calc(154px + env(safe-area-inset-bottom)) 12px; }
+      .topbar { padding: 10px 12px; gap: 8px; }
+      .topbar .meta { display: none; }
+      .quick-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+      .quick-strip::-webkit-scrollbar { display: none; }
+      .quick-strip .preset, .quick-strip .multi-wrap button { flex: 0 0 auto; white-space: nowrap; }
       #aiFab { bottom: calc(92px + env(safe-area-inset-bottom)); right: 14px; padding: 10px 17px; font-size: 0.84rem; }
       .hero-readiness { grid-template-columns: 1fr; }
     }
@@ -397,10 +374,10 @@
 
   <aside class="sidebar">
     <div class="brand">
-      <img src="./icon.svg?v=2.24.0" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
+      <img src="./icon.svg?v=2.25.0" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
       <div>
         <div class="brand-title">Garmin OS</div>
-        <div class="brand-sub">Diego · v2.24.0</div>
+        <div class="brand-sub">Diego · v2.25.0</div>
       </div>
     </div>
     <button class="nav-btn active" data-view="today">
@@ -436,20 +413,21 @@
     <header class="topbar">
       <div class="title-row">
         <span class="mobile-icon-wrap">
-          <img src="./icon.svg?v=2.24.0" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
+          <img src="./icon.svg?v=2.25.0" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
         </span>
         <h1 id="viewTitle">Hoy · Readiness</h1>
-        <span class="badge" id="versionBadge">v2.24.0</span>
+        <span class="badge" id="versionBadge">v2.25.0</span>
         <span class="meta" id="statusText">Sync diario 9:00 AM CDMX</span>
       </div>
       <div class="controls">
+        <button id="btnToggleFilters" class="mini">Conexión</button>
         <button id="btnLoad" class="primary">Actualizar</button>
       </div>
     </header>
 
     <section class="panel">
       <div class="filter-compact">
-        <div class="presets" id="presetButtons">
+        <div class="quick-strip" id="presetButtons">
           <button class="preset" data-preset="7d">7D</button>
           <button class="preset" data-preset="30d">30D</button>
           <button class="preset" data-preset="90d">90D</button>
@@ -457,40 +435,44 @@
           <button class="preset" data-preset="month">Mes</button>
           <button class="preset" data-preset="year">Año</button>
           <button class="preset" data-preset="all">Todo</button>
-        </div>
-        <div class="controls">
           <div class="multi-wrap">
-            <button id="btnMonthMulti" class="mini">Meses (todos)</button>
+            <button id="btnMonthMulti" class="preset">Meses</button>
           </div>
-          <select id="granularitySelect" class="mini">
-            <option value="auto" selected>Granularidad: Auto</option>
-            <option value="day">Día</option>
-            <option value="week">Semana</option>
-            <option value="biweek">Quincena</option>
-            <option value="month">Mes</option>
-          </select>
-          <button id="btnToggleCompare" class="mini">Comparar meses</button>
-          <button id="btnToggleFilters" class="mini">Conexión</button>
         </div>
+        <button id="btnToggleOptions" class="mini">Opciones ▾</button>
       </div>
 
-      <div class="compare-bar" id="compareBar" style="display:none;">
-        <div class="controls">
-          <span class="meta">Side-by-side:</span>
-          <select id="compareMonthA" class="mini"></select>
-          <span class="meta">vs</span>
-          <select id="compareMonthB" class="mini"></select>
+      <div class="drawer-panel" id="optionsDrawer" style="display:none;">
+        <div class="drawer-row">
+          <div class="drawer-group">
+            <select id="granularitySelect" class="mini">
+              <option value="auto" selected>Granularidad: Auto</option>
+              <option value="day">Día</option>
+              <option value="week">Semana</option>
+              <option value="biweek">Quincena</option>
+              <option value="month">Mes</option>
+            </select>
+            <button id="btnToggleCompare" class="mini">Comparar meses</button>
+          </div>
+          <div class="drawer-group" id="compareBar" style="display:none;">
+            <select id="compareMonthA" class="mini"></select>
+            <span class="meta">vs</span>
+            <select id="compareMonthB" class="mini"></select>
+          </div>
         </div>
-        <span class="meta" id="compareHint">Compara sueño, HRV, FC reposo, sesiones y km.</span>
-      </div>
 
-      <div class="filter-advanced" id="advancedFilters" style="display:none;">
-        <select id="filterYear"><option value="">Año: Todos</option></select>
-        <input id="customStart" type="date" />
-        <span class="meta">→</span>
-        <input id="customEnd" type="date" />
-        <input id="sbUrl" placeholder="https://xxx.supabase.co" style="width:205px" />
-        <input id="sbKey" type="password" placeholder="Supabase key" style="width:185px" />
+        <div class="drawer-row" id="advancedFilters" style="display:none;">
+          <div class="drawer-group">
+            <select id="filterYear"><option value="">Año: Todos</option></select>
+            <input id="customStart" type="date" />
+            <span class="meta">→</span>
+            <input id="customEnd" type="date" />
+          </div>
+          <div class="drawer-group">
+            <input id="sbUrl" placeholder="https://xxx.supabase.co" style="width:205px" />
+            <input id="sbKey" type="password" placeholder="Supabase key" style="width:185px" />
+          </div>
+        </div>
       </div>
     </section>
 
@@ -706,7 +688,7 @@
   <div id="fsModal"><div class="fs-head"><h3 id="fsTitle">Gráfica</h3><button id="fsClose" class="primary">Cerrar</button></div><div class="fs-body"><canvas id="fsCanvas"></canvas></div></div>
 
   <script>
-    const APP_VERSION = "2.24.0";
+    const APP_VERSION = "2.25.0";
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
       stress: { key: "stress", label: "Estrés",           unit: "",    color: "#f59e0b" },
@@ -773,6 +755,7 @@
       btnLoad: document.getElementById("btnLoad"), btnPdf: document.getElementById("btnPdf"),
       btnThemeIcon: document.getElementById("btnThemeIcon"), btnThemeIconMobile: document.getElementById("btnThemeIconMobile"),
       btnSplitAll: document.getElementById("btnSplitAll"), btnToggleFilters: document.getElementById("btnToggleFilters"),
+      btnToggleOptions: document.getElementById("btnToggleOptions"), optionsDrawer: document.getElementById("optionsDrawer"),
       advancedFilters: document.getElementById("advancedFilters"), btnMonthMulti: document.getElementById("btnMonthMulti"),
       monthMenu: document.getElementById("monthMenu"), granularitySelect: document.getElementById("granularitySelect"),
       btnToggleCompare: document.getElementById("btnToggleCompare"), compareBar: document.getElementById("compareBar"),
@@ -815,7 +798,7 @@
     let allHealth = [], allActs = [], selectedMonths = new Set(), selectedSleepDate = "";
     let currentPreset = "ytd", activePred = "42K", sortKey = "start_time", sortDir = "desc", currentPage = 1;
     let calCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1), draggedGroupId = null;
-    let compareOpen = false, compareMonthA = "", compareMonthB = "";
+    let compareOpen = false, optionsOpen = false, compareMonthA = "", compareMonthB = "";
 
     function animateNumber(el, targetValue, suffix = "", decimals = 0, duration = 650) {
       if (targetValue === null || targetValue === undefined || Number.isNaN(targetValue)) { el.textContent = "—"; return; }
@@ -869,7 +852,22 @@
     applyTheme(localStorage.getItem("garmin_theme") || "dark");
     const toggleTheme = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
     els.btnThemeIcon.addEventListener("click", toggleTheme); els.btnThemeIconMobile.addEventListener("click", toggleTheme);
-    els.btnToggleFilters.addEventListener("click", () => { els.advancedFilters.style.display = els.advancedFilters.style.display === "none" ? "flex" : "none"; });
+
+    function setOptionsDrawer(showOptions, showConnection) {
+      optionsOpen = showOptions;
+      els.optionsDrawer.style.display = showOptions ? "flex" : "none";
+      els.advancedFilters.style.display = showConnection ? "flex" : "none";
+      els.btnToggleOptions.classList.toggle("active", showOptions);
+      els.btnToggleFilters.classList.toggle("active", showConnection);
+    }
+    els.btnToggleOptions.addEventListener("click", () => {
+      const next = !optionsOpen;
+      setOptionsDrawer(next, next ? els.advancedFilters.style.display === "flex" : false);
+    });
+    els.btnToggleFilters.addEventListener("click", () => {
+      const nextConn = els.advancedFilters.style.display === "none";
+      setOptionsDrawer(nextConn ? true : optionsOpen, nextConn);
+    });
 
     const normalizeActivityType = (rawType) => {
       const k = String(rawType || "other").trim().toLowerCase().replace(/[\s-]+/g, "_");
@@ -889,13 +887,13 @@
     els.btnClearTableFilter.addEventListener("click", () => jumpToTableFilter({ type: "", query: "" }));
 
     function updateMonthButtonLabel() {
-      if (!selectedMonths.size) els.btnMonthMulti.textContent = "Meses (todos)";
-      else if (selectedMonths.size === 1) els.btnMonthMulti.textContent = `Mes: ${[...selectedMonths][0]}`;
-      else els.btnMonthMulti.textContent = `Meses (${selectedMonths.size})`;
+      if (!selectedMonths.size) { els.btnMonthMulti.textContent = "Meses"; els.btnMonthMulti.classList.remove("active"); }
+      else if (selectedMonths.size === 1) { els.btnMonthMulti.textContent = [...selectedMonths][0]; els.btnMonthMulti.classList.add("active"); }
+      else { els.btnMonthMulti.textContent = `${selectedMonths.size}M`; els.btnMonthMulti.classList.add("active"); }
     }
     function positionMonthMenu() {
       const rect = els.btnMonthMulti.getBoundingClientRect(), menuWidth = Math.min(228, window.innerWidth - 24);
-      const left = Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12));
+      const left = Math.max(12, Math.min(rect.left, window.innerWidth - menuWidth - 12));
       const top = Math.min(window.innerHeight - 305, Math.round(rect.bottom + 8));
       els.monthMenu.style.width = `${menuWidth}px`; els.monthMenu.style.left = `${left}px`; els.monthMenu.style.top = `${Math.max(12, top)}px`;
     }
