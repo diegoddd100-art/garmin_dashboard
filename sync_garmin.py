@@ -116,6 +116,7 @@ def garmin_get(path: str, access_token: str, params: dict | None = None, binary:
 
 def supabase_upsert(table: str, rows: list[dict], on_conflict: str):
     if not rows:
+        print(f"[INFO] {table}: sin filas para upsert.")
         return
     if not SUPABASE_URL.startswith(("http://", "https://")):
         print(f"[ERROR] SUPABASE_URL inválida: {SUPABASE_URL!r}")
@@ -142,7 +143,7 @@ def supabase_upsert(table: str, rows: list[dict], on_conflict: str):
         )
         try:
             with urllib.request.urlopen(req, timeout=45) as resp:
-                print(f"[OK] {table}: {len(chunk)} registros guardados/actualizados.")
+                print(f"[OK] {table}: {len(chunk)} registros guardados/actualizados (HTTP {resp.status}).")
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", errors="ignore")[:300]
             print(f"[ERROR] Supabase {table} HTTP {e.code}: {body}")
@@ -158,6 +159,50 @@ def add_health_row(rows: list[dict], metric_date: str, endpoint_type: str, paylo
         "endpoint_type": endpoint_type,
         "raw_data": payload,
     })
+
+
+def extract_latest_vo2_row(maxmet_payload, fallback_date: str):
+    if not maxmet_payload:
+        return None
+    if isinstance(maxmet_payload, list):
+        items = maxmet_payload
+    elif isinstance(maxmet_payload, dict):
+        items = maxmet_payload.get("data") or maxmet_payload.get("metrics") or [maxmet_payload]
+    else:
+        return None
+
+    best = None
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        d = str(it.get("calendarDate") or it.get("date") or fallback_date)[:10]
+        generic = it.get("generic") if isinstance(it.get("generic"), dict) else {}
+        val = (
+            generic.get("vo2MaxPreciseValue")
+            or generic.get("vo2MaxValue")
+            or it.get("vo2MaxPreciseValue")
+            or it.get("vo2MaxValue")
+        )
+        if isinstance(val, (int, float)) and 20 < val < 95:
+            if best is None or d >= best["metric_date"]:
+                best = {
+                    "metric_date": d,
+                    "endpoint_type": "vo2max_latest",
+                    "raw_data": {
+                        "vo2MaxPreciseValue": float(val),
+                        "calendarDate": d,
+                        "source": "maxmet",
+                    },
+                }
+    return best
+
+
+def dedup_rows(rows: list[dict], keys: tuple[str, ...]) -> list[dict]:
+    dedup = {}
+    for r in rows:
+        k = tuple(r.get(col) for col in keys)
+        dedup[k] = r
+    return list(dedup.values())
 
 
 def main():
@@ -204,7 +249,16 @@ def main():
         "effective_weight_goal": f"/goal-service/goal/user/effective/weightgoal/{start_str}/{end_str}",
     }
     for ep_name, ep_path in range_endpoints.items():
-        add_health_row(health_rows, end_str, ep_name, garmin_get(ep_path, token))
+        payload = garmin_get(ep_path, token)
+        add_health_row(health_rows, end_str, ep_name, payload)
+        if ep_name == "maxmet_daily":
+            latest_vo2 = extract_latest_vo2_row(payload, end_str)
+            if latest_vo2:
+                health_rows.append(latest_vo2)
+                print(
+                    f"[INFO] VO2 max más reciente: "
+                    f"{latest_vo2['raw_data']['vo2MaxPreciseValue']} ({latest_vo2['metric_date']})"
+                )
 
     # 3. Salud con query params
     query_endpoints = {
@@ -251,6 +305,11 @@ def main():
             for ep_name, (ep_path, params) in per_day.items():
                 add_health_row(health_rows, d_str, ep_name, garmin_get(ep_path, token, params=params))
 
+    health_rows = dedup_rows(health_rows, ("metric_date", "endpoint_type"))
+    ep_counts: dict[str, int] = {}
+    for r in health_rows:
+        ep_counts[r["endpoint_type"]] = ep_counts.get(r["endpoint_type"], 0) + 1
+    print(f"[INFO] Salud deduplicada: {len(health_rows)} filas -> {ep_counts}")
     supabase_upsert("garmin_daily_health", health_rows, "metric_date,endpoint_type")
 
     # 5. Actividades paginadas dentro del rango
@@ -325,8 +384,10 @@ def main():
                         garmin_get(f"/download-service/files/activity/{act_id}", token, binary=True),
                     )
 
+        act_rows = dedup_rows(act_rows, ("activity_id",))
         supabase_upsert("garmin_activities", act_rows, "activity_id")
         if detail_rows:
+            detail_rows = dedup_rows(detail_rows, ("metric_date", "endpoint_type"))
             supabase_upsert("garmin_daily_health", detail_rows, "metric_date,endpoint_type")
     else:
         print("[INFO] Sin actividades devueltas en el rango.")
