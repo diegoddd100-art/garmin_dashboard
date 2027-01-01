@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Garmin OS" />
-  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.25.0" />
-  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.25.0" />
-  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.25.0" />
+  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.26.0" />
+  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.26.0" />
+  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.26.0" />
   <title>Garmin OS · Diego</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -27,7 +27,7 @@
         inset 1px 0 0 rgba(255, 255, 255, 0.08),
         inset 0 -1px 0 rgba(255, 255, 255, 0.05);
       --text: #f8fafc;
-      --muted: #9fb0c7;
+      --muted: #cbd5e1;
       --accent: #38bdf8;
       --accent-2: #34d399;
       --gold: #fbbf24;
@@ -51,7 +51,7 @@
         inset 1px 0 0 rgba(255, 255, 255, 0.45),
         inset 0 -1px 0 rgba(15, 23, 42, 0.06);
       --text: #0f172a;
-      --muted: #475569;
+      --muted: #334155;
       --accent: #0284c7;
       --accent-2: #059669;
       --gold: #d97706;
@@ -86,18 +86,22 @@
     }
 
     .bg-landscape { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .bg-landscape svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); }
+    .bg-landscape img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center 45%;
+      transform: scale(1.03);
+      filter: saturate(1.08) contrast(1.03);
+    }
     .bg-refraction-tint {
       position: absolute; inset: 0;
       background:
-        radial-gradient(circle at 78% 18%, rgba(56, 189, 248, 0.16), transparent 42%),
-        radial-gradient(circle at 18% 72%, rgba(52, 211, 153, 0.14), transparent 48%),
-        linear-gradient(180deg, rgba(5, 9, 18, 0.18) 0%, rgba(5, 9, 18, 0.56) 100%);
+        radial-gradient(circle at 76% 20%, rgba(251, 191, 36, 0.14), transparent 44%),
+        linear-gradient(180deg, rgba(6, 11, 22, 0.34) 0%, rgba(6, 11, 22, 0.58) 100%);
     }
     [data-theme="light"] .bg-refraction-tint {
       background:
-        radial-gradient(circle at 78% 18%, rgba(255, 255, 255, 0.45), transparent 45%),
-        linear-gradient(180deg, rgba(220, 232, 245, 0.18) 0%, rgba(220, 232, 245, 0.52) 100%);
+        radial-gradient(circle at 76% 20%, rgba(255, 255, 255, 0.38), transparent 48%),
+        linear-gradient(180deg, rgba(240, 246, 252, 0.34) 0%, rgba(226, 236, 246, 0.56) 100%);
     }
 
     #ptrOrb {
@@ -170,10 +174,7 @@
     .panel { background: var(--card); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); border: 1px solid var(--border); box-shadow: var(--glass-shine); border-radius: 18px; padding: 10px 14px; margin-bottom: 16px; position: relative; z-index: 10; }
     .filter-compact { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .quick-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1; min-width: 0; }
-    .drawer-panel {
-      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 10px;
-    }
+    .drawer-panel { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
     .drawer-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
     .drawer-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
@@ -329,38 +330,7 @@
 </head>
 <body>
   <div class="bg-landscape" aria-hidden="true">
-    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0a1931" />
-          <stop offset="52%" stop-color="#13315c" />
-          <stop offset="100%" stop-color="#0b2038" />
-        </linearGradient>
-        <radialGradient id="sunHalo" cx="76%" cy="22%" r="26%">
-          <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.72" />
-          <stop offset="45%" stop-color="#34d399" stop-opacity="0.22" />
-          <stop offset="100%" stop-color="#0a1931" stop-opacity="0" />
-        </radialGradient>
-        <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1e4976" />
-          <stop offset="100%" stop-color="#0d1e35" />
-        </linearGradient>
-        <linearGradient id="mtnMid" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#143658" />
-          <stop offset="100%" stop-color="#091526" />
-        </linearGradient>
-        <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0f2c3f" />
-          <stop offset="100%" stop-color="#050b14" />
-        </linearGradient>
-      </defs>
-      <rect width="1600" height="1000" fill="url(#skyGrad)" />
-      <rect width="1600" height="1000" fill="url(#sunHalo)" />
-      <circle cx="1215" cy="220" r="68" fill="#e0f2fe" fill-opacity="0.32" />
-      <polygon points="0,670 240,420 490,610 780,340 1090,590 1370,380 1600,560 1600,1000 0,1000" fill="url(#mtnFar)" />
-      <polygon points="0,760 310,515 620,730 960,475 1290,715 1600,530 1600,1000 0,1000" fill="url(#mtnMid)" />
-      <path d="M0 845 Q380 695 790 830 T1600 760 L1600 1000 L0 1000 Z" fill="url(#mtnNear)" />
-    </svg>
+    <img src="./Background.jpg?v=2.26.0" alt="" />
     <div class="bg-refraction-tint"></div>
   </div>
 
@@ -374,10 +344,10 @@
 
   <aside class="sidebar">
     <div class="brand">
-      <img src="./icon.svg?v=2.25.0" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
+      <img src="./icon.svg?v=2.26.0" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
       <div>
         <div class="brand-title">Garmin OS</div>
-        <div class="brand-sub">Diego · v2.25.0</div>
+        <div class="brand-sub">Diego · v2.26.0</div>
       </div>
     </div>
     <button class="nav-btn active" data-view="today">
@@ -413,10 +383,10 @@
     <header class="topbar">
       <div class="title-row">
         <span class="mobile-icon-wrap">
-          <img src="./icon.svg?v=2.25.0" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
+          <img src="./icon.svg?v=2.26.0" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
         </span>
         <h1 id="viewTitle">Hoy · Readiness</h1>
-        <span class="badge" id="versionBadge">v2.25.0</span>
+        <span class="badge" id="versionBadge">v2.26.0</span>
         <span class="meta" id="statusText">Sync diario 9:00 AM CDMX</span>
       </div>
       <div class="controls">
@@ -688,7 +658,7 @@
   <div id="fsModal"><div class="fs-head"><h3 id="fsTitle">Gráfica</h3><button id="fsClose" class="primary">Cerrar</button></div><div class="fs-body"><canvas id="fsCanvas"></canvas></div></div>
 
   <script>
-    const APP_VERSION = "2.25.0";
+    const APP_VERSION = "2.26.0";
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
       stress: { key: "stress", label: "Estrés",           unit: "",    color: "#f59e0b" },
@@ -1022,7 +992,7 @@
       const addDelta = (label, va, vb, unit, higherBetter = true) => { if (va === null || vb === null) return; const diff = va - vb; const cls = diff === 0 ? "" : (higherBetter ? (diff > 0 ? "pos" : "neg") : (diff < 0 ? "pos" : "neg")); pills.push(`<span class="delta-pill ${cls}">${label}: ${diff > 0 ? "+" : ""}${diff.toFixed(unit === " km" ? 1 : 0)}${unit}</span>`); };
       addDelta("Sueño", a.sleep, b.sleep, " pts", true); addDelta("HRV", a.hrv, b.hrv, " ms", true); addDelta("FC reposo", a.rhr, b.rhr, " bpm", false); addDelta("Km", a.km, b.km, " km", true);
       els.compareDeltaStrip.innerHTML = pills.join("") || `<span class="meta">Sin datos cruzados</span>`;
-      const dark = document.documentElement.getAttribute("data-theme") === "dark", tick = dark ? "#94a3b8" : "#475569", grid = dark ? "rgba(226,232,240,0.08)" : "rgba(15,23,42,0.08)";
+      const dark = document.documentElement.getAttribute("data-theme") === "dark", tick = dark ? "#cbd5e1" : "#334155", grid = dark ? "rgba(226,232,240,0.08)" : "rgba(15,23,42,0.08)";
       if (chartCompareHealth) chartCompareHealth.destroy();
       chartCompareHealth = new Chart(document.getElementById("chartCompareHealth"), { type: "bar", data: { labels: ["Sueño (pts)", "HRV (ms)", "FC reposo (bpm)"], datasets: [{ label: a.month, data: [a.sleep ?? 0, a.hrv ?? 0, a.rhr ?? 0], backgroundColor: "rgba(56,189,248,0.82)", borderRadius: 8 }, { label: b.month, data: [b.sleep ?? 0, b.hrv ?? 0, b.rhr ?? 0], backgroundColor: "rgba(52,211,153,0.72)", borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, animation: { duration: 650 }, plugins: { legend: { labels: { color: tick } } }, scales: { x: { ticks: { color: tick }, grid: { display: false } }, y: { ticks: { color: tick }, grid: { color: grid } } } } });
       if (chartCompareActs) chartCompareActs.destroy();
@@ -1138,7 +1108,7 @@
 
     function renderCharts(dailyMap, dates, bounds, actRows) {
       healthChartInstances.forEach(c=>c.destroy()); healthChartInstances=[]; chartConfigsCache.clear(); els.healthGrid.innerHTML="";
-      const dark = document.documentElement.getAttribute("data-theme")==="dark", grid = dark?"rgba(226,232,240,0.06)":"rgba(15,23,42,0.06)", tick = dark?"#94a3b8":"#475569", hrLine = dark?"#f8fafc":"#0f172a";
+      const dark = document.documentElement.getAttribute("data-theme")==="dark", grid = dark?"rgba(226,232,240,0.06)":"rgba(15,23,42,0.06)", tick = dark?"#cbd5e1":"#334155", hrLine = dark?"#f8fafc":"#0f172a";
       healthGroups.forEach((group)=>{
         const gMode = resolveGranularity(bounds, group.gran||"auto"), { keys, map: aggMap } = aggregateDailyMap(dailyMap, dates, gMode);
         const card = document.createElement("div"); card.className="card draggable-card"; card.dataset.groupId=group.id;
