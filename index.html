@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Garmin OS" />
-  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.29.0" />
-  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.29.0" />
-  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.29.0" />
+  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.30.0" />
+  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.30.0" />
+  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.30.0" />
   <title>Garmin OS · Diego</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -209,6 +209,12 @@
 
     .body-comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
     .body-stat { background: var(--input-bg); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; box-shadow: var(--glass-shine); }
+    .body-charts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    @media (max-width: 1040px) { .body-charts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .body-charts-grid { grid-template-columns: 1fr; } }
+    .body-chart-card { background: var(--input-bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; box-shadow: var(--glass-shine); }
+    .body-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 0.78rem; font-weight: 600; }
+    .body-chart-box { position: relative; height: 145px; }
 
     .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .compare-col { background: var(--input-bg); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--glass-shine); }
@@ -340,7 +346,7 @@
 </head>
 <body>
   <div class="bg-landscape" aria-hidden="true">
-    <img src="./Background.jpg?v=2.29.0" alt="" />
+    <img src="./Background.jpg?v=2.30.0" alt="" />
     <div class="bg-refraction-tint"></div>
   </div>
 
@@ -354,10 +360,10 @@
 
   <aside class="sidebar">
     <div class="brand">
-      <img src="./icon.svg?v=2.29.0" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
+      <img src="./icon.svg?v=2.30.0" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
       <div>
         <div class="brand-title">Garmin OS</div>
-        <div class="brand-sub">Diego · v2.29.0</div>
+        <div class="brand-sub">Diego · v2.30.0</div>
       </div>
     </div>
     <button class="nav-btn active" data-view="today">
@@ -393,10 +399,10 @@
     <header class="topbar">
       <div class="title-row">
         <span class="mobile-icon-wrap">
-          <img src="./icon.svg?v=2.29.0" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
+          <img src="./icon.svg?v=2.30.0" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
         </span>
         <h1 id="viewTitle">Hoy · Readiness</h1>
-        <span class="badge" id="versionBadge">v2.29.0</span>
+        <span class="badge" id="versionBadge">v2.30.0</span>
         <span class="meta" id="statusText">Sync diario 9:00 AM CDMX</span>
       </div>
       <div class="controls">
@@ -525,6 +531,7 @@
           <span class="badge" id="bodyDateBadge">—</span>
         </div>
         <div class="body-comp-grid" id="bodyCompGrid"></div>
+        <div class="body-charts-grid" id="bodyChartsGrid"></div>
       </section>
 
       <section class="card">
@@ -697,7 +704,7 @@
   <div id="fsModal"><div class="fs-head"><h3 id="fsTitle">Gráfica</h3><button id="fsClose" class="primary">Cerrar</button></div><div class="fs-body"><canvas id="fsCanvas"></canvas></div></div>
 
   <script>
-    const APP_VERSION = "2.29.0";
+    const APP_VERSION = "2.30.0";
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
       stress: { key: "stress", label: "Estrés",           unit: "",    color: "#f59e0b" },
@@ -784,6 +791,7 @@
       kpiLastAct: document.getElementById("kpiLastAct"), kpiPace: document.getElementById("kpiPace"),
       kpiActsBadge: document.getElementById("kpiActsBadge"), recordsStrip: document.getElementById("recordsStrip"),
       bodyDateBadge: document.getElementById("bodyDateBadge"), bodyCompGrid: document.getElementById("bodyCompGrid"),
+      bodyChartsGrid: document.getElementById("bodyChartsGrid"),
       heatmapGrid: document.getElementById("heatmapGrid"), badgeGrandTotalKm: document.getElementById("badgeGrandTotalKm"),
       calMonthLabel: document.getElementById("calMonthLabel"), calGrid: document.getElementById("calGrid"),
       calPrev: document.getElementById("calPrev"), calNext: document.getElementById("calNext"),
@@ -806,7 +814,7 @@
       fsModal: document.getElementById("fsModal"), fsTitle: document.getElementById("fsTitle"), fsClose: document.getElementById("fsClose"), fsCanvas: document.getElementById("fsCanvas"),
     };
 
-    let chartActs, chartPie, chartPred, chartCompareHealth, chartCompareActs, fsChartInstance, healthChartInstances = [], chartConfigsCache = new Map();
+    let chartActs, chartPie, chartPred, chartCompareHealth, chartCompareActs, fsChartInstance, healthChartInstances = [], bodyChartInstances = [], chartConfigsCache = new Map();
     let allHealth = [], allActs = [], selectedMonths = new Set(), selectedSleepDate = "";
     let currentPreset = "ytd", activePred = "42K", sortKey = "start_time", sortDir = "desc", currentPage = 1;
     let calCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1), draggedGroupId = null;
@@ -1026,7 +1034,6 @@
       const latest = getLatestVo2Info(rows, dailyMap);
       const val = latest ? latest.value : null;
       els.vo2RingValue.textContent = val !== null ? (Number.isInteger(val) ? String(val) : val.toFixed(1)) : "—";
-      els.vo2DateBadge.textContent = latest?.date || "—";
 
       let tier = "Sin dato";
       if (val !== null) {
@@ -1043,25 +1050,31 @@
     }
 
     function renderBodyComposition(rows, bounds) {
+      bodyChartInstances.forEach(c => c.destroy());
+      bodyChartInstances = [];
+
       const renphoRows = rows
         .filter(r => String(r.endpoint_type || "") === "renpho_scale" && r.raw_data && dateInFilter(String(r.metric_date || "").slice(0, 10), bounds))
-        .sort((a, b) => String(b.metric_date || "").localeCompare(String(a.metric_date || "")));
+        .sort((a, b) => String(a.metric_date || "").localeCompare(String(b.metric_date || "")));
 
       if (!renphoRows.length) {
         els.bodyDateBadge.textContent = "Sin datos en rango";
         els.bodyCompGrid.innerHTML = `<div class="meta">No hay pesadas de RENPHO dentro del filtro de fechas seleccionado.</div>`;
+        els.bodyChartsGrid.innerHTML = "";
         return;
       }
 
-      const latest = renphoRows[0];
+      const latest = renphoRows[renphoRows.length - 1];
       const d = latest.raw_data || {};
+      const muscleVal = (d) => typeof d.muscle_pct === "number" ? d.muscle_pct : (typeof d.muscle_mass === "number" && typeof d.weight === "number" && d.weight > 0 ? Number(((d.muscle_mass / d.weight) * 100).toFixed(1)) : null);
+
       els.bodyDateBadge.textContent = `${latest.metric_date} · ${renphoRows.length} días en rango`;
       const fmt = (v, suffix = "", dec = 1) => (typeof v === "number" && !Number.isNaN(v)) ? `${v.toFixed(dec)}${suffix}` : "—";
 
       const items = [
         { l: "Peso", v: fmt(d.weight, " kg", 2) },
         { l: "Grasa corporal", v: fmt(d.bodyfat, " %", 1) },
-        { l: "Músculo", v: fmt(d.muscle_pct, " %", 1) },
+        { l: "Músculo", v: fmt(muscleVal(d), " %", 1) },
         { l: "Agua", v: fmt(d.water_pct, " %", 1) },
         { l: "Grasa visceral", v: fmt(d.visceral_fat, "", 0) },
         { l: "Edad metabólica", v: fmt(d.metabolic_age, " años", 0) },
@@ -1069,6 +1082,76 @@
       els.bodyCompGrid.innerHTML = items.map(it =>
         `<div class="body-stat"><div class="kpi-label">${it.l}</div><div class="kpi-val">${it.v}</div></div>`
       ).join("");
+
+      const metricDefs = [
+        { key: "weight", label: "Peso", unit: "kg", dec: 2, color: "#38bdf8", getter: x => x.weight },
+        { key: "bodyfat", label: "Grasa corporal", unit: "%", dec: 1, color: "#f59e0b", getter: x => x.bodyfat },
+        { key: "muscle", label: "Músculo", unit: "%", dec: 1, color: "#34d399", getter: x => muscleVal(x) },
+        { key: "water", label: "Agua", unit: "%", dec: 1, color: "#22d3ee", getter: x => x.water_pct },
+        { key: "visceral", label: "Grasa visceral", unit: "", dec: 0, color: "#f87171", getter: x => x.visceral_fat },
+        { key: "metabolic", label: "Edad metabólica", unit: "años", dec: 0, color: "#a855f7", getter: x => x.metabolic_age },
+      ];
+
+      const labels = renphoRows.map(r => String(r.metric_date || "").slice(5, 10));
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      const tick = dark ? "#cbd5e1" : "#334155";
+      const grid = dark ? "rgba(226,232,240,0.08)" : "rgba(15,23,42,0.08)";
+
+      els.bodyChartsGrid.innerHTML = metricDefs.map(m => {
+        const series = renphoRows.map(r => {
+          const val = m.getter(r.raw_data || {});
+          return (typeof val === "number" && !Number.isNaN(val)) ? val : null;
+        });
+        const valid = series.filter(v => v !== null);
+        const first = valid[0], last = valid[valid.length - 1];
+        const delta = (first !== undefined && last !== undefined) ? (last - first) : null;
+        const deltaTxt = delta === null ? "—" : `${delta > 0 ? "+" : ""}${delta.toFixed(m.dec)}${m.unit ? " " + m.unit : ""}`;
+        return `<div class="body-chart-card"><div class="body-chart-head"><span>${m.label}</span><span class="badge">${deltaTxt}</span></div><div class="body-chart-box"><canvas id="bodyChart_${m.key}"></canvas></div></div>`;
+      }).join("");
+
+      metricDefs.forEach(m => {
+        const canvas = document.getElementById(`bodyChart_${m.key}`);
+        if (!canvas) return;
+        const series = renphoRows.map(r => {
+          const val = m.getter(r.raw_data || {});
+          return (typeof val === "number" && !Number.isNaN(val)) ? val : null;
+        });
+        const ctx2d = canvas.getContext("2d");
+        const grad = ctx2d.createLinearGradient(0, 0, 0, 145);
+        grad.addColorStop(0, `${m.color}44`);
+        grad.addColorStop(1, `${m.color}00`);
+
+        const ch = new Chart(canvas, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [{
+              label: m.label,
+              data: series,
+              borderColor: m.color,
+              backgroundColor: grad,
+              borderWidth: 2,
+              fill: true,
+              tension: 0.35,
+              pointRadius: labels.length > 35 ? 0 : 2.2,
+              pointHoverRadius: 4,
+              spanGaps: true,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 450 },
+            interaction: { mode: "index", intersect: false },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: tick, maxTicksLimit: 5, font: { size: 10 } }, grid: { display: false }, border: { display: false } },
+              y: { ticks: { color: tick, maxTicksLimit: 4, font: { size: 10 } }, grid: { color: grid }, border: { display: false } },
+            },
+          },
+        });
+        bodyChartInstances.push(ch);
+      });
     }
 
     function extractSleepDetailsMap(rows) {
