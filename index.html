@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Garmin OS" />
-  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.28.0" />
-  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.28.0" />
-  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.28.0" />
+  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.29.0" />
+  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.29.0" />
+  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.29.0" />
   <title>Garmin OS · Diego</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -188,27 +188,24 @@
     .card.span-full { grid-column: 1 / -1; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; position: relative; z-index: 1; }
 
-    .today-hero-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr); gap: 18px; align-items: stretch; margin-bottom: 18px; }
+    .today-hero-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: stretch; margin-bottom: 18px; }
     .today-hero-grid > .card { margin-bottom: 0; }
-    @media (max-width: 1020px) { .today-hero-grid { grid-template-columns: 1fr; } }
 
-    .hero-readiness { display: grid; grid-template-columns: 152px 1fr; gap: 20px; align-items: center; }
+    .hero-readiness { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; }
+    .hero-rings { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: center; }
     .ring-wrap { position: relative; width: 140px; height: 140px; margin: auto; display: grid; place-items: center; }
     .ring-val { position: relative; text-align: center; }
-    .ring-num { font-size: 2.15rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+    .ring-num { font-size: 2.1rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
     .ring-lbl { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.09em; margin-top: 4px; }
-    .hero-diag { font-size: 1.14rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
-    .hero-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .ring-num.vo2-white, .ring-lbl.vo2-white { color: #ffffff; }
+    .ring-sub-meta { text-align: center; font-size: 0.7rem; color: #ffffff; opacity: 0.9; margin-top: 6px; }
+    .hero-diag { font-size: 1.18rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .hero-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    @media (max-width: 1120px) { .hero-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .hero-chip { background: var(--input-bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 13px; box-shadow: var(--glass-shine); }
     .kpi-label { color: var(--muted); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.07em; }
     .kpi-val { font-size: 1.18rem; font-weight: 700; margin-top: 3px; }
     .kpi-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
-
-    .vo2-pie-wrap { position: relative; height: 196px; display: grid; place-items: center; }
-    .vo2-center { position: absolute; text-align: center; pointer-events: none; }
-    .vo2-num { font-size: 2.2rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: var(--accent); }
-    .vo2-tier { font-size: 0.78rem; font-weight: 700; margin-top: 4px; }
-    .vo2-meta { margin-top: 10px; display: flex; justify-content: space-between; gap: 8px; font-size: 0.74rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; }
 
     .body-comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
     .body-stat { background: var(--input-bg); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; box-shadow: var(--glass-shine); }
@@ -343,7 +340,7 @@
 </head>
 <body>
   <div class="bg-landscape" aria-hidden="true">
-    <img src="./Background.jpg?v=2.28.0" alt="" />
+    <img src="./Background.jpg?v=2.29.0" alt="" />
     <div class="bg-refraction-tint"></div>
   </div>
 
@@ -357,10 +354,10 @@
 
   <aside class="sidebar">
     <div class="brand">
-      <img src="./icon.svg?v=2.28.0" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
+      <img src="./icon.svg?v=2.29.0" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
       <div>
         <div class="brand-title">Garmin OS</div>
-        <div class="brand-sub">Diego · v2.28.0</div>
+        <div class="brand-sub">Diego · v2.29.0</div>
       </div>
     </div>
     <button class="nav-btn active" data-view="today">
@@ -396,10 +393,10 @@
     <header class="topbar">
       <div class="title-row">
         <span class="mobile-icon-wrap">
-          <img src="./icon.svg?v=2.28.0" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
+          <img src="./icon.svg?v=2.29.0" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
         </span>
         <h1 id="viewTitle">Hoy · Readiness</h1>
-        <span class="badge" id="versionBadge">v2.28.0</span>
+        <span class="badge" id="versionBadge">v2.29.0</span>
         <span class="meta" id="statusText">Sync diario 9:00 AM CDMX</span>
       </div>
       <div class="controls">
@@ -480,16 +477,35 @@
     <div class="view-section active" id="view-today">
       <div class="today-hero-grid">
         <section class="card hero-readiness">
-          <div class="ring-wrap">
-            <svg width="140" height="140" viewBox="0 0 132 132" style="position:absolute;inset:0;">
-              <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="9"/>
-              <circle id="readinessArc" cx="66" cy="66" r="56" fill="none" stroke="#34d399" stroke-width="9" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" transform="rotate(-90 66 66)" style="transition:stroke-dashoffset 0.85s cubic-bezier(0.22,1,0.36,1)"/>
-            </svg>
-            <div class="ring-val">
-              <div class="ring-num" id="readinessScore">—</div>
-              <div class="ring-lbl">Readiness</div>
+          <div class="hero-rings">
+            <div>
+              <div class="ring-wrap">
+                <svg width="140" height="140" viewBox="0 0 132 132" style="position:absolute;inset:0;">
+                  <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="9"/>
+                  <circle id="readinessArc" cx="66" cy="66" r="56" fill="none" stroke="#34d399" stroke-width="9" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" transform="rotate(-90 66 66)" style="transition:stroke-dashoffset 0.85s cubic-bezier(0.22,1,0.36,1)"/>
+                </svg>
+                <div class="ring-val">
+                  <div class="ring-num" id="readinessScore">—</div>
+                  <div class="ring-lbl">Readiness</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="ring-wrap">
+                <svg width="140" height="140" viewBox="0 0 132 132" style="position:absolute;inset:0;">
+                  <circle cx="66" cy="66" r="56" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="9"/>
+                  <circle id="vo2Arc" cx="66" cy="66" r="56" fill="none" stroke="#a855f7" stroke-width="9" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" transform="rotate(-90 66 66)" style="transition:stroke-dashoffset 0.85s cubic-bezier(0.22,1,0.36,1)"/>
+                </svg>
+                <div class="ring-val">
+                  <div class="ring-num vo2-white" id="vo2RingValue">—</div>
+                  <div class="ring-lbl vo2-white">VO₂ Máx</div>
+                </div>
+              </div>
+              <div class="ring-sub-meta" id="vo2RingTier">Sin dato · <span id="vo2DateBadge">—</span></div>
             </div>
           </div>
+
           <div>
             <div class="hero-diag" id="readinessDiag">Esperando datos de Supabase...</div>
             <div class="meta" id="readinessSub">Calculado con HRV vs baseline, sueño y FC reposo.</div>
@@ -499,24 +515,6 @@
               <div class="hero-chip"><div class="kpi-label">Pasos Prom.</div><div class="kpi-val" id="kpiSteps">—</div><div class="kpi-sub" id="kpiCals">Cal: —</div></div>
               <div class="hero-chip"><div class="kpi-label">Última Act.</div><div class="kpi-val" id="kpiLastAct">—</div><div class="kpi-sub" id="kpiPace">Ritmo: —</div></div>
             </div>
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-top">
-            <h3>VO₂ Máximo · Garmin</h3>
-            <span class="badge" id="vo2DateBadge">—</span>
-          </div>
-          <div class="vo2-pie-wrap">
-            <canvas id="chartVo2Pie"></canvas>
-            <div class="vo2-center">
-              <div class="vo2-num" id="vo2PieValue">—</div>
-              <div class="vo2-tier" id="vo2PieTier">Sin dato</div>
-            </div>
-          </div>
-          <div class="vo2-meta">
-            <span id="vo2PercentileNote">Percentil edad/sexo: —</span>
-            <span id="vo2SourceNote">Fuente: —</span>
           </div>
         </section>
       </div>
@@ -699,7 +697,7 @@
   <div id="fsModal"><div class="fs-head"><h3 id="fsTitle">Gráfica</h3><button id="fsClose" class="primary">Cerrar</button></div><div class="fs-body"><canvas id="fsCanvas"></canvas></div></div>
 
   <script>
-    const APP_VERSION = "2.28.0";
+    const APP_VERSION = "2.29.0";
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
       stress: { key: "stress", label: "Estrés",           unit: "",    color: "#f59e0b" },
@@ -778,14 +776,13 @@
       customStart: document.getElementById("customStart"), customEnd: document.getElementById("customEnd"),
       readinessArc: document.getElementById("readinessArc"), readinessScore: document.getElementById("readinessScore"),
       readinessDiag: document.getElementById("readinessDiag"), readinessSub: document.getElementById("readinessSub"),
+      vo2Arc: document.getElementById("vo2Arc"), vo2RingValue: document.getElementById("vo2RingValue"),
+      vo2RingTier: document.getElementById("vo2RingTier"), vo2DateBadge: document.getElementById("vo2DateBadge"),
       kpiHrvAvg: document.getElementById("kpiHrvAvg"), kpiVo2Sub: document.getElementById("kpiVo2Sub"),
       kpiRhr: document.getElementById("kpiRhr"), kpiBb: document.getElementById("kpiBb"),
       kpiSteps: document.getElementById("kpiSteps"), kpiCals: document.getElementById("kpiCals"),
       kpiLastAct: document.getElementById("kpiLastAct"), kpiPace: document.getElementById("kpiPace"),
       kpiActsBadge: document.getElementById("kpiActsBadge"), recordsStrip: document.getElementById("recordsStrip"),
-      vo2DateBadge: document.getElementById("vo2DateBadge"), vo2PieValue: document.getElementById("vo2PieValue"),
-      vo2PieTier: document.getElementById("vo2PieTier"), vo2PercentileNote: document.getElementById("vo2PercentileNote"),
-      vo2SourceNote: document.getElementById("vo2SourceNote"),
       bodyDateBadge: document.getElementById("bodyDateBadge"), bodyCompGrid: document.getElementById("bodyCompGrid"),
       heatmapGrid: document.getElementById("heatmapGrid"), badgeGrandTotalKm: document.getElementById("badgeGrandTotalKm"),
       calMonthLabel: document.getElementById("calMonthLabel"), calGrid: document.getElementById("calGrid"),
@@ -809,7 +806,7 @@
       fsModal: document.getElementById("fsModal"), fsTitle: document.getElementById("fsTitle"), fsClose: document.getElementById("fsClose"), fsCanvas: document.getElementById("fsCanvas"),
     };
 
-    let chartActs, chartPie, chartPred, chartVo2Pie, chartCompareHealth, chartCompareActs, fsChartInstance, healthChartInstances = [], chartConfigsCache = new Map();
+    let chartActs, chartPie, chartPred, chartCompareHealth, chartCompareActs, fsChartInstance, healthChartInstances = [], chartConfigsCache = new Map();
     let allHealth = [], allActs = [], selectedMonths = new Set(), selectedSleepDate = "";
     let currentPreset = "ytd", activePred = "42K", sortKey = "start_time", sortDir = "desc", currentPage = 1;
     let calCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1), draggedGroupId = null;
@@ -1025,72 +1022,46 @@
       return latest;
     }
 
-    function renderVo2Pie(rows, dailyMap) {
+    function renderVo2Ring(rows, dailyMap) {
       const latest = getLatestVo2Info(rows, dailyMap);
       const val = latest ? latest.value : null;
-      els.vo2PieValue.textContent = val !== null ? (Number.isInteger(val) ? String(val) : val.toFixed(1)) : "—";
+      els.vo2RingValue.textContent = val !== null ? (Number.isInteger(val) ? String(val) : val.toFixed(1)) : "—";
       els.vo2DateBadge.textContent = latest?.date || "—";
-      els.vo2SourceNote.textContent = `Fuente: ${latest?.source || "sin dato"}`;
 
-      let tier = "Sin dato", pctLabel = "Percentil edad/sexo: —", color = "#94a3b8";
+      let tier = "Sin dato";
       if (val !== null) {
-        if (val >= 56) { tier = "Superior"; pctLabel = "Top ~5 % para edad y sexo"; color = "#a78bfa"; }
-        else if (val >= 50) { tier = "Excelente"; pctLabel = "Rango alto aeróbico"; color = "#38bdf8"; }
-        else if (val >= 43) { tier = "Bueno"; pctLabel = "Buen nivel base"; color = "#34d399"; }
-        else { tier = "Moderado"; pctLabel = "En desarrollo"; color = "#f59e0b"; }
+        if (val >= 56) tier = "Superior";
+        else if (val >= 50) tier = "Excelente";
+        else if (val >= 43) tier = "Bueno";
+        else tier = "Moderado";
       }
-      els.vo2PieTier.textContent = tier;
-      els.vo2PieTier.style.color = color;
-      els.vo2PieValue.style.color = color;
-      els.vo2PercentileNote.textContent = pctLabel;
+      els.vo2RingTier.innerHTML = `${escapeHtml(tier)} · <span id="vo2DateBadge">${escapeHtml(latest?.date || "—")}</span>`;
+      els.vo2DateBadge = document.getElementById("vo2DateBadge");
 
       const clamped = val !== null ? Math.max(0, Math.min(100, ((val - 25) / 45) * 100)) : 0;
-      const dark = document.documentElement.getAttribute("data-theme") === "dark";
-      const cfg = {
-        type: "doughnut",
-        data: {
-          labels: ["VO₂ max", "Resto escala"],
-          datasets: [{
-            data: [clamped, Math.max(0, 100 - clamped)],
-            backgroundColor: [color, dark ? "rgba(148,163,184,0.16)" : "rgba(15,23,42,0.12)"],
-            borderWidth: 0,
-            hoverOffset: 2,
-          }],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: "76%",
-          rotation: -125,
-          circumference: 250,
-          animation: { duration: 750 },
-          plugins: { legend: { display: false }, tooltip: { enabled: false } },
-        },
-      };
-      if (chartVo2Pie) chartVo2Pie.destroy();
-      chartVo2Pie = new Chart(document.getElementById("chartVo2Pie"), cfg);
+      els.vo2Arc.style.strokeDashoffset = String(352 - (clamped / 100) * 352);
     }
 
-    function renderBodyComposition(rows) {
+    function renderBodyComposition(rows, bounds) {
       const renphoRows = rows
-        .filter(r => String(r.endpoint_type || "") === "renpho_scale" && r.raw_data)
+        .filter(r => String(r.endpoint_type || "") === "renpho_scale" && r.raw_data && dateInFilter(String(r.metric_date || "").slice(0, 10), bounds))
         .sort((a, b) => String(b.metric_date || "").localeCompare(String(a.metric_date || "")));
 
       if (!renphoRows.length) {
-        els.bodyDateBadge.textContent = "Sin datos";
-        els.bodyCompGrid.innerHTML = `<div class="meta">Aún no hay pesadas de RENPHO en Supabase.</div>`;
+        els.bodyDateBadge.textContent = "Sin datos en rango";
+        els.bodyCompGrid.innerHTML = `<div class="meta">No hay pesadas de RENPHO dentro del filtro de fechas seleccionado.</div>`;
         return;
       }
 
       const latest = renphoRows[0];
       const d = latest.raw_data || {};
-      els.bodyDateBadge.textContent = `${latest.metric_date} · ${renphoRows.length} días`;
+      els.bodyDateBadge.textContent = `${latest.metric_date} · ${renphoRows.length} días en rango`;
       const fmt = (v, suffix = "", dec = 1) => (typeof v === "number" && !Number.isNaN(v)) ? `${v.toFixed(dec)}${suffix}` : "—";
 
       const items = [
         { l: "Peso", v: fmt(d.weight, " kg", 2) },
         { l: "Grasa corporal", v: fmt(d.bodyfat, " %", 1) },
-        { l: "Músculo", v: fmt(d.muscle_pct ?? d.bodyfat, " %", 1) },
+        { l: "Músculo", v: fmt(d.muscle_pct, " %", 1) },
         { l: "Agua", v: fmt(d.water_pct, " %", 1) },
         { l: "Grasa visceral", v: fmt(d.visceral_fat, "", 0) },
         { l: "Edad metabólica", v: fmt(d.metabolic_age, " años", 0) },
@@ -1323,8 +1294,8 @@
       const bounds = getDateBounds(), dailyMap = buildDailyHealthMap(allHealth), sleepMap = extractSleepDetailsMap(allHealth);
       const dates = [...dailyMap.keys()].filter(d=>dateInFilter(d,bounds)).sort(), filteredActs = allActs.filter(a=>dateInFilter((a.start_time||"").slice(0,10),bounds));
       renderReadinessHero(dailyMap, sleepMap, filteredActs);
-      renderVo2Pie(allHealth, dailyMap);
-      renderBodyComposition(allHealth);
+      renderVo2Ring(allHealth, dailyMap);
+      renderBodyComposition(allHealth, bounds);
       renderPersonalRecords(dailyMap, allActs); renderHeatmap(allActs); renderCalendar(allActs);
       renderCharts(dailyMap, dates, bounds, filteredActs); renderSleepSummary(sleepMap, bounds); renderMonthComparison(dailyMap, allActs);
       renderActivitiesTable(filteredActs); renderSources(allHealth); renderTrainingPlan();
