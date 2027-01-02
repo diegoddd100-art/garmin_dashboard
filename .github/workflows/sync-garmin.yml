@@ -42,5 +42,4 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           RENPHO_EMAIL: ${{ secrets.RENPHO_EMAIL }}
           RENPHO_PASSWORD: ${{ secrets.RENPHO_PASSWORD }}
-          RENPHO_PRIMARY_USER_ID: ${{ secrets.RENPHO_PRIMARY_USER_ID }}
         run: python sync_renpho.py
