@@ -1,0 +1,107 @@
+import os
+import json
+from datetime import datetime, timezone, timedelta
+import urllib.request
+from renpho import RenphoClient
+
+RENPHO_EMAIL = os.getenv("RENPHO_EMAIL", "").strip()
+RENPHO_PASSWORD = os.getenv("RENPHO_PASSWORD", "").strip()
+RENPHO_PRIMARY_USER_ID = os.getenv("RENPHO_PRIMARY_USER_ID", "").strip()
+
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+if SUPABASE_URL.endswith("/rest/v1"):
+    SUPABASE_URL = SUPABASE_URL[:-8]
+SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "").strip()
+
+
+def supabase_upsert(table: str, rows: list[dict], on_conflict: str):
+    if not rows:
+        print(f"[INFO] {table}: sin filas de RENPHO para upsert.")
+        return
+    if not SUPABASE_URL or not SUPABASE_SERVICE_KEY:
+        raise ValueError("Faltan SUPABASE_URL o SUPABASE_SERVICE_KEY.")
+
+    chunk_size = 100
+    for i in range(0, len(rows), chunk_size):
+        chunk = rows[i:i + chunk_size]
+        url = f"{SUPABASE_URL}/rest/v1/{table}?on_conflict={on_conflict}"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(chunk).encode("utf-8"),
+            method="POST",
+            headers={
+                "apikey": SUPABASE_SERVICE_KEY,
+                "Authorization": f"Bearer {SUPABASE_SERVICE_KEY}",
+                "Content-Type": "application/json",
+                "Prefer": "resolution=merge-duplicates",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            print(f"[OK] {table} (RENPHO): {len(chunk)} registros guardados (HTTP {resp.status}).")
+
+
+def parse_measure_date(m: dict) -> tuple[str, int]:
+    """Devuelve (YYYY-MM-DD en CDMX UTC-6, timestamp_ms) para quedarse con la última pesada del día."""
+    cdmx_tz = timezone(timedelta(hours=-6))
+    ts = m.get("timeStamp") or m.get("timestamp") or m.get("createdAt")
+    if isinstance(ts, (int, float)) and ts > 0:
+        ts_sec = ts / 1000.0 if ts > 1e11 else float(ts)
+        dt = datetime.fromtimestamp(ts_sec, tz=cdmx_tz)
+        return dt.strftime("%Y-%m-%d"), int(ts_sec * 1000)
+
+    for key in ("localCreatedAt", "date", "calendarDate", "measureTime"):
+        val = str(m.get(key) or "").strip()
+        if len(val) >= 10 and val[4] == "-" and val[7] == "-":
+            return val[:10], 0
+
+    today_str = datetime.now(cdmx_tz).strftime("%Y-%m-%d")
+    return today_str, 0
+
+
+def main():
+    if not RENPHO_EMAIL or not RENPHO_PASSWORD:
+        raise ValueError("Faltan RENPHO_EMAIL o RENPHO_PASSWORD en los secrets.")
+
+    client = RenphoClient(RENPHO_EMAIL, RENPHO_PASSWORD)
+    client.login()
+    print(f"[OK] Login RENPHO correcto (secondary user_id={client.user_id}).")
+
+    extra_ids = [uid.strip() for uid in RENPHO_PRIMARY_USER_ID.split(",") if uid.strip()]
+    if extra_ids:
+        measurements = client.get_all_measurements(extra_user_ids=extra_ids)
+    else:
+        measurements = client.get_all_measurements()
+
+    print(f"[INFO] Mediciones totales recibidas de RENPHO: {len(measurements)}")
+    if not measurements:
+        print("[AVISO] 0 mediciones devueltas. Si tus datos están en la cuenta principal, agrega RENPHO_PRIMARY_USER_ID.")
+        return
+
+    by_day: dict[str, tuple[int, dict]] = {}
+    for m in measurements:
+        if not isinstance(m, dict):
+            continue
+        day_str, ts_ms = parse_measure_date(m)
+        prev = by_day.get(day_str)
+        if prev is None or ts_ms >= prev[0]:
+            by_day[day_str] = (ts_ms, m)
+
+    rows = [
+        {
+            "metric_date": day_str,
+            "endpoint_type": "renpho_scale",
+            "raw_data": payload,
+        }
+        for day_str, (_, payload) in sorted(by_day.items())
+    ]
+
+    latest_day = rows[-1]["metric_date"]
+    latest_w = rows[-1]["raw_data"].get("weight")
+    latest_bf = rows[-1]["raw_data"].get("bodyfat")
+    print(f"[INFO] Días únicos: {len(rows)} | Último: {latest_day} -> {latest_w} kg, grasa: {latest_bf}%")
+
+    supabase_upsert("garmin_daily_health", rows, "metric_date,endpoint_type")
+
+
+if __name__ == "__main__":
+    main()
