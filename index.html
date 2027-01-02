@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Garmin OS" />
-  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.27.0" />
-  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.27.0" />
-  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.27.0" />
+  <link id="favIcon" rel="icon" type="image/svg+xml" href="./icon.svg?v=2.28.0" />
+  <link id="appleIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.28.0" />
+  <link id="manifestLink" rel="manifest" href="./manifest.json?v=2.28.0" />
   <title>Garmin OS · Diego</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -188,7 +188,6 @@
     .card.span-full { grid-column: 1 / -1; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; position: relative; z-index: 1; }
 
-    /* Fila superior: Readiness + Pie VO2 max */
     .today-hero-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr); gap: 18px; align-items: stretch; margin-bottom: 18px; }
     .today-hero-grid > .card { margin-bottom: 0; }
     @media (max-width: 1020px) { .today-hero-grid { grid-template-columns: 1fr; } }
@@ -210,6 +209,9 @@
     .vo2-num { font-size: 2.2rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: var(--accent); }
     .vo2-tier { font-size: 0.78rem; font-weight: 700; margin-top: 4px; }
     .vo2-meta { margin-top: 10px; display: flex; justify-content: space-between; gap: 8px; font-size: 0.74rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; }
+
+    .body-comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+    .body-stat { background: var(--input-bg); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; box-shadow: var(--glass-shine); }
 
     .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .compare-col { background: var(--input-bg); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--glass-shine); }
@@ -341,7 +343,7 @@
 </head>
 <body>
   <div class="bg-landscape" aria-hidden="true">
-    <img src="./Background.jpg?v=2.27.0" alt="" />
+    <img src="./Background.jpg?v=2.28.0" alt="" />
     <div class="bg-refraction-tint"></div>
   </div>
 
@@ -355,10 +357,10 @@
 
   <aside class="sidebar">
     <div class="brand">
-      <img src="./icon.svg?v=2.27.0" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
+      <img src="./icon.svg?v=2.28.0" class="app-icon" id="btnThemeIcon" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" />
       <div>
         <div class="brand-title">Garmin OS</div>
-        <div class="brand-sub">Diego · v2.27.0</div>
+        <div class="brand-sub">Diego · v2.28.0</div>
       </div>
     </div>
     <button class="nav-btn active" data-view="today">
@@ -394,10 +396,10 @@
     <header class="topbar">
       <div class="title-row">
         <span class="mobile-icon-wrap">
-          <img src="./icon.svg?v=2.27.0" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
+          <img src="./icon.svg?v=2.28.0" class="app-icon" id="btnThemeIconMobile" title="Cambiar tema Claro/Oscuro" alt="Garmin OS" style="width:32px;height:32px;border-radius:9px;" />
         </span>
         <h1 id="viewTitle">Hoy · Readiness</h1>
-        <span class="badge" id="versionBadge">v2.27.0</span>
+        <span class="badge" id="versionBadge">v2.28.0</span>
         <span class="meta" id="statusText">Sync diario 9:00 AM CDMX</span>
       </div>
       <div class="controls">
@@ -518,6 +520,14 @@
           </div>
         </section>
       </div>
+
+      <section class="card">
+        <div class="card-top">
+          <h3>Composición Corporal · RENPHO</h3>
+          <span class="badge" id="bodyDateBadge">—</span>
+        </div>
+        <div class="body-comp-grid" id="bodyCompGrid"></div>
+      </section>
 
       <section class="card">
         <div class="card-top">
@@ -689,7 +699,7 @@
   <div id="fsModal"><div class="fs-head"><h3 id="fsTitle">Gráfica</h3><button id="fsClose" class="primary">Cerrar</button></div><div class="fs-body"><canvas id="fsCanvas"></canvas></div></div>
 
   <script>
-    const APP_VERSION = "2.27.0";
+    const APP_VERSION = "2.28.0";
     const METRIC_META = {
       hrv:    { key: "hrv",    label: "HRV",              unit: "ms",  color: "#38bdf8" },
       stress: { key: "stress", label: "Estrés",           unit: "",    color: "#f59e0b" },
@@ -776,6 +786,7 @@
       vo2DateBadge: document.getElementById("vo2DateBadge"), vo2PieValue: document.getElementById("vo2PieValue"),
       vo2PieTier: document.getElementById("vo2PieTier"), vo2PercentileNote: document.getElementById("vo2PercentileNote"),
       vo2SourceNote: document.getElementById("vo2SourceNote"),
+      bodyDateBadge: document.getElementById("bodyDateBadge"), bodyCompGrid: document.getElementById("bodyCompGrid"),
       heatmapGrid: document.getElementById("heatmapGrid"), badgeGrandTotalKm: document.getElementById("badgeGrandTotalKm"),
       calMonthLabel: document.getElementById("calMonthLabel"), calGrid: document.getElementById("calGrid"),
       calPrev: document.getElementById("calPrev"), calNext: document.getElementById("calNext"),
@@ -1017,8 +1028,7 @@
     function renderVo2Pie(rows, dailyMap) {
       const latest = getLatestVo2Info(rows, dailyMap);
       const val = latest ? latest.value : null;
-      const displayVal = val !== null ? (Number.isInteger(val) ? String(val) : val.toFixed(1)) : "—";
-      els.vo2PieValue.textContent = displayVal;
+      els.vo2PieValue.textContent = val !== null ? (Number.isInteger(val) ? String(val) : val.toFixed(1)) : "—";
       els.vo2DateBadge.textContent = latest?.date || "—";
       els.vo2SourceNote.textContent = `Fuente: ${latest?.source || "sin dato"}`;
 
@@ -1059,6 +1069,35 @@
       };
       if (chartVo2Pie) chartVo2Pie.destroy();
       chartVo2Pie = new Chart(document.getElementById("chartVo2Pie"), cfg);
+    }
+
+    function renderBodyComposition(rows) {
+      const renphoRows = rows
+        .filter(r => String(r.endpoint_type || "") === "renpho_scale" && r.raw_data)
+        .sort((a, b) => String(b.metric_date || "").localeCompare(String(a.metric_date || "")));
+
+      if (!renphoRows.length) {
+        els.bodyDateBadge.textContent = "Sin datos";
+        els.bodyCompGrid.innerHTML = `<div class="meta">Aún no hay pesadas de RENPHO en Supabase.</div>`;
+        return;
+      }
+
+      const latest = renphoRows[0];
+      const d = latest.raw_data || {};
+      els.bodyDateBadge.textContent = `${latest.metric_date} · ${renphoRows.length} días`;
+      const fmt = (v, suffix = "", dec = 1) => (typeof v === "number" && !Number.isNaN(v)) ? `${v.toFixed(dec)}${suffix}` : "—";
+
+      const items = [
+        { l: "Peso", v: fmt(d.weight, " kg", 2) },
+        { l: "Grasa corporal", v: fmt(d.bodyfat, " %", 1) },
+        { l: "Músculo", v: fmt(d.muscle_pct ?? d.bodyfat, " %", 1) },
+        { l: "Agua", v: fmt(d.water_pct, " %", 1) },
+        { l: "Grasa visceral", v: fmt(d.visceral_fat, "", 0) },
+        { l: "Edad metabólica", v: fmt(d.metabolic_age, " años", 0) },
+      ];
+      els.bodyCompGrid.innerHTML = items.map(it =>
+        `<div class="body-stat"><div class="kpi-label">${it.l}</div><div class="kpi-val">${it.v}</div></div>`
+      ).join("");
     }
 
     function extractSleepDetailsMap(rows) {
@@ -1285,6 +1324,7 @@
       const dates = [...dailyMap.keys()].filter(d=>dateInFilter(d,bounds)).sort(), filteredActs = allActs.filter(a=>dateInFilter((a.start_time||"").slice(0,10),bounds));
       renderReadinessHero(dailyMap, sleepMap, filteredActs);
       renderVo2Pie(allHealth, dailyMap);
+      renderBodyComposition(allHealth);
       renderPersonalRecords(dailyMap, allActs); renderHeatmap(allActs); renderCalendar(allActs);
       renderCharts(dailyMap, dates, bounds, filteredActs); renderSleepSummary(sleepMap, bounds); renderMonthComparison(dailyMap, allActs);
       renderActivitiesTable(filteredActs); renderSources(allHealth); renderTrainingPlan();
