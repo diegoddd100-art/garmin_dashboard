@@ -6,7 +6,6 @@ from renpho import RenphoClient
 
 RENPHO_EMAIL = os.getenv("RENPHO_EMAIL", "").strip()
 RENPHO_PASSWORD = os.getenv("RENPHO_PASSWORD", "").strip()
-RENPHO_PRIMARY_USER_ID = os.getenv("RENPHO_PRIMARY_USER_ID", "").strip()
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
 if SUPABASE_URL.endswith("/rest/v1"):
@@ -64,27 +63,32 @@ def main():
 
     client = RenphoClient(RENPHO_EMAIL, RENPHO_PASSWORD)
     client.login()
-    print(f"[OK] Login RENPHO correcto (secondary user_id={client.user_id}).")
+    print(f"[OK] Login RENPHO correcto (primary user_id={client.user_id}).")
 
-    extra_ids = [uid.strip() for uid in RENPHO_PRIMARY_USER_ID.split(",") if uid.strip()]
-    if extra_ids:
-        measurements = client.get_all_measurements(extra_user_ids=extra_ids)
-    else:
-        measurements = client.get_all_measurements()
-
+    measurements = client.get_all_measurements()
     print(f"[INFO] Mediciones totales recibidas de RENPHO: {len(measurements)}")
     if not measurements:
-        print("[AVISO] 0 mediciones devueltas. Si tus datos están en la cuenta principal, agrega RENPHO_PRIMARY_USER_ID.")
+        print("[AVISO] 0 mediciones devueltas.")
         return
 
     by_day: dict[str, tuple[int, dict]] = {}
     for m in measurements:
         if not isinstance(m, dict):
             continue
+        weight = m.get("weight")
+        bodyfat = m.get("bodyfat")
+        # Evita guardar registros vacíos de alta de perfil sin impedancia ni grasa
+        if weight is None or (bodyfat == 0 and not m.get("impedance")):
+            continue
+
         day_str, ts_ms = parse_measure_date(m)
         prev = by_day.get(day_str)
         if prev is None or ts_ms >= prev[0]:
             by_day[day_str] = (ts_ms, m)
+
+    if not by_day:
+        print("[AVISO] No quedaron mediciones válidas tras filtrar registros sin impedancia/grasa.")
+        return
 
     rows = [
         {
